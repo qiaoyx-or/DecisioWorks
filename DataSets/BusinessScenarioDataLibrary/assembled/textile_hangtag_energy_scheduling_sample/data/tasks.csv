@@ -1,0 +1,4 @@
+task_id,product_family,duration_slots_5min,due_slot,energy_kwh
+TAG_JOB_001,hangtag,18,180,5.2
+TAG_JOB_002,hangtag,24,220,7.0
+TAG_JOB_003,hangtag,12,160,4.1

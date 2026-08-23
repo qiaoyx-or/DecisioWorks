@@ -1,0 +1,5 @@
+resource_id,resource_type,base_capacity
+SMT-LINE-1,smt,720
+SMT-LINE-2,smt,640
+REWORK-TEST-1,test,320
+BOX-BUILD-1,assembly,360

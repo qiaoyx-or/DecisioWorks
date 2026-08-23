@@ -1,0 +1,7 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+VH-P001-SEDAN-SILVER,银色轿车标准版,sedan,1,12,7,98000
+VH-P002-SEDAN-BLACK,黑色轿车舒适版,sedan,1,12,7,106000
+VH-P003-SUV-WHITE,白色 SUV 尊享版,suv,1,10,8,158000
+VH-P004-SUV-BLUE,蓝色 SUV 四驱版,suv,1,8,8,178000
+VH-P005-EV-LR,长续航电动车,ev,1,8,9,218000
+VH-P006-EV-SR,标准续航电动车,ev,2,10,8,186000

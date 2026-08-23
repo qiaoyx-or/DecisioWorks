@@ -1,0 +1,3 @@
+material_id,material_name,supplier_id,category
+COLD-BOX,Reusable cold box,LOG-PACK,container
+TEMP-SENSOR,Temperature logger,LOG-IOT,sensor

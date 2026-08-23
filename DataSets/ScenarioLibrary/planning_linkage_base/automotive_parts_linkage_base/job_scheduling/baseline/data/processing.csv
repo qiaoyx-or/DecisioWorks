@@ -1,0 +1,5 @@
+product_id,line_id,units_per_hour,setup_minutes,productivity
+AXLE-LH-A,SCHED-CELL-1,18,30,1
+AXLE-RH-A,SCHED-CELL-1,18,30,1
+BRACKET-B,SCHED-CELL-1,28,18,1
+HOUSING-C,SCHED-CELL-1,12,45,1

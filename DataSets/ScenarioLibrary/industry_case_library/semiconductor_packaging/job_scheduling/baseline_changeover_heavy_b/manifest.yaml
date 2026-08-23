@@ -1,0 +1,42 @@
+schema_version: '1.0'
+dataset:
+  name: baseline_changeover_heavy_b
+  description: 半导体封装测试 - 作业计划/生产调度/排程 - 稳定运行-切换压力变体B
+  scenario_type: job_scheduling
+  domain: semiconductor_packaging
+  status: canonical_reference
+execution_contract:
+  canonical_format: sqlite
+  sqlite: data.db
+  loader: DecisioCore.data_layer.sqlite_loader.import_business_data
+  wrapper: BusinessDataWrapper
+  engine_type: circular_sequence
+standard_tables:
+  required:
+  - time_unit
+  - product
+  - workcenter
+  - material
+  - demand
+  - kitting
+  - bom
+  - capacity
+  - process
+  result_table: planning_result
+mapping_summary:
+  time_unit: canonical time_unit rows generated from periods, due times, or benchmark
+    horizon
+  product: source products/jobs mapped to product and property tables
+  workcenter: source workcenters/machines/warehouses mapped to workcenter
+  material: source materials or synthetic materials mapped to material
+  demand: source orders/plans/jobs mapped to order_info/order_item
+  kitting: source inventory/procurement or synthetic availability mapped to kitting_information
+  bom: source BOM or synthetic material requirements mapped to ingredient
+  capacity: source calendar/capacity or default availability mapped to capacity.used
+  process: source routing/operations or runtime shell mapped to process/process_adaptor
+validation:
+  filter_by_demand: true
+  expected_engine_ready:
+    workshop: false
+    circular_sequence: true
+    data_acquisition_only: false

@@ -1,0 +1,13 @@
+period_id,sequence_no,period_type,start_day,end_day
+W01,1,frozen,1,7
+W02,2,frozen,8,14
+W03,3,flexible,15,21
+W04,4,flexible,22,28
+W05,5,flexible,29,35
+W06,6,flexible,36,42
+W07,7,forecast,43,49
+W08,8,forecast,50,56
+W09,9,forecast,57,63
+W10,10,forecast,64,70
+W11,11,forecast,71,77
+W12,12,forecast,78,84

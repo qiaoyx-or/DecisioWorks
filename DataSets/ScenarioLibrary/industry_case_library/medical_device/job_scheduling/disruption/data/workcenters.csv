@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+WC-01,clean_room,clean_room,N
+WC-02,assembly,assembly,Y
+WC-03,sterilization,sterilization,Y
+WC-04,inspection,inspection,N
+WC-05,packaging,packaging,N

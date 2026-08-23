@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+LOAD-HVAC-MIX,HVAC mixed pallet load,pallet_loading,loading,dealer
+LOAD-ELECTRONICS-FRAGILE,Fragile electronics pallet,pallet_loading,loading,export
+LOAD-FURNITURE-FLATPACK,Flatpack furniture container,container_loading,loading,export
+LOAD-AUTO-PARTS-RETURNABLE,Returnable auto parts rack,returnable_packaging,loading,automotive

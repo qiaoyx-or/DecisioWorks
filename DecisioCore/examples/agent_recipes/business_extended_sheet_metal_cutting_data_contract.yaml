@@ -1,0 +1,35 @@
+recipe_version: "1.0"
+name: "business_extended_sheet_metal_cutting_data_contract"
+purpose: "Load extended sheet_metal_cutting_nesting_l3 through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/sheet_metal_cutting_nesting_l3/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "cutting_nesting_planning"
+      dataset: "sheet_metal_cutting_nesting_l3"
+      status: "data_contract_only"
+      artifact_type: "extended_constructed_business_sample"
+      note: "Sheet-metal sample exposes material family, cutting resource compatibility, nesting lot rules and sheet availability."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+  - "products table has rows"
+  - "resources table has rows"
+  - "processing table has rows"
+  - "daily_demand table has rows"
+
+safety:
+  write_database: false
+  note: "Extended constructed sample data stays read-only; this recipe verifies business data contract access only."

@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "dataset": {
+    "name": "baseline",
+    "scenario_type": "master_production_plan",
+    "domain": "automotive_parts_linkage_base"
+  },
+  "canonical_format": "sqlite",
+  "sqlite": "data.db",
+  "source_files": [
+    "data/bom.csv",
+    "data/costs.csv",
+    "data/daily_demand.csv",
+    "data/finished_goods_inventory.csv",
+    "data/lot_rules.csv",
+    "data/material_inventory.csv",
+    "data/materials.csv",
+    "data/periods.csv",
+    "data/product_routing.csv",
+    "data/products.csv",
+    "data/resources.csv",
+    "data/workcenter_capacity.csv"
+  ],
+  "table_counts": {
+    "time_unit": 10,
+    "property_1": 4,
+    "property_2": 3,
+    "property_3": 4,
+    "product": 4,
+    "inventory_limit": 4,
+    "order_info": 40,
+    "order_item": 40,
+    "workcenter": 4,
+    "process_route": 4,
+    "process": 8,
+    "process_adaptor": 8,
+    "material": 3,
+    "ingredient": 7,
+    "kitting_information": 30,
+    "capacity": 40
+  },
+  "synthetic_enrichment": [],
+  "mapping_notes": [
+    {
+      "stage": "canonical_generation",
+      "message": "Generated DecisioCore canonical SQLite tables from scenario CSV/source data.",
+      "scenario_type": "master_production_plan",
+      "domain": "automotive_parts_linkage_base"
+    }
+  ],
+  "objective_hints": [
+    {
+      "source": "costs.csv",
+      "target": "objective_system",
+      "bridge": {
+        "backorder_cost": "demand_balance",
+        "holding_cost": "capacity_wait_time",
+        "setup_cost": "capacity_wait_time"
+      },
+      "summary": {
+        "product_count": 4,
+        "avg_holding_cost": 1.8,
+        "avg_backorder_cost": 19.75,
+        "avg_setup_cost": 123.0
+      },
+      "boundary": "Cost fields are captured as objective-system bridge hints; current workshop engine does not expose product-level holding/backorder objective materials."
+    }
+  ],
+  "target_contract": "DataSets/APS标准化数据接口数据合同.yaml",
+  "loader": "DecisioCore.data_layer.repository.load_business_data(..., source_type='sqlite')"
+}

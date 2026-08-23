@@ -1,0 +1,5 @@
+product_id,line_id,units_per_hour,setup_minutes,productivity
+CAP-WHITE-38,SCHED-CELL-1,260,28,1
+CAP-BLUE-38,SCHED-CELL-1,240,35,1
+BOX-CLEAR-250,SCHED-CELL-1,160,45,1
+BOX-BLACK-250,SCHED-CELL-1,150,52,1

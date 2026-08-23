@@ -1,0 +1,6 @@
+product_id,holding_cost,backorder_cost,setup_cost
+STAMP-A-LH,1.2,12.0,80.0
+STAMP-A-RH,1.2,12.0,80.0
+STAMP-B-BRACKET,1.2,12.0,80.0
+STAMP-C-COVER,1.2,12.0,80.0
+STAMP-D-CLIP,1.2,12.0,80.0

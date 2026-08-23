@@ -1,0 +1,4 @@
+line_id,line_type,available_hours
+EXTRUDER_A,extrusion,20
+EXTRUDER_B,extrusion,18
+CUT_PACK_1,cut_pack,16

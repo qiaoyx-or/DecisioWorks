@@ -1,0 +1,5 @@
+product_id,operation_code,machine_id,run_time_per_unit_hour,setup_time_hour
+CTRL-PCBA-A,SEQ,SCHED-CELL-1,0.0111,0.417
+SENSOR-PCBA-B,SEQ,SCHED-CELL-1,0.0133,0.533
+POWER-MODULE-C,SEQ,SCHED-CELL-1,0.02,0.667
+IOT-GATEWAY-D,SEQ,SCHED-CELL-1,0.0222,0.75

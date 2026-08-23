@@ -1,0 +1,4 @@
+profile_id,machine_id,eligible,processing_min_per_unit
+CFS_U_80,ROLL_FORM_1,true,3.0
+CFS_C_120,ROLL_FORM_2,true,4.5
+CFS_Z_100,ROLL_FORM_1,true,3.8

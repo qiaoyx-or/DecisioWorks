@@ -1,0 +1,5 @@
+product_id,operation_code,machine_id,run_time_per_unit_hour,setup_time_hour
+AXLE-LH-A,SEQ,SCHED-CELL-1,0.0556,0.5
+AXLE-RH-A,SEQ,SCHED-CELL-1,0.0556,0.5
+BRACKET-B,SEQ,SCHED-CELL-1,0.0357,0.3
+HOUSING-C,SEQ,SCHED-CELL-1,0.0833,0.75

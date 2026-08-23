@@ -1,0 +1,26 @@
+{
+  "industry_id": "stamping_workshop",
+  "industry_name": "冲压制造",
+  "industry_description": "面向金属冲压生产，吨位、模具、钢卷、周转容器和去毛刺/检验单元共同决定可执行计划。",
+  "industry_business_requirements": "需要表达产品与冲压线吨位兼容、换模时间、钢卷齐套、批量下限和库存容量，并支持产能不足或来料波动时的计划调整。",
+  "key_data_objects": "冲压件、冲压线、模具、钢卷、料箱、工单、工序、BOM、库存、换模准备、产能窗口。",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "business_requirement": "把工单、工序、设备、日历和切换代价映射到作业级计划，回答具体任务如何分配到资源和时间。",
+  "business_input_objects": "产品、工单、工序、机器/工作中心、设备日历、加工时间、切换矩阵。",
+  "business_output_objects": "任务-设备-时间维度的排程结果、切换情况、局部瓶颈和对主计划的执行反馈。",
+  "variant_id": "disruption",
+  "variant_name": "扰动冲击",
+  "data_type": "synthetic_business_semantic",
+  "row_counts": {
+    "products.csv": 6,
+    "workcenters.csv": 5,
+    "machines.csv": 12,
+    "job_orders.csv": 36,
+    "operations.csv": 180,
+    "process_times.csv": 180,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 108
+  },
+  "source_boundary": "constructed from public industry descriptions and DecisioWorks standard data interface semantics"
+}

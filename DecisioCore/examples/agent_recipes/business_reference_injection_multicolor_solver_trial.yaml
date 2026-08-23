@@ -1,0 +1,81 @@
+recipe_version: "1.0"
+name: "business_reference_injection_multicolor_solver_trial"
+purpose: "Run InjectionMoldingWorkshop-derived multi-color changeover reference variant through circular-sequence scheduling."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
+  - "execution_dispatch"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/reference_injection_multicolor_changeover_variant_l3/data.db"
+      source_type: "sqlite"
+      filter_by_demand: true
+      validate: true
+      property_mappings:
+        color: property_1
+        mold_type: property_2
+        container_capacity: property_3
+    production:
+      engine_type: "circular_sequence"
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/reference_injection_multicolor_changeover_variant_l3/data.db"
+      scheduling:
+        preprocess:
+          enabled: true
+          handlers:
+            - normalize_capacity_integer_fields
+            - validate_batch_productivity_multiple
+            - validate_demand_batch_multiple
+          failure_policy: error
+        workcenter: 1
+        sequence_length: 24
+        cycle_count: 4
+        constraints:
+          setup_mode: 1
+          enable_capacity_cons: true
+          enable_circular_capacity_cons: false
+          enable_demand_cons: true
+          # Scheduling is a local precise sequencing step. Kitting/material
+          # availability is treated as already confirmed by upstream planning.
+          enable_inventory_cons: false
+          enable_sequence_changeover_cons: true
+          enable_circular_changeover_cons: true
+          CSP: false
+        objective:
+          color: 0.1
+          capacity: 1
+        changeover:
+          sequence:
+            property: color
+            name: "color"
+          circular:
+            property: container_capacity
+            name: "capacity"
+        iterations: 0
+        solver:
+          threads: 2
+          time_limit: 30
+  metadata:
+    capability_boundary:
+      status: "solver_trial_circular_sequence"
+      artifact_type: "reference_variant_business_sample"
+      business_type: "reference_injection_scheduling_variant"
+      dataset: "reference_injection_multicolor_changeover_variant_l3"
+      note: "Verifies multi-color sequence changeover and container-capacity circular changeover on an InjectionMolding-derived variant."
+
+expected_outputs:
+  - "ctx.best_solution.type == circular_sequence"
+  - "ctx.derived.production_analysis.changeovers"
+
+safety:
+  write_database: false
+  note: "Reference variant data.db is generated from CSV prototypes and kept read-only."

@@ -1,0 +1,17 @@
+job_id,product_id,due_period,due_time_hour,quantity,priority,customer_id,order_type
+SCH-0001,AXLE-LH-A,D01,2,2,1,OEM-1,released_local_sequence_job
+SCH-0002,AXLE-RH-A,D01,4,1,1,OEM-1,released_local_sequence_job
+SCH-0003,BRACKET-B,D01,6,2,2,OEM-2,released_local_sequence_job
+SCH-0004,HOUSING-C,D01,8,1,2,OEM-3,released_local_sequence_job
+SCH-0005,AXLE-LH-A,D02,10,2,1,OEM-1,released_local_sequence_job
+SCH-0006,AXLE-RH-A,D02,12,1,1,OEM-1,released_local_sequence_job
+SCH-0007,BRACKET-B,D02,14,2,2,OEM-2,released_local_sequence_job
+SCH-0008,HOUSING-C,D02,16,1,2,OEM-3,released_local_sequence_job
+SCH-0009,AXLE-LH-A,D03,18,2,1,OEM-1,released_local_sequence_job
+SCH-0010,AXLE-RH-A,D03,20,1,1,OEM-1,released_local_sequence_job
+SCH-0011,BRACKET-B,D03,22,2,2,OEM-2,released_local_sequence_job
+SCH-0012,HOUSING-C,D03,24,1,2,OEM-3,released_local_sequence_job
+SCH-0013,AXLE-LH-A,D04,26,2,1,OEM-1,released_local_sequence_job
+SCH-0014,AXLE-RH-A,D04,28,1,1,OEM-1,released_local_sequence_job
+SCH-0015,BRACKET-B,D04,30,2,2,OEM-2,released_local_sequence_job
+SCH-0016,HOUSING-C,D04,32,1,2,OEM-3,released_local_sequence_job

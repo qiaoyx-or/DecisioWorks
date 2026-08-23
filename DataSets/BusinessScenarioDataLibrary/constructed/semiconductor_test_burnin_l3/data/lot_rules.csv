@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+IC-AUTO-Q100,600,300,24
+IC-CONSUMER-HV,600,300,24
+IC-SENSOR-LP,600,300,24
+IC-MCU-SAFETY,600,300,24

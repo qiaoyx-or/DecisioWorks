@@ -1,0 +1,32 @@
+recipe_version: "1.0"
+name: "disturbance_response"
+purpose: "Represent disturbance response as marginal-control boundary payloads."
+
+register:
+  - "marginal_control.capability.register_marginal_control_capabilities"
+
+pipeline:
+  - "impact_analysis"
+  - "local_adjustment"
+
+context:
+  inputs:
+    marginal_control:
+      method: "boundary_control"
+      boundary:
+        job_1:
+          lower_bound: 0
+          upper_bound: 0
+          variable_indices: [1]
+          disturbance: "urgent_order"
+
+expected_outputs:
+  - "ctx.derived.marginal_control_report"
+  - "ctx.constraints.marginal_control.boundaries.job_1"
+  - "ctx.constraints.boundary.job_1"
+
+notes:
+  - "Impact analysis records the disturbance boundary payload."
+  - "Local adjustment turns boundary payloads into solver-agnostic constraints."
+  - "A future collaborative_reconstruction step can coordinate resulting local decisions."
+

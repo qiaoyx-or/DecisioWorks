@@ -1,0 +1,4 @@
+item_id,alloy,fixture_type,process_family
+PART_AL_A,AL7075,RACK_A,chromic_anodizing
+PART_AL_B,AL6061,RACK_B,chromic_anodizing
+PART_AL_C,AL2024,RACK_A,chromic_anodizing

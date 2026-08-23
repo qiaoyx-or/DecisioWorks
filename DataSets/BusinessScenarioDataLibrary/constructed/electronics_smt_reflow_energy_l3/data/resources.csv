@@ -1,0 +1,5 @@
+resource_id,resource_type,shift_pattern
+SMT-LINE-01,smt line,two_shift
+SMT-LINE-02,smt line,two_shift
+REFLOW-OVEN-01,reflow oven,two_shift
+AOI-01,aoi inspection,two_shift

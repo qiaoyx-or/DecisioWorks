@@ -1,0 +1,5 @@
+product_id,line_id,units_per_hour,setup_minutes,productivity
+CTRL-PCBA-A,SCHED-CELL-1,90,25,1
+SENSOR-PCBA-B,SCHED-CELL-1,75,32,1
+POWER-MODULE-C,SCHED-CELL-1,50,40,1
+IOT-GATEWAY-D,SCHED-CELL-1,45,45,1

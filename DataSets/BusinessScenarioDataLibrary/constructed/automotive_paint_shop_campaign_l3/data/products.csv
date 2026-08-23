@@ -1,0 +1,6 @@
+product_id,product_name,product_family,stage,customer_type
+SUV-WHITE-PREMIUM,SUV white premium body,suv,paint,export
+SUV-BLACK-PREMIUM,SUV black premium body,suv,paint,domestic
+SEDAN-SILVER-STD,Sedan silver standard body,sedan,paint,domestic
+EV-BLUE-LONGRANGE,EV blue long range body,ev,paint,export
+MPV-RED-COMFORT,MPV red comfort body,mpv,paint,fleet

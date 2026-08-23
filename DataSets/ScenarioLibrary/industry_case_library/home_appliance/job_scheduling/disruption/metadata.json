@@ -1,0 +1,26 @@
+{
+  "industry_id": "home_appliance",
+  "industry_name": "家电制造",
+  "industry_description": "面向冰箱、洗衣机、空调和小家电等多型号混流生产，钣金、注塑、电子件和总装测试之间存在明显协同关系。",
+  "industry_business_requirements": "需要把型号切换、关键部件齐套、整机测试瓶颈和旺季产能拉动统一到计划数据中，支持主计划和车间排程的联动验证。",
+  "key_data_objects": "整机型号、钣金件、注塑件、控制板、压缩机、总装线、测试线、需求预测、销售订单、BOM、产能日历。",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "business_requirement": "把工单、工序、设备、日历和切换代价映射到作业级计划，回答具体任务如何分配到资源和时间。",
+  "business_input_objects": "产品、工单、工序、机器/工作中心、设备日历、加工时间、切换矩阵。",
+  "business_output_objects": "任务-设备-时间维度的排程结果、切换情况、局部瓶颈和对主计划的执行反馈。",
+  "variant_id": "disruption",
+  "variant_name": "扰动冲击",
+  "data_type": "synthetic_business_semantic",
+  "row_counts": {
+    "products.csv": 6,
+    "workcenters.csv": 5,
+    "machines.csv": 12,
+    "job_orders.csv": 36,
+    "operations.csv": 180,
+    "process_times.csv": 180,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 108
+  },
+  "source_boundary": "constructed from public industry descriptions and DecisioWorks standard data interface semantics"
+}

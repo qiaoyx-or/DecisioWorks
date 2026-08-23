@@ -1,0 +1,82 @@
+recipe_version: "1.0"
+name: "business_extended_logistics_cold_chain_solver_trial"
+purpose: "Run extended cold-chain dispatch sample through canonical data mapping and workshop demand-projection solve."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
+  - "execution_dispatch"
+
+context:
+  inputs:
+    objective_system:
+      engine_type: "workshop"
+      factors:
+        - id: "demand_balance"
+          name: "demand_balance"
+          weight: 0.0005
+          sense: "max"
+          elements:
+            - id: "cold_chain_priority_proxy"
+              type: "BackorderPriorityProxy"
+              impact: 1.0
+              variables: []
+              metadata:
+                source_table: "costs.csv"
+                source_field: "backorder_cost"
+          metadata:
+            bridge: "dispatch backorder risk -> demand_balance"
+            boundary: "Demand-projection trial verifies data-to-solver chain; detailed routing is future model/form work."
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/logistics_cold_chain_dispatch_l3/data.db"
+      source_type: "sqlite"
+      filter_by_demand: true
+      validate: true
+    production:
+      engine_type: "workshop"
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/logistics_cold_chain_dispatch_l3/data.db"
+      planning:
+        preprocess:
+          enabled: true
+          handlers:
+            - name: "project_primary_workcenter_per_process"
+              strategy: "priority_then_productivity"
+            - name: "project_demand_to_batch_multiple"
+              mode: "ceil"
+          failure_policy: "error"
+        constraints:
+          enable_capacity_cons: false
+          capacity_soft: false
+          enable_demand_cons: true
+          demand_cons_mode: 0
+          enable_kitting_cons: false
+          enable_inventory_cons: false
+          CSP: false
+        objective: {}
+        iterations: 1
+        solver:
+          threads: 2
+          time_limit: 30
+  metadata:
+    capability_boundary:
+      status: "solver_trial_demand_projection"
+      artifact_type: "extended_constructed_business_sample"
+      business_type: "cold_chain_dispatch"
+      dataset: "logistics_cold_chain_dispatch_l3"
+      note: "Verifies dispatch-wave business data can enter workshop demand-projection solve. VRPTW-style route optimization is future point capability."
+
+expected_outputs:
+  - "ctx.best_solution.type == workshop"
+  - "ctx.derived.production_analysis.delivery_bias"
+  - "runtime enters production_solution_generation -> WorkshopEngine.run(...)"
+
+safety:
+  write_database: false
+  note: "Extended constructed data.db is generated from CSV prototypes and kept read-only during solving."

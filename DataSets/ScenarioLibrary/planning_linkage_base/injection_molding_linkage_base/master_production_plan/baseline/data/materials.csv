@@ -1,0 +1,5 @@
+material_id,material_name,supplier_id,category,base_inventory,purchase_lot
+PP-RESIN,PP resin,SUP-RESIN,resin,9000,2400
+MB-WHITE,White masterbatch,SUP-COLOR,masterbatch,1200,400
+MB-BLUE,Blue masterbatch,SUP-COLOR,masterbatch,900,400
+MB-BLACK,Black masterbatch,SUP-COLOR,masterbatch,1100,400

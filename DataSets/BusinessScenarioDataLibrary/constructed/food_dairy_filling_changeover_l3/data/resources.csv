@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+PASTEURIZER-1,pasteurizer,two_shift
+FILLER-A,carton filler,two_shift
+FILLER-B,cup filler,two_shift

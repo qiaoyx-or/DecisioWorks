@@ -1,0 +1,3 @@
+product_id,min_lot,lot_multiple,backorder_allowed
+TABLET_FG,1000,500,true
+BULK_BLEND,2000,1000,false

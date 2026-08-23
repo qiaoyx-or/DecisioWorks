@@ -1,0 +1,4 @@
+material_id,material_name,supplier_id,category
+PCB,Bare PCB,PCB-SUP,electronics
+IC-KIT,IC kit,IC-SUP,electronics
+SOLDER-PASTE,Solder paste,SMT-SUP,consumable

@@ -1,0 +1,4 @@
+material_id,material_name,supplier_id,category
+RAW-MILK,Raw milk,FARM-POOL,raw
+CUP,Yogurt cup,PACK-A,packaging
+CARTON,Carton pack,PACK-B,packaging

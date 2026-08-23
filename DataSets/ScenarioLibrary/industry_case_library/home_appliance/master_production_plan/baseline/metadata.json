@@ -1,0 +1,24 @@
+{
+  "industry_id": "home_appliance",
+  "industry_name": "家电制造",
+  "industry_description": "面向冰箱、洗衣机、空调和小家电等多型号混流生产，钣金、注塑、电子件和总装测试之间存在明显协同关系。",
+  "industry_business_requirements": "需要把型号切换、关键部件齐套、整机测试瓶颈和旺季产能拉动统一到计划数据中，支持主计划和车间排程的联动验证。",
+  "key_data_objects": "整机型号、钣金件、注塑件、控制板、压缩机、总装线、测试线、需求预测、销售订单、BOM、产能日历。",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "business_requirement": "把订单、预测、库存、产品族产能和冻结期约束汇聚到主计划，回答未来周期生产什么、生产多少、何时承诺。",
+  "business_input_objects": "产品、周期、销售订单、需求预测、成品库存、产品族产能。",
+  "business_output_objects": "周期-产品维度的计划量、承诺区间、容量风险和后续排程/采购/产能联动信号。",
+  "variant_id": "baseline",
+  "variant_name": "稳定运行",
+  "data_type": "synthetic_business_semantic",
+  "row_counts": {
+    "products.csv": 8,
+    "periods.csv": 12,
+    "sales_orders.csv": 32,
+    "demand_forecast.csv": 96,
+    "finished_goods_inventory.csv": 8,
+    "family_capacity.csv": 48
+  },
+  "source_boundary": "constructed from public industry descriptions and DecisioWorks standard data interface semantics"
+}

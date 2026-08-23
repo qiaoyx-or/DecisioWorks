@@ -1,0 +1,5 @@
+node_id,node_type,region,inventory_policy
+OEM_PLANT,assembly_plant,central,finite
+ENGINE_T1,tier1_supplier,north,finite
+GEAR_T1,tier1_supplier,east,finite
+CASTING_T2,tier2_supplier,west,finite

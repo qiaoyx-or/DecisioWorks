@@ -1,0 +1,5 @@
+product_id,line_id,units_per_hour,productivity,setup_minutes
+IM-CAP-32-RED,INJ-CELL-A,40,32,30
+IM-CAP-16-BLUE,INJ-CELL-A,40,16,30
+IM-BODY-12-WHITE,INJ-CELL-A,40,12,30
+IM-BODY-8-BLACK,INJ-CELL-A,40,8,30

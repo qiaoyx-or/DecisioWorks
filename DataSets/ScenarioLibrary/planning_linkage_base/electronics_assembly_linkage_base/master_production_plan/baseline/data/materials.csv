@@ -1,0 +1,5 @@
+material_id,material_name,supplier_id,category,base_inventory,purchase_lot
+PCB-BLANK,PCB blank,SUP-PCB,pcb,2600,800
+IC-MCU,MCU,SUP-IC,ic,1800,600
+PASSIVE-KIT,Passive component kit,SUP-PASSIVE,component,12000,3000
+ENCLOSURE,Enclosure,SUP-MECH,mechanical,900,300

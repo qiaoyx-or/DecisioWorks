@@ -1,0 +1,6 @@
+product_id,product_name,product_family,property_1,property_2,property_3
+STAMP-A-LH,Left hinge stamping,hinge,hinge,progressive_die,small_bin
+STAMP-A-RH,Right hinge stamping,hinge,hinge,progressive_die,small_bin
+STAMP-B-BRACKET,Reinforced bracket,bracket,bracket,transfer_die,medium_bin
+STAMP-C-COVER,Outer cover panel,cover,cover,large_die,large_bin
+STAMP-D-CLIP,Spring clip,clip,clip,progressive_die,small_bin

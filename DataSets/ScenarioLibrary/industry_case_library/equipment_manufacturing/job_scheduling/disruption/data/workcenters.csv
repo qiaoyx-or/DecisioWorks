@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+EQ-MACHINING,精密机加中心,machining,true
+EQ-WELDING,焊接平台,welding,true
+EQ-HEAT-TREAT,热处理外协窗口,outsourced_heat,true
+EQ-SUB-ASM,部装工位,sub_assembly,false
+EQ-FINAL-ASM,总装调试区,final_assembly,true

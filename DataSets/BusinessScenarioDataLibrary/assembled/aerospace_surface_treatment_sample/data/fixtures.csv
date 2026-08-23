@@ -1,0 +1,3 @@
+fixture_type,max_parts,geometry_group
+RACK_A,12,long
+RACK_B,8,wide

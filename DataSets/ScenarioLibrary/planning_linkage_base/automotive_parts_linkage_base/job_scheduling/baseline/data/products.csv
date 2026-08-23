@@ -1,0 +1,5 @@
+product_id,product_name,product_family,property_2,property_3,customer_id,priority,units_per_hour,setup_minutes,demand_bias
+AXLE-LH-A,Left axle assembly A,axle,machined,family_a,OEM-1,1,18,30,8
+AXLE-RH-A,Right axle assembly A,axle,machined,family_a,OEM-1,1,18,30,
+BRACKET-B,Mounting bracket B,bracket,stamped,family_b,OEM-2,2,28,18,
+HOUSING-C,Motor housing C,housing,machined,family_c,OEM-3,2,12,45,5

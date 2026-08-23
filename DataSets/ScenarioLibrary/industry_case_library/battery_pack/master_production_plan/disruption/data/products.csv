@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+BAT-P001,新能源电池 PACK-module-001,module,2,20,4,121
+BAT-P002,新能源电池 PACK-pack-002,pack,3,30,6,144
+BAT-P003,新能源电池 PACK-bms-003,bms,4,40,8,139
+BAT-P004,新能源电池 PACK-cooling_plate-004,cooling_plate,1,50,10,148
+BAT-P005,新能源电池 PACK-busbar-005,busbar,2,10,2,192
+BAT-P006,新能源电池 PACK-module-006,module,3,20,4,187
+BAT-P007,新能源电池 PACK-pack-007,pack,4,30,6,205
+BAT-P008,新能源电池 PACK-bms-008,bms,1,40,8,245

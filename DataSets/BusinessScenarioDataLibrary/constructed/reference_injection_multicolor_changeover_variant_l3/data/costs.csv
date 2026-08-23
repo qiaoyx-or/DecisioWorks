@@ -1,0 +1,6 @@
+product_id,holding_cost,backorder_cost,setup_cost
+IM-RED-24,0.4,8.0,30.0
+IM-BLUE-24,0.4,8.0,30.0
+IM-WHITE-16,0.4,8.0,30.0
+IM-BLACK-16,0.4,8.0,30.0
+IM-GREEN-8,0.4,8.0,30.0

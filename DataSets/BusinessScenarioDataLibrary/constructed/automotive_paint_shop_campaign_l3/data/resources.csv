@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+PAINT-BOOTH-1,paint booth,two_shift
+PAINT-BOOTH-2,paint booth,two_shift
+REPAIR-OVEN-1,paint repair oven,one_shift

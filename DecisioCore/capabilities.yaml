@@ -1,0 +1,203 @@
+schema_version: "1.0"
+project: "DecisioCore"
+purpose: "Agent-readable capability catalog for the capability-driven industrial decision toolkit."
+
+capability_groups:
+  data_acquisition:
+    description: "Standardized business data acquisition through DecisioCore.data_layer."
+    register_function: "capabilities.data_acquisition.register_business_data_acquisition"
+    actions:
+      - action: "data_acquisition"
+        handler: "capabilities.data_acquisition.business_data_acquisition_loader"
+        inputs:
+          - "ctx.inputs.data_acquisition.source"
+          - "ctx.inputs.data_acquisition.source_type"
+          - "ctx.inputs.data_acquisition.filter_by_demand"
+          - "ctx.inputs.data_acquisition.validate"
+        outputs:
+          - "ctx.derived.business_data"
+          - "ctx.metadata.data_contract.business_data"
+        dependencies:
+          - "DecisioCore.data_layer.repository.load_business_data"
+
+  production:
+    description: "Production planning and scheduling bridge over DecisioCore.engine_adapters."
+    register_function: "capabilities.production.register_production_capabilities"
+    actions:
+      - action: "constraint_parsing"
+        handler: "capabilities.production.production_constraint_parsing"
+        outputs:
+          - "ctx.derived.production_engine"
+          - "ctx.constraints.production"
+          - "ctx.metadata.production.boundary_bridge"
+      - action: "objective_construction"
+        handler: "capabilities.production.production_objective_construction"
+        outputs:
+          - "ctx.objective"
+      - action: "solution_generation"
+        handler: "capabilities.production.production_solution_generation"
+        outputs:
+          - "ctx.derived.planning_result"
+          - "ctx.solutions[]"
+      - action: "solution_selection"
+        handler: "capabilities.production.production_solution_selection"
+        outputs:
+          - "ctx.best_solution"
+      - action: "solution_evaluation"
+        handler: "capabilities.production.production_solution_evaluation"
+        outputs:
+          - "ctx.derived.production_analysis"
+      - action: "execution_dispatch"
+        handler: "capabilities.production.production_execution_dispatch"
+        outputs:
+          - "ctx.metadata.dispatch.production_result"
+    engine_types:
+      workshop:
+        aliases: ["planning", "production_planning", "workshop_planning"]
+        source_engine: "DecisioCore.engine_adapters.facades.workshop.WorkshopEngine"
+        capabilities:
+          - demand_hard
+          - capacity_hard
+          - capacity_soft
+          - inventory_hard
+          - kitting_hard
+          - shared_resource_hard
+          - objective_weights
+          - solver_config
+          - boundary_constraints
+        objective_terms:
+          - name: demand_balance
+            material: job_bias
+            source_capability: demand_hard
+            aliases: [job_bias]
+          - name: capacity_wait_time
+            material: waittime
+            source_capability: capacity_soft
+            aliases: [waittime]
+          - name: shared_resource_workload
+            material: shared_resource_load
+            source_capability: shared_resource_hard
+            aliases: [shared_resource_load]
+          - name: shared_resource_idle_time
+            material: shared_resource_idletime
+            source_capability: shared_resource_hard
+            aliases: [shared_resource_idletime]
+      circular_sequence:
+        aliases: ["scheduling", "production_scheduling", "circular"]
+        source_engine: "DecisioCore.engine_adapters.facades.circular_sequence.CircularSequenceEngine"
+        capabilities:
+          - demand_hard
+          - capacity_hard
+          - changeover_soft
+          - inventory_hard
+          - objective_weights
+          - solver_config
+          - boundary_constraints
+        objective_terms:
+          - name: demand_balance
+            material: job_bias
+            source_capability: demand_hard
+            aliases: [job_bias]
+          - name: changeover_color
+            material: color
+            source_capability: changeover_soft
+            aliases: [color]
+          - name: changeover_capacity
+            material: capacity
+            source_capability: changeover_soft
+            aliases: [capacity]
+
+  objective_system:
+    description: "Design-aligned objective system construction."
+    register_function: "capabilities.objective_system.register_objective_system_capability"
+    actions:
+      - action: "objective_construction"
+        handler: "capabilities.objective_system.objective_system_construction"
+        outputs:
+          - "ctx.objective"
+          - "ctx.derived.objective_system"
+          - "ctx.derived.objective_weights"
+          - "ctx.derived.objective_raw_weights"
+          - "ctx.metadata.objective_system.weights"
+    concepts:
+      - "DecisionElement"
+      - "DecisionFactor"
+      - "FirstOperator"
+      - "SecondOperator"
+      - "SolverPayload"
+      - "ObjectiveSystem"
+
+  planning_system:
+    description: "MPS-centered planning linkage: convert production analysis into PlanBias, PlanSignal, and PlanLinkageReport."
+    register_function: "capabilities.planning_system.register_planning_system_capabilities"
+    actions:
+      - action: "impact_analysis"
+        handler: "planning_system.capability.planning_system_impact_analysis"
+        inputs:
+          - "ctx.derived.production_analysis.planning"
+          - "ctx.inputs.planning_system.planning_report"
+          - "ctx.inputs.planning_system.extra_biases"
+        outputs:
+          - "ctx.derived.planning_system"
+          - "ctx.derived.planning_linkage_report"
+          - "ctx.derived.plan_biases"
+          - "ctx.derived.plan_signals"
+          - "ctx.derived.planning_objective_adjustments"
+          - "ctx.derived.planning_marginal_control"
+          - "ctx.derived.planning_release_package"
+          - "ctx.derived.scheduling_input_view"
+          - "ctx.derived.scheduling_recipe_binding"
+          - "ctx.metadata.planning_system"
+    concepts:
+      - "PlanNode"
+      - "PlanBias"
+      - "PlanSignal"
+      - "PlanFeedback"
+      - "PlanLinkageReport"
+      - "DemandCommitmentRisk"
+      - "CapacityBottleneck"
+      - "InventoryPressure"
+      - "ReleaseCandidate"
+
+  marginal_control:
+    description: "Canonical capability-oriented marginal control: Margin, Boundary, consensus fusion, bottleneck/balance assessment, and behavior-control payloads."
+    register_function: "marginal_control.capability.register_marginal_control_capabilities"
+    actions:
+      - action: "impact_analysis"
+        handler: "marginal_control.capability.marginal_control_impact_analysis"
+        outputs:
+          - "ctx.derived.marginal_control"
+          - "ctx.derived.marginal_control_report"
+          - "ctx.derived.marginal_control.balance"
+          - "ctx.derived.marginal_control.bottlenecks"
+          - "ctx.derived.marginal_control.consensus"
+          - "ctx.derived.marginal_objective_adjustments"
+      - action: "local_adjustment"
+        handler: "marginal_control.capability.marginal_control_boundary_control"
+        outputs:
+          - "ctx.constraints.marginal_control"
+          - "ctx.constraints.boundary"
+          - "ctx.derived.boundary_control_report"
+          - "ctx.derived.boundary_exchange_report"
+          - "ctx.derived.marginal_control.balance"
+          - "ctx.derived.marginal_control.bottlenecks"
+          - "ctx.derived.marginal_control.consensus"
+          - "ctx.derived.marginal_objective_adjustments"
+    concepts:
+      - "Margin"
+      - "Boundary"
+      - "BoundaryConstraint"
+      - "BoundaryExchange"
+      - "BoundaryControl"
+      - "ConsensusFragment"
+      - "BalanceAssessment"
+      - "BottleneckCandidate"
+      - "BehaviorControl"
+      - "SpaceControl"
+      - "MarginalEngine"
+
+agent_usage_notes:
+  - "Select capabilities by standard action first, then by business domain."
+  - "Use recipes in examples/agent_recipes as executable intent templates."
+  - "Avoid direct database writes unless dispatch target is explicitly configured."
+  - "Avoid direct OptimizationCalculusKernel calls outside low-level bridge code."

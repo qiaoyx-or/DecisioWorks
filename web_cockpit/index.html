@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Copyright (C) 2024-2026 DecisioWorks (乔宇轩). All rights reserved. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DecisioWorks 能力驾驶舱</title>
+  <link rel="icon" type="image/png" href="scenario_lab/assets/decisioworks-logo.png">
+  <link rel="stylesheet" href="styles.css?v=20260820-workbench-layout">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Capability Cockpit · 全局视图</p>
+      <h1>DecisioWorks 能力驾驶舱</h1>
+      <p class="hero-text">以 Scene × Business × Model × Solver 为主线，统一展示能力演示、场景数据、基础能力、治理联动和授权证据。</p>
+    </div>
+    <div class="hero-card">
+      <span>当前能力主线</span>
+      <strong>场景 → 数据 → 决策 → 求解 → 反馈</strong>
+      <small>从业务问题进入可运行、可解释、可复盘的生产决策链</small>
+    </div>
+  </header>
+
+  <div class="nav-shell">
+    <div class="mode-switcher" aria-label="展示模式切换">
+      <button class="mode-button" id="commercialModeButton" type="button">能力演示</button>
+      <button class="mode-button" id="cockpitModeButton" type="button">工程驾驶舱</button>
+    </div>
+    <nav class="primary-nav" id="primaryNav" aria-label="一级任务域导航"></nav>
+    <nav class="site-nav" id="siteNav" aria-label="当前任务域导航"></nav>
+    <a class="scenario-lab-launch" href="/scenario_lab/" title="打开生产决策场景实验台">
+      <span aria-hidden="true">▦</span> 场景实验台
+    </a>
+    <details class="theme-menu">
+      <summary title="切换显示风格" aria-label="切换显示风格">显示风格</summary>
+      <div class="theme-switcher" aria-label="显示风格切换">
+        <button class="theme-button" data-theme="light" title="浅色工作台">浅色</button>
+        <button class="theme-button" data-theme="dark" title="深色驾驶舱">深色</button>
+        <button class="theme-button" data-theme="factory" title="工业紧凑风格">工业</button>
+      </div>
+    </details>
+  </div>
+
+  <main>
+    <section class="summary-grid" id="summaryGrid" aria-label="能力路线图"></section>
+    <section id="sectionContent"></section>
+  </main>
+
+  <footer>
+    <span>DecisioWorks · Capability Cockpit</span>
+    <span>数据来源：README、Docs、DataSets、DecisioCore、web_cockpit 的公开工程工件</span>
+  </footer>
+
+  <script src="app.js?v=20260820-workbench-layout"></script>
+</body>
+</html>

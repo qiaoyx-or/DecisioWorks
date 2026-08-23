@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+CELL-LFP-50AH,24,12,30
+CELL-NCM-72AH,24,12,45
+MODULE-LFP-12S,24,12,30
+MODULE-NCM-10S,24,12,45

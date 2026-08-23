@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+AUTO-P001,汽车零部件-brake-001,brake,2,20,4,103
+AUTO-P002,汽车零部件-steering-002,steering,3,30,6,122
+AUTO-P003,汽车零部件-chassis-003,chassis,4,40,8,171
+AUTO-P004,汽车零部件-thermal-004,thermal,1,50,10,185
+AUTO-P005,汽车零部件-interior-005,interior,2,10,2,166
+AUTO-P006,汽车零部件-brake-006,brake,3,20,4,214
+AUTO-P007,汽车零部件-steering-007,steering,4,30,6,215
+AUTO-P008,汽车零部件-chassis-008,chassis,1,40,8,219

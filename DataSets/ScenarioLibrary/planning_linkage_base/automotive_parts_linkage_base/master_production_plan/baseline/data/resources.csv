@@ -1,0 +1,5 @@
+resource_id,resource_type,base_capacity
+STAMP-LINE-1,stamped workcenter,180
+CNC-CELL-1,machined workcenter,120
+CNC-CELL-2,machined workcenter,112
+ASSEMBLY-1,assembly workcenter,150

@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+TAB-A-BLISTER-10,0.15,5.5,180.0
+TAB-B-BLISTER-20,0.15,5.5,180.0
+CAP-C-BOTTLE-60,0.15,5.5,180.0
+TAB-D-CARTON-KIT,0.15,5.5,180.0

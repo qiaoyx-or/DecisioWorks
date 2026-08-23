@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+CTRL-PCBA-A,1.2,16.0,100
+SENSOR-PCBA-B,1.6,18.5,128
+POWER-MODULE-C,2.0,21.0,160
+IOT-GATEWAY-D,2.4,23.5,180

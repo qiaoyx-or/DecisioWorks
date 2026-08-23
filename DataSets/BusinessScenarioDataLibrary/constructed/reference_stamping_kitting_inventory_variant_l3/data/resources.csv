@@ -1,0 +1,3 @@
+resource_id,resource_type,shift_pattern
+PRESS-MAIN-200T,main stamping press,two_shift
+PRESS-AUX-160T,aux stamping press,single_shift

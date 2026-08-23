@@ -1,0 +1,11 @@
+period_id,tariff_level,price_index
+D01,flat,1.0
+D02,peak,1.4
+D03,flat,1.0
+D04,flat,1.0
+D05,peak,1.4
+D06,flat,1.0
+D07,flat,1.0
+D08,peak,1.4
+D09,flat,1.0
+D10,flat,1.0

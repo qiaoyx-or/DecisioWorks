@@ -1,0 +1,35 @@
+﻿recipe_version: "1.0"
+name: "business_constructed_medical_sterilization_data_contract"
+purpose: "Load constructed L3 BusinessScenarioDataLibrary sample medical_device_sterilization_batch_l3 through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/medical_device_sterilization_batch_l3/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "master_production_plan"
+      dataset: "medical_device_sterilization_batch_l3"
+      status: "data_contract_only"
+      artifact_type: "constructed_l3_business_sample"
+      note: "Medical sterilization L3 sample exposes batch sterilization, process compatibility, long setup and release-wait capacity."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+  - "products table has rows"
+  - "resources table has rows"
+  - "processing table has rows"
+  - "daily_demand table has rows"
+
+safety:
+  write_database: false
+  note: "Constructed L3 sample data stays read-only; this recipe verifies business data contract access only."

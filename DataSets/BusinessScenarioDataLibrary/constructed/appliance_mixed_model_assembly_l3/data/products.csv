@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+WASHER-7KG-STD,Washer 7kg standard,washer,assembly,retail
+WASHER-10KG-INVERTER,Washer 10kg inverter,washer,assembly,retail
+DRYER-8KG-HEATPUMP,Dryer 8kg heat pump,dryer,assembly,retail
+COMBO-10KG-WIFI,Washer dryer combo 10kg WiFi,combo,assembly,premium

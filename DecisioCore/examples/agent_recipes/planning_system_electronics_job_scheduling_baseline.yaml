@@ -1,0 +1,59 @@
+recipe_version: '1.0'
+name: planning_system_electronics_job_scheduling_baseline
+purpose: Run planning_system_electronics_job_scheduling_baseline data.db through a bounded
+  circular-sequence access chain.
+register:
+- capabilities.data_acquisition.register_business_data_acquisition
+- capabilities.production.register_production_capabilities
+pipeline:
+- data_acquisition
+- constraint_parsing
+- solution_generation
+- solution_selection
+- solution_evaluation
+- execution_dispatch
+context:
+  inputs:
+    data_acquisition:
+      source: DataSets/ScenarioLibrary/planning_linkage_base/electronics_assembly_linkage_base/job_scheduling/baseline/data.db
+      source_type: sqlite
+      filter_by_demand: true
+      validate: true
+    production:
+      engine_type: circular_sequence
+      source: DataSets/ScenarioLibrary/planning_linkage_base/electronics_assembly_linkage_base/job_scheduling/baseline/data.db
+      scheduling:
+        workcenter: 2
+        sequence_length: 100
+        cycle_count: 1
+        constraints:
+          setup_mode: 1
+          enable_capacity_cons: true
+          enable_circular_capacity_cons: false
+          enable_demand_cons: false
+          enable_kitting_cons: false
+          enable_inventory_cons: false
+          enable_sequence_changeover_cons: false
+          enable_circular_changeover_cons: false
+          CSP: false
+        objective: {}
+        iterations: 0
+        solver:
+          threads: 2
+          time_limit: 30
+  metadata:
+    chain_boundary:
+      business_scope: job_scheduling_access_chain
+      mapping: standard sqlite data.db -> DecisioCore.data_layer.BusinessDataWrapper
+      capability: data_acquisition + production(circular_sequence)
+      orchestration: standard action pipeline
+      note: ScenarioLibrary/planning_linkage_base/electronics_assembly_linkage_base/job_scheduling/baseline
+        is bound to a bounded circular-sequence access chain.
+expected_outputs:
+- ctx.best_solution.type == circular_sequence
+- ctx.metadata.data_contract.business_data
+- runtime enters production_solution_generation -> CircularSequenceEngine.run(...)
+safety:
+  write_database: false
+  note: This generic job-scheduling recipe verifies the access chain. Scenario-specific changeover
+    objectives should be added after business-property semantics are confirmed.

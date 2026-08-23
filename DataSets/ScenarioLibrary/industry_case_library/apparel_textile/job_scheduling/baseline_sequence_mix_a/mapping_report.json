@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "dataset": {
+    "name": "baseline_sequence_mix_a",
+    "scenario_type": "job_scheduling",
+    "domain": "apparel_textile"
+  },
+  "canonical_format": "sqlite",
+  "sqlite": "data.db",
+  "source_files": [
+    "data/changeover_matrix.csv",
+    "data/job_orders.csv",
+    "data/machine_calendar.csv",
+    "data/machines.csv",
+    "data/operations.csv",
+    "data/process_times.csv",
+    "data/products.csv",
+    "data/workcenters.csv"
+  ],
+  "table_counts": {
+    "time_unit": 11,
+    "property_1": 6,
+    "property_2": 1,
+    "property_3": 2,
+    "product": 6,
+    "order_info": 36,
+    "order_item": 36,
+    "workcenter": 17,
+    "process_route": 6,
+    "process": 30,
+    "process_adaptor": 72,
+    "material": 7,
+    "ingredient": 6,
+    "kitting_information": 77,
+    "capacity": 132
+  },
+  "synthetic_enrichment": [
+    {
+      "table": "material",
+      "reason": "source dataset has no material master; generated synthetic material for DecisioCore loader contract"
+    },
+    {
+      "table": "ingredient",
+      "reason": "source dataset has no process-level BOM; generated one synthetic material per product"
+    },
+    {
+      "table": "kitting_information",
+      "reason": "source dataset has no explicit kitting availability; generated sufficient availability for data-layer validation"
+    }
+  ],
+  "mapping_notes": [
+    {
+      "stage": "canonical_generation",
+      "message": "Generated DecisioCore canonical SQLite tables from scenario CSV/source data.",
+      "scenario_type": "job_scheduling",
+      "domain": "apparel_textile"
+    }
+  ],
+  "objective_hints": [],
+  "target_contract": "DataSets/APS标准化数据接口数据合同.yaml",
+  "loader": "DecisioCore.data_layer.repository.load_business_data(..., source_type='sqlite')"
+}

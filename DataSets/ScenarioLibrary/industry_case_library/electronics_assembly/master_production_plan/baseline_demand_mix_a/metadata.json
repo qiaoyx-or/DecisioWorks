@@ -1,0 +1,24 @@
+{
+  "industry_id": "electronics_assembly",
+  "industry_name": "电子装联",
+  "industry_description": "面向 SMT、插件、测试和包装等电子装联流程，物料种类多、替代料和测试瓶颈常见。",
+  "industry_business_requirements": "需要处理 PCB/元器件齐套、换线准备、测试产能瓶颈、返修与急单插入，并保持产品、物料和工艺路径的一致映射。",
+  "key_data_objects": "PCB/整机 SKU、元器件 BOM、SMT 线、测试工位、工单、工序、换线矩阵、物料库存、采购到货。",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "business_requirement": "把订单、预测、库存、产品族产能和冻结期约束汇聚到主计划，回答未来周期生产什么、生产多少、何时承诺。",
+  "business_input_objects": "产品、周期、销售订单、需求预测、成品库存、产品族产能。",
+  "business_output_objects": "周期-产品维度的计划量、承诺区间、容量风险和后续排程/采购/产能联动信号。",
+  "source_variant_id": "baseline",
+  "variant_id": "baseline_demand_mix_a",
+  "variant_name": "稳定运行-需求结构变体A",
+  "variant_description": "同一 baseline 业务场景下，改变产品需求结构与成品库存压力，用于验证主生产计划对同类业务多实例的稳定接入。",
+  "data_type": "synthetic_business_semantic_multi_instance",
+  "row_counts": {
+    "sales_orders.csv": 32,
+    "demand_forecast.csv": 96,
+    "family_capacity.csv": 60,
+    "finished_goods_inventory.csv": 8
+  },
+  "source_boundary": "derived from an existing DecisioWorks baseline scenario with semantic-preserving business-pressure mutations"
+}

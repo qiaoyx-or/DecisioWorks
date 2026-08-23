@@ -1,0 +1,4 @@
+from_node,to_node,lead_time_days,capacity_qty
+ENGINE_T1,OEM_PLANT,2,60
+GEAR_T1,OEM_PLANT,2,55
+CASTING_T2,ENGINE_T1,3,130

@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+AXLE-LH-A,1.2,16.0,120
+AXLE-RH-A,1.6,18.5,120
+BRACKET-B,2.0,21.0,72
+HOUSING-C,2.4,23.5,180

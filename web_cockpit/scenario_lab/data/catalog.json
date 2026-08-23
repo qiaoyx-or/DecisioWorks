@@ -1,0 +1,6559 @@
+{
+  "schema": "DecisioWorks.scenario_lab.catalog.v1",
+  "title": "生产决策场景实验台",
+  "scenarios": [
+    {
+      "id": "stamping_planning_linkage",
+      "analysis_mode": "planning",
+      "dataset": "production_planning",
+      "source": "DataSets/StampingWorkshop/data.db",
+      "recipe": "DecisioCore/examples/agent_recipes/production_planning.yaml",
+      "title": "冲压车间主生产计划与联动",
+      "short_title": "冲压计划",
+      "kicker": "MPS · 数据、约束、求解与反馈",
+      "summary": "以订单、工作日历、产能与工序级物料齐套为输入，先形成主生产计划，再把偏差转成计划信号和下一轮协同材料。",
+      "business_question": "在需求、产能和物料同时受限时，如何形成可执行计划，并让偏差进入下一轮决策？",
+      "accent": "cyan",
+      "table_groups": [
+        {
+          "title": "时间与需求",
+          "tables": [
+            "time_unit",
+            "order_info",
+            "order_item"
+          ]
+        },
+        {
+          "title": "制品与工艺",
+          "tables": [
+            "product",
+            "property_1",
+            "property_2",
+            "process_route",
+            "process",
+            "process_adaptor"
+          ]
+        },
+        {
+          "title": "资源与产能",
+          "tables": [
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "物料与齐套",
+          "tables": [
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        },
+        {
+          "title": "求解结果",
+          "tables": [
+            "planning_result"
+          ]
+        }
+      ],
+      "relation_chains": [
+        {
+          "title": "时间链",
+          "nodes": [
+            "time_unit",
+            "order_item.delivery_time",
+            "capacity.time_unit",
+            "kitting_information.time_unit",
+            "planning_result.time_unit"
+          ]
+        },
+        {
+          "title": "制品链",
+          "nodes": [
+            "product",
+            "order_item.product",
+            "process_route.product",
+            "product.property_i"
+          ]
+        },
+        {
+          "title": "工艺产能链",
+          "nodes": [
+            "product",
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter"
+          ]
+        },
+        {
+          "title": "工序级物料链",
+          "nodes": [
+            "process",
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "key": "enable_capacity_cons",
+          "name": "产能约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "capacity × workcenter × time_unit",
+          "meaning": "限制各工作中心在各时间单元内的可用加工能力。"
+        },
+        {
+          "key": "capacity_soft",
+          "name": "产能软约束",
+          "value": true,
+          "kind": "求解配置",
+          "source": "recipe",
+          "meaning": "允许以代价表达产能偏差，便于观察瓶颈与权衡。"
+        },
+        {
+          "key": "enable_demand_cons",
+          "name": "需求约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "order_item",
+          "meaning": "把需求数量与交付时间纳入计划平衡。"
+        },
+        {
+          "key": "enable_kitting_cons",
+          "name": "齐套约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "ingredient × kitting_information",
+          "meaning": "工序消耗不得突破对应时段的物料可得量。"
+        },
+        {
+          "key": "enable_inventory_cons",
+          "name": "库存边界",
+          "value": false,
+          "kind": "结构约束",
+          "source": "inventory_limit",
+          "meaning": "本次教学基线不启用库存上下限。"
+        }
+      ],
+      "objectives": [
+        {
+          "key": "job_bias",
+          "name": "计划偏差权重",
+          "baseline": -0.001,
+          "adjusted": -0.003,
+          "meaning": "这是目标材料的权重，不是实际计划偏差量；用于调整计划相对需求与既有状态的取向。"
+        },
+        {
+          "key": "waittime",
+          "name": "等待时间权重",
+          "baseline": 1.0,
+          "adjusted": 2.0,
+          "meaning": "这是等待时间目标材料的权重，不是实际等待分钟数；实际时间由结果分析按计划记录统计。"
+        }
+      ],
+      "solver": {
+        "baseline": {
+          "solver_time_limit": 60,
+          "solver_threads": 2,
+          "iterations": 1
+        },
+        "adjusted": {
+          "solver_time_limit": 60,
+          "solver_threads": 2,
+          "iterations": 1
+        }
+      },
+      "metric_order": [
+        "fulfilment_rate",
+        "final_shortage_quantity",
+        "utilization",
+        "processing_load",
+        "planned_load_with_setup_wait",
+        "setup_wait_load_increment",
+        "idle_capacity",
+        "bias_count",
+        "signal_count",
+        "objective",
+        "elapsed_seconds"
+      ],
+      "linkage": [
+        {
+          "name": "计划结果",
+          "detail": "需求、产能、齐套共同形成 MPS 结果"
+        },
+        {
+          "name": "偏差识别",
+          "detail": "分析欠产、超载、库存与等待"
+        },
+        {
+          "name": "PlanBias",
+          "detail": "把业务变化转成统一偏差语言"
+        },
+        {
+          "name": "PlanSignal",
+          "detail": "路由为目标、边缘和释放信号"
+        },
+        {
+          "name": "下一轮协同",
+          "detail": "进入目标治理、释放策略与反馈"
+        }
+      ],
+      "tables": {
+        "time_unit": {
+          "name": "time_unit",
+          "label": "计划时间单元",
+          "description": "统一交期、产能、齐套与结果的时间坐标。",
+          "count": 25,
+          "columns": [
+            "id",
+            "offset",
+            "scale",
+            "status"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "offset": "时间单元在计划周期中的顺序偏移，从计划起点依次编号。",
+            "scale": "单个时间单元的持续时长，默认以秒为单位，例如 28800 表示 8 小时。",
+            "status": "时间单元状态：1 为正常可用，0 为不可用，-1 表示场景定义的特殊状态。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "offset": 0,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 2,
+              "offset": 1,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 3,
+              "offset": 2,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 4,
+              "offset": 3,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 5,
+              "offset": 4,
+              "scale": 28800,
+              "status": 1
+            }
+          ]
+        },
+        "order_info": {
+          "name": "order_info",
+          "label": "订单信息",
+          "description": "承载订单级业务信息。",
+          "count": 8,
+          "columns": [
+            "id",
+            "description",
+            "priority",
+            "code",
+            "created_at"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "description": "业务对象的补充说明。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "created_at": "订单创建时间；未提供时可以为空。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "description": "备件",
+              "priority": 0,
+              "code": "234f41d9-db72-5df9-9ef6-54258c153c21",
+              "created_at": null
+            },
+            {
+              "id": 2,
+              "description": "客户A",
+              "priority": 1,
+              "code": "b9b3ae16-515b-5a3f-8de3-38204bc05402",
+              "created_at": null
+            },
+            {
+              "id": 3,
+              "description": "客户B",
+              "priority": 3,
+              "code": "b47545aa-9a0f-532c-98ff-ec6598a53932",
+              "created_at": null
+            },
+            {
+              "id": 4,
+              "description": "代工A",
+              "priority": 2,
+              "code": "8661f16d-d6b7-5815-aaf8-353ad4ca9d5c",
+              "created_at": null
+            },
+            {
+              "id": 5,
+              "description": "客户C",
+              "priority": 1,
+              "code": "93d2906d-cbd4-5ab4-8c2f-b88a1091ea7b",
+              "created_at": null
+            }
+          ]
+        },
+        "order_item": {
+          "name": "order_item",
+          "label": "订单明细",
+          "description": "把制品、需求数量与交期连接为计划需求。",
+          "count": 1920,
+          "columns": [
+            "id",
+            "product",
+            "information",
+            "delivery_time",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "订单条目对应的制品，关联 product.id。",
+            "information": "订单条目所属的订单头，关联 order_info.id。",
+            "delivery_time": "计划交付时间，关联 time_unit.id。",
+            "number": "该订单条目要求交付的制品数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "information": 1,
+              "delivery_time": 8,
+              "number": 510
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "information": 1,
+              "delivery_time": 8,
+              "number": 510
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "information": 1,
+              "delivery_time": 8,
+              "number": 510
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "information": 1,
+              "delivery_time": 8,
+              "number": 510
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "information": 1,
+              "delivery_time": 8,
+              "number": 480
+            }
+          ]
+        },
+        "product": {
+          "name": "product",
+          "label": "制品",
+          "description": "承载制品身份及可扩展业务属性。",
+          "count": 32,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "vin",
+            "property_1",
+            "property_2",
+            "property_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "vin": "所属成品或交付品的唯一编码，用于表达零部件与最终交付品的归属。",
+            "property_1": "第 1 个场景属性外键；冲压样例用它连接 property_1 中的 SNP 属性。",
+            "property_2": "第 2 个场景属性外键；冲压样例用它连接 property_2 中的容器属性。",
+            "property_3": "第 3 个场景自定义属性，关联 property_3.id；属性含义由业务场景定义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "零件A1",
+              "code": "1071533",
+              "vin": "",
+              "property_1": 1,
+              "property_2": 1,
+              "property_3": null
+            },
+            {
+              "id": 2,
+              "name": "零件A2",
+              "code": "1071710",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 2,
+              "property_3": null
+            },
+            {
+              "id": 3,
+              "name": "零件B1",
+              "code": "1071927",
+              "vin": "",
+              "property_1": 3,
+              "property_2": 3,
+              "property_3": null
+            },
+            {
+              "id": 4,
+              "name": "零件B2",
+              "code": "1071923",
+              "vin": "",
+              "property_1": 4,
+              "property_2": 4,
+              "property_3": null
+            },
+            {
+              "id": 5,
+              "name": "零件C1",
+              "code": "1071817",
+              "vin": "",
+              "property_1": 5,
+              "property_2": 5,
+              "property_3": null
+            }
+          ]
+        },
+        "property_1": {
+          "name": "property_1",
+          "label": "制品属性 1",
+          "description": "样例中的业务属性定义，不是全局固定语义。",
+          "count": 32,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "冲压样例中的 SNP 属性值；该含义只属于当前样例。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "SNP",
+              "code": "",
+              "value": 30.0,
+              "is_key": 0
+            },
+            {
+              "id": 2,
+              "name": "SNP",
+              "code": "",
+              "value": 30.0,
+              "is_key": 0
+            },
+            {
+              "id": 3,
+              "name": "SNP",
+              "code": "",
+              "value": 30.0,
+              "is_key": 0
+            },
+            {
+              "id": 4,
+              "name": "SNP",
+              "code": "",
+              "value": 30.0,
+              "is_key": 0
+            },
+            {
+              "id": 5,
+              "name": "SNP",
+              "code": "",
+              "value": 80.0,
+              "is_key": 0
+            }
+          ]
+        },
+        "property_2": {
+          "name": "property_2",
+          "label": "制品属性 2",
+          "description": "样例中的第二类业务属性定义。",
+          "count": 23,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "冲压样例中的容器属性值；该含义只属于当前样例。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "container 1",
+              "code": "",
+              "value": 48.0,
+              "is_key": 0
+            },
+            {
+              "id": 2,
+              "name": "container 2",
+              "code": "",
+              "value": 26.0,
+              "is_key": 0
+            },
+            {
+              "id": 3,
+              "name": "container 3",
+              "code": "",
+              "value": 48.0,
+              "is_key": 0
+            },
+            {
+              "id": 4,
+              "name": "container 4",
+              "code": "",
+              "value": 48.0,
+              "is_key": 0
+            },
+            {
+              "id": 5,
+              "name": "container 5",
+              "code": "",
+              "value": 20.0,
+              "is_key": 0
+            }
+          ]
+        },
+        "process_route": {
+          "name": "process_route",
+          "label": "工艺路线",
+          "description": "建立制品与制造路径的对应关系。",
+          "count": 38,
+          "columns": [
+            "id",
+            "product",
+            "name",
+            "code",
+            "priority",
+            "description"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "该工艺路线对应的制品，关联 product.id；一个制品可以配置多条候选路线。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "description": "业务对象的补充说明。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "name": "零件A",
+              "code": "30a8170b-243d-471a-bf52-d2cd76051653",
+              "priority": 0,
+              "description": "并行加工，模式: 1+1"
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "name": "零件A",
+              "code": "086a122f-7416-4f08-bbef-e15c6b8f1f5d",
+              "priority": 0,
+              "description": "并行加工，模式: 1+1"
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "name": "零件B",
+              "code": "f4597712-7d83-4e24-b868-3371c8aa727a",
+              "priority": 0,
+              "description": "并行加工，模式: 1+1"
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "name": "零件B",
+              "code": "85a00f9a-ad4a-4726-81f4-af067abf0328",
+              "priority": 0,
+              "description": "并行加工，模式: 1+1"
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "name": "零件C1",
+              "code": "267c95fc-c097-4eac-ba25-48b7e9aee235",
+              "priority": 0,
+              "description": "单件加工"
+            }
+          ]
+        },
+        "process": {
+          "name": "process",
+          "label": "工序",
+          "description": "表达路线中的加工步骤与先后顺序。",
+          "count": 38,
+          "columns": [
+            "id",
+            "route",
+            "name",
+            "code",
+            "operation_number",
+            "seqno"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "route": "工序所属的工艺路线，关联 process_route.id。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "operation_number": "工序在所属工艺路线中的业务编号。",
+            "seqno": "工序加工顺序；相同顺序号表示这些工序没有先后要求，可并行加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "route": 1,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 2,
+              "route": 2,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 3,
+              "route": 3,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 4,
+              "route": 4,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 5,
+              "route": 5,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            }
+          ]
+        },
+        "process_adaptor": {
+          "name": "process_adaptor",
+          "label": "工艺产能适配",
+          "description": "连接工序、工作中心、节拍、批量、换型与 OEE。",
+          "count": 38,
+          "columns": [
+            "id",
+            "process",
+            "workcenter",
+            "priority",
+            "wip_buffer_size",
+            "productivity",
+            "processing_time",
+            "setup_time",
+            "batch_size",
+            "OEE",
+            "binding"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "待适配的工序，关联 process.id。",
+            "workcenter": "该工序可使用的工作中心，关联 workcenter.id。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "wip_buffer_size": "该工序对应的在制品缓存区容量。",
+            "productivity": "单次加工的出件数量，例如一次冲压可同时产出多个零件。",
+            "processing_time": "单次加工耗时，默认以秒为单位；生产节拍需换算为加工时长。",
+            "setup_time": "发生工艺或属性切换时需要占用的准备时间。",
+            "batch_size": "单次加工的整批量或倍数加工量，应保持为 productivity 的整数倍。",
+            "OEE": "设备综合效率（Overall Equipment Effectiveness），以百分数表达。",
+            "binding": "同步加工标识；相同且非空的值表示对应工序需要一起加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 1.0526315789473684,
+              "setup_time": 3600.0,
+              "batch_size": 30,
+              "OEE": 67,
+              "binding": 1
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 1.0526315789473684,
+              "setup_time": 3600.0,
+              "batch_size": 30,
+              "OEE": 67,
+              "binding": 1
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 1.8181818181818181,
+              "setup_time": 3600.0,
+              "batch_size": 30,
+              "OEE": 78,
+              "binding": 2
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 1.8181818181818181,
+              "setup_time": 3600.0,
+              "batch_size": 30,
+              "OEE": 78,
+              "binding": 2
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "workcenter": 3,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 0.75,
+              "setup_time": 3600.0,
+              "batch_size": 80,
+              "OEE": 58,
+              "binding": 3
+            }
+          ]
+        },
+        "workcenter": {
+          "name": "workcenter",
+          "label": "工作中心",
+          "description": "承载产线、设备或资源组及其层级。",
+          "count": 3,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "type",
+            "parallelism",
+            "station_count",
+            "equipping_time",
+            "parent_id"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "type": "工作中心类型，由场景定义；层级结构中叶子节点通常为 0。",
+            "parallelism": "该工作中心可并行工作的设备或资源数量。",
+            "station_count": "工作中心包含的工位数量。",
+            "equipping_time": "工作中心完成资源配置或换装所需的时长。",
+            "parent_id": "父级工作中心，关联 workcenter.id，用于形成车间、产线、设备或资源组层级。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "冲压车间",
+              "code": "stamping_workshop",
+              "type": 1,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 2,
+              "name": "Line A",
+              "code": "5cc3fd22-ce9b-56d2-82de-4bf5df821612",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": 1
+            },
+            {
+              "id": 3,
+              "name": "Line B",
+              "code": "ebc4b2ce-812e-569f-83bd-2dd051fb74bc",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": 1
+            }
+          ]
+        },
+        "capacity": {
+          "name": "capacity",
+          "label": "产能日历",
+          "description": "表达工作中心在时间单元内的可用产能。",
+          "count": 50,
+          "columns": [
+            "id",
+            "time_unit",
+            "used",
+            "workcenter"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "产能记录对应的时间单元，关联 time_unit.id。",
+            "used": "指定工作中心在该时间单元内已占用或不可用的产能比例，范围为 0.0–1.0。",
+            "workcenter": "产能记录对应的工作中心，关联 workcenter.id；为空时使用全局日历语义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "used": 0.3,
+              "workcenter": 2
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "used": 0.01,
+              "workcenter": 2
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "used": 0.04,
+              "workcenter": 2
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "used": 0.33,
+              "workcenter": 2
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "used": 0.0,
+              "workcenter": 2
+            }
+          ]
+        },
+        "ingredient": {
+          "name": "ingredient",
+          "label": "工序物料需求",
+          "description": "把物料消耗绑定到具体工序。",
+          "count": 38,
+          "columns": [
+            "id",
+            "process",
+            "material",
+            "number",
+            "priority"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "消耗物料的具体工序，关联 process.id；BOM 在这里绑定到制造过程。",
+            "material": "该工序需要消耗的物料，关联 material.id。",
+            "number": "执行该工序所需的物料数量。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "material": 19,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "material": 20,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "material": 15,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "material": 11,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "material": 9,
+              "number": 1,
+              "priority": 0
+            }
+          ]
+        },
+        "material": {
+          "name": "material",
+          "label": "物料",
+          "description": "承载物料身份与基础语义。",
+          "count": 20,
+          "columns": [
+            "id",
+            "code",
+            "name",
+            "vendor",
+            "substitute",
+            "binding",
+            "extend"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "name": "业务对象的名称。",
+            "vendor": "物料对应的供应商编码。",
+            "substitute": "替代料分组标识；值相同的物料可按场景策略互相替代。",
+            "binding": "关联物料标识，用于表达需要联动处理的物料关系。",
+            "extend": "预留扩展外键，用于承接更复杂的物料管理信息。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "code": "X00011228",
+              "name": "物料C2.1",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 2,
+              "code": "X00011229",
+              "name": "物料C2.2",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 3,
+              "code": "X00011233",
+              "name": "物料E2",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 4,
+              "code": "X00011234",
+              "name": "物料D2",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 5,
+              "code": "X00011220",
+              "name": "物料J",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            }
+          ]
+        },
+        "kitting_information": {
+          "name": "kitting_information",
+          "label": "齐套信息",
+          "description": "表达物料在时间单元内的可得数量。",
+          "count": 500,
+          "columns": [
+            "id",
+            "time_unit",
+            "material",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "物料齐套数量对应的时间单元，关联 time_unit.id。",
+            "material": "已备齐或可获得的物料，关联 material.id。",
+            "number": "截至该时间单元已备好、可用于生产的物料数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "material": 1,
+              "number": 22000
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "material": 1,
+              "number": 2000
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "material": 1,
+              "number": 2000
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "material": 1,
+              "number": 1000
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "material": 1,
+              "number": 0
+            }
+          ]
+        },
+        "planning_result": {
+          "name": "planning_result",
+          "label": "计划结果",
+          "description": "保存时间、资源、工序、数量和值域结果。",
+          "count": 66,
+          "columns": [
+            "id",
+            "workcenter",
+            "time_unit",
+            "process",
+            "number",
+            "value_1",
+            "value_2",
+            "value_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "workcenter": "计划结果对应的工作中心，关联 workcenter.id。",
+            "time_unit": "计划结果对应的时间单元，关联 time_unit.id。",
+            "process": "计划结果对应的工序，关联 process.id。",
+            "number": "计划完成的产出数量；加工次数乘以出件率得到产出数量。",
+            "value_1": "结果扩展字段 1，由具体模型或场景解释。",
+            "value_2": "结果扩展字段 2，由具体模型或场景解释。",
+            "value_3": "结果扩展字段 3，由具体模型或场景解释。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 10,
+              "number": 4680,
+              "value_1": 0,
+              "value_2": 0,
+              "value_3": 0
+            },
+            {
+              "id": 2,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 11,
+              "number": 4680,
+              "value_1": 0,
+              "value_2": 0,
+              "value_3": 0
+            },
+            {
+              "id": 3,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 14,
+              "number": 10780,
+              "value_1": 0,
+              "value_2": 0,
+              "value_3": 0
+            },
+            {
+              "id": 4,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 15,
+              "number": 10780,
+              "value_1": 0,
+              "value_2": 0,
+              "value_3": 0
+            },
+            {
+              "id": 5,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 21,
+              "number": 14220,
+              "value_1": 0,
+              "value_2": 0,
+              "value_3": 0
+            }
+          ]
+        }
+      },
+      "dataset_summary": {
+        "table_count": 15,
+        "row_count": 2765,
+        "runtime_output_row_count": 66,
+        "source": "DataSets/StampingWorkshop/data.db"
+      }
+    },
+    {
+      "id": "injection_scheduling",
+      "analysis_mode": "scheduling",
+      "dataset": "production_scheduling",
+      "source": "DataSets/InjectionMoldingWorkshop/data.db",
+      "recipe": "DecisioCore/examples/agent_recipes/production_scheduling.yaml",
+      "title": "注塑成型局部精确排程",
+      "short_title": "注塑排程",
+      "kicker": "Scheduling · 属性切换与局部求解",
+      "summary": "在上游已确认任务可释放、齐套条件已满足的边界内，对注塑单元的作业顺序、颜色切换和循环间容量属性变化进行受控求解。",
+      "business_question": "如何在局部生产单元中减少属性切换，同时保持需求、容量与序列约束成立？",
+      "accent": "orange",
+      "table_groups": [
+        {
+          "title": "任务与制品",
+          "tables": [
+            "order_info",
+            "order_item",
+            "product",
+            "property_1",
+            "property_2",
+            "property_3"
+          ]
+        },
+        {
+          "title": "工艺与资源",
+          "tables": [
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "物料边界",
+          "tables": [
+            "ingredient",
+            "material"
+          ]
+        },
+        {
+          "title": "求解结果",
+          "tables": [
+            "planning_result"
+          ]
+        }
+      ],
+      "relation_chains": [
+        {
+          "title": "任务链",
+          "nodes": [
+            "order_info",
+            "order_item",
+            "product",
+            "process_route"
+          ]
+        },
+        {
+          "title": "工艺资源链",
+          "nodes": [
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter"
+          ]
+        },
+        {
+          "title": "序列切换材料",
+          "nodes": [
+            "product.property_1",
+            "color",
+            "sequence changeover"
+          ]
+        },
+        {
+          "title": "循环切换材料",
+          "nodes": [
+            "product.property_3",
+            "container_capacity",
+            "circular changeover"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "key": "enable_capacity_cons",
+          "name": "局部产能约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "capacity × workcenter",
+          "meaning": "限制局部生产单元的可用加工能力。"
+        },
+        {
+          "key": "enable_demand_cons",
+          "name": "需求约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "order_item",
+          "meaning": "保证任务数量在排程序列中得到表达。"
+        },
+        {
+          "key": "enable_inventory_cons",
+          "name": "任务可释放边界",
+          "value": true,
+          "kind": "结构约束",
+          "source": "上游确认",
+          "meaning": "排程只处理已释放且物料条件已确认的局部任务。"
+        },
+        {
+          "key": "enable_sequence_changeover_cons",
+          "name": "序列切换约束",
+          "value": true,
+          "kind": "规则约束",
+          "source": "color / property_1",
+          "meaning": "对相邻作业的颜色属性变化进行审计。"
+        },
+        {
+          "key": "enable_circular_changeover_cons",
+          "name": "循环切换约束",
+          "value": true,
+          "kind": "规则约束",
+          "source": "container_capacity / property_3",
+          "meaning": "对复用容量周期之间的属性状态变化进行审计。"
+        }
+      ],
+      "objectives": [
+        {
+          "key": "color",
+          "name": "颜色切换权重",
+          "baseline": 0.1,
+          "adjusted": 0.8,
+          "meaning": "样例业务属性 color 映射到 property_1；不同业务可定义自己的属性。"
+        },
+        {
+          "key": "capacity",
+          "name": "容器容量属性切换权重",
+          "baseline": 1.0,
+          "adjusted": 1.5,
+          "meaning": "这里的 capacity 是样例 property_3 的目标材料名称，不是生产产能约束。"
+        }
+      ],
+      "solver": {
+        "baseline": {
+          "solver_time_limit": 60,
+          "solver_threads": 2,
+          "iterations": 0,
+          "sequence_length": 40,
+          "cycle_count": 3
+        },
+        "adjusted": {
+          "solver_time_limit": 60,
+          "solver_threads": 2,
+          "iterations": 0,
+          "sequence_length": 40,
+          "cycle_count": 3
+        }
+      },
+      "metric_order": [
+        "sequence_changes",
+        "circular_changes",
+        "estimated_weighted_changeover_cost",
+        "gock_weighted_changeover_cost",
+        "objective",
+        "solution_count",
+        "elapsed_seconds"
+      ],
+      "linkage": [
+        {
+          "name": "已释放任务",
+          "detail": "上游已确认任务和局部边界"
+        },
+        {
+          "name": "属性映射",
+          "detail": "color / container_capacity 映射到样例 properties"
+        },
+        {
+          "name": "局部求解",
+          "detail": "形成序列与循环状态"
+        },
+        {
+          "name": "切换审计",
+          "detail": "统计相邻和循环间变化"
+        },
+        {
+          "name": "排程反馈",
+          "detail": "把负荷、等待与切换反馈给上游"
+        }
+      ],
+      "tables": {
+        "order_info": {
+          "name": "order_info",
+          "label": "订单信息",
+          "description": "承载订单级业务信息。",
+          "count": 1,
+          "columns": [
+            "id",
+            "description",
+            "priority",
+            "code",
+            "created_at"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "description": "业务对象的补充说明。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "created_at": "订单创建时间；未提供时可以为空。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "description": "xxx",
+              "priority": "xxx",
+              "code": "xxx",
+              "created_at": null
+            }
+          ]
+        },
+        "order_item": {
+          "name": "order_item",
+          "label": "订单明细",
+          "description": "把制品、需求数量与交期连接为计划需求。",
+          "count": 37,
+          "columns": [
+            "id",
+            "product",
+            "information",
+            "delivery_time",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "订单条目对应的制品，关联 product.id。",
+            "information": "订单条目所属的订单头，关联 order_info.id。",
+            "delivery_time": "计划交付时间，关联 time_unit.id。",
+            "number": "该订单条目要求交付的制品数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 50,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 84
+            },
+            {
+              "id": 2,
+              "product": 56,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 80
+            },
+            {
+              "id": 3,
+              "product": 46,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 120
+            },
+            {
+              "id": 4,
+              "product": 52,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 100
+            },
+            {
+              "id": 5,
+              "product": 49,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 120
+            }
+          ]
+        },
+        "product": {
+          "name": "product",
+          "label": "制品",
+          "description": "承载制品身份及可扩展业务属性。",
+          "count": 418,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "vin",
+            "property_1",
+            "property_2",
+            "property_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "vin": "所属成品或交付品的唯一编码，用于表达零部件与最终交付品的归属。",
+            "property_1": "第 1 个场景属性外键；注塑样例映射为颜色 color。",
+            "property_2": "第 2 个场景自定义属性，关联 property_2.id；属性含义由业务场景定义。",
+            "property_3": "第 3 个场景属性外键；注塑样例映射为容器容量 container_capacity。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "PART_NAME_1",
+              "code": "1",
+              "vin": "c1feb9ad-dad9-4837-8bb7-4edb08728cd8",
+              "property_1": 1,
+              "property_2": 1,
+              "property_3": 1
+            },
+            {
+              "id": 2,
+              "name": "PART_NAME_1",
+              "code": "2",
+              "vin": "c7d0a4ec-1608-4a5d-b795-0a6701f608db",
+              "property_1": 2,
+              "property_2": 1,
+              "property_3": 1
+            },
+            {
+              "id": 3,
+              "name": "PART_NAME_1",
+              "code": "3",
+              "vin": "ecd36cf9-9765-47f0-9337-10eae983799b",
+              "property_1": 3,
+              "property_2": 1,
+              "property_3": 1
+            },
+            {
+              "id": 4,
+              "name": "PART_NAME_1",
+              "code": "4",
+              "vin": "0403e267-d7a2-4c6a-8c7c-190401acf8c5",
+              "property_1": 4,
+              "property_2": 1,
+              "property_3": 1
+            },
+            {
+              "id": 5,
+              "name": "PART_NAME_1",
+              "code": "5",
+              "vin": "89e3bf0a-13f6-49c7-9900-7079874c57fb",
+              "property_1": 5,
+              "property_2": 1,
+              "property_3": 1
+            }
+          ]
+        },
+        "property_1": {
+          "name": "property_1",
+          "label": "制品属性 1",
+          "description": "样例中的业务属性定义，不是全局固定语义。",
+          "count": 56,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "注塑样例中的颜色属性值，用于相邻作业切换分析。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "COLOR_NAME_1",
+              "code": "1",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "COLOR_NAME_2",
+              "code": "2",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "COLOR_NAME_3",
+              "code": "3",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "COLOR_NAME_4",
+              "code": "4",
+              "value": 4.0,
+              "is_key": 1
+            },
+            {
+              "id": 5,
+              "name": "COLOR_NAME_5",
+              "code": "5",
+              "value": 5.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_2": {
+          "name": "property_2",
+          "label": "制品属性 2",
+          "description": "样例中的第二类业务属性定义。",
+          "count": 85,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "CAPTYPE_1",
+              "code": "45",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "CAPTYPE_1",
+              "code": "45",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "CAPTYPE_1",
+              "code": "10",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "CAPTYPE_1",
+              "code": "32",
+              "value": 4.0,
+              "is_key": 1
+            },
+            {
+              "id": 5,
+              "name": "CAPTYPE_1",
+              "code": "10",
+              "value": 5.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_3": {
+          "name": "property_3",
+          "label": "制品属性 3",
+          "description": "注塑样例映射为容器容量属性。",
+          "count": 85,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "注塑样例中的容器容量属性值，用于循环切换分析；不是生产产能约束。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "container capacity",
+              "code": "1",
+              "value": 45.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "container capacity",
+              "code": "2",
+              "value": 45.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "container capacity",
+              "code": "3",
+              "value": 10.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "container capacity",
+              "code": "4",
+              "value": 32.0,
+              "is_key": 1
+            },
+            {
+              "id": 5,
+              "name": "container capacity",
+              "code": "5",
+              "value": 10.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "process_route": {
+          "name": "process_route",
+          "label": "工艺路线",
+          "description": "建立制品与制造路径的对应关系。",
+          "count": 418,
+          "columns": [
+            "id",
+            "product",
+            "name",
+            "code",
+            "priority",
+            "description"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "该工艺路线对应的制品，关联 product.id；一个制品可以配置多条候选路线。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "description": "业务对象的补充说明。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "name": "1",
+              "code": "db59eec6-0ac2-4f7d-a4e5-3e1b236bc9ad",
+              "priority": 0,
+              "description": "xxx"
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "name": "2",
+              "code": "9a43b186-5914-4c7c-bea9-42112601b1d4",
+              "priority": 0,
+              "description": "xxx"
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "name": "3",
+              "code": "d4b551e9-1da6-4c46-88b7-8a42a3b06459",
+              "priority": 0,
+              "description": "xxx"
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "name": "4",
+              "code": "ab8036d1-fffb-4809-8533-8fe23d624949",
+              "priority": 0,
+              "description": "xxx"
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "name": "5",
+              "code": "e35f9a5a-0c25-494a-bf72-a971bb998b6f",
+              "priority": 0,
+              "description": "xxx"
+            }
+          ]
+        },
+        "process": {
+          "name": "process",
+          "label": "工序",
+          "description": "表达路线中的加工步骤与先后顺序。",
+          "count": 418,
+          "columns": [
+            "id",
+            "route",
+            "name",
+            "code",
+            "operation_number",
+            "seqno"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "route": "工序所属的工艺路线，关联 process_route.id。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "operation_number": "工序在所属工艺路线中的业务编号。",
+            "seqno": "工序加工顺序；相同顺序号表示这些工序没有先后要求，可并行加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "route": 1,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 2,
+              "route": 2,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 3,
+              "route": 3,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 4,
+              "route": 4,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 5,
+              "route": 5,
+              "name": "",
+              "code": "",
+              "operation_number": 1,
+              "seqno": 1
+            }
+          ]
+        },
+        "process_adaptor": {
+          "name": "process_adaptor",
+          "label": "工艺产能适配",
+          "description": "连接工序、工作中心、节拍、批量、换型与 OEE。",
+          "count": 418,
+          "columns": [
+            "id",
+            "process",
+            "workcenter",
+            "priority",
+            "wip_buffer_size",
+            "productivity",
+            "processing_time",
+            "setup_time",
+            "batch_size",
+            "OEE",
+            "binding"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "待适配的工序，关联 process.id。",
+            "workcenter": "该工序可使用的工作中心，关联 workcenter.id。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "wip_buffer_size": "该工序对应的在制品缓存区容量。",
+            "productivity": "单次加工的出件数量，例如一次冲压可同时产出多个零件。",
+            "processing_time": "单次加工耗时，默认以秒为单位；生产节拍需换算为加工时长。",
+            "setup_time": "发生工艺或属性切换时需要占用的准备时间。",
+            "batch_size": "单次加工的整批量或倍数加工量，应保持为 productivity 的整数倍。",
+            "OEE": "设备综合效率（Overall Equipment Effectiveness），以百分数表达。",
+            "binding": "同步加工标识；相同且非空的值表示对应工序需要一起加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 6,
+              "processing_time": 0.0,
+              "setup_time": 0.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 6,
+              "processing_time": 0.0,
+              "setup_time": 0.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 6,
+              "processing_time": 0.0,
+              "setup_time": 0.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 6,
+              "processing_time": 0.0,
+              "setup_time": 0.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 6,
+              "processing_time": 0.0,
+              "setup_time": 0.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            }
+          ]
+        },
+        "workcenter": {
+          "name": "workcenter",
+          "label": "工作中心",
+          "description": "承载产线、设备或资源组及其层级。",
+          "count": 2,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "type",
+            "parallelism",
+            "station_count",
+            "equipping_time",
+            "parent_id"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "type": "工作中心类型，由场景定义；层级结构中叶子节点通常为 0。",
+            "parallelism": "该工作中心可并行工作的设备或资源数量。",
+            "station_count": "工作中心包含的工位数量。",
+            "equipping_time": "工作中心完成资源配置或换装所需的时长。",
+            "parent_id": "父级工作中心，关联 workcenter.id，用于形成车间、产线、设备或资源组层级。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "机加车间",
+              "code": "injection_molding",
+              "type": 1,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 2,
+              "name": "循环产线",
+              "code": "xxxx01",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 160,
+              "equipping_time": 0.0,
+              "parent_id": 1
+            }
+          ]
+        },
+        "capacity": {
+          "name": "capacity",
+          "label": "产能日历",
+          "description": "表达工作中心在时间单元内的可用产能。",
+          "count": 1,
+          "columns": [
+            "id",
+            "time_unit",
+            "used",
+            "workcenter"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "产能记录对应的时间单元，关联 time_unit.id。",
+            "used": "指定工作中心在该时间单元内已占用或不可用的产能比例，范围为 0.0–1.0。",
+            "workcenter": "产能记录对应的工作中心，关联 workcenter.id；为空时使用全局日历语义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "used": 0.0,
+              "workcenter": 2
+            }
+          ]
+        },
+        "ingredient": {
+          "name": "ingredient",
+          "label": "工序物料需求",
+          "description": "把物料消耗绑定到具体工序。",
+          "count": 418,
+          "columns": [
+            "id",
+            "process",
+            "material",
+            "number",
+            "priority"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "消耗物料的具体工序，关联 process.id；BOM 在这里绑定到制造过程。",
+            "material": "该工序需要消耗的物料，关联 material.id。",
+            "number": "执行该工序所需的物料数量。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            }
+          ]
+        },
+        "material": {
+          "name": "material",
+          "label": "物料",
+          "description": "承载物料身份与基础语义。",
+          "count": 115,
+          "columns": [
+            "id",
+            "code",
+            "name",
+            "vendor",
+            "substitute",
+            "binding",
+            "extend"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "name": "业务对象的名称。",
+            "vendor": "物料对应的供应商编码。",
+            "substitute": "替代料分组标识；值相同的物料可按场景策略互相替代。",
+            "binding": "关联物料标识，用于表达需要联动处理的物料关系。",
+            "extend": "预留扩展外键，用于承接更复杂的物料管理信息。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "code": "5fc60474-abb4-4df4-b0a7-ed1ee36bd6f0",
+              "name": "MATERIAL_NAME1",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 2,
+              "code": "35272bf7-5722-45bf-a2b3-0a5b499300d4",
+              "name": "MATERIAL_NAME2",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 3,
+              "code": "5309ae08-57dd-44fc-982f-1c8b8a3324b2",
+              "name": "MATERIAL_NAME3",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 4,
+              "code": "6914dbff-2ac9-403c-8331-06e32ec540f7",
+              "name": "MATERIAL_NAME4",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 5,
+              "code": "7a09b23a-c08a-4060-8cc5-5a0d97efb786",
+              "name": "MATERIAL_NAME5",
+              "vendor": "",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            }
+          ]
+        },
+        "planning_result": {
+          "name": "planning_result",
+          "label": "计划结果",
+          "description": "保存时间、资源、工序、数量和值域结果。",
+          "count": 120,
+          "columns": [
+            "id",
+            "workcenter",
+            "time_unit",
+            "process",
+            "number",
+            "value_1",
+            "value_2",
+            "value_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "workcenter": "计划结果对应的工作中心，关联 workcenter.id。",
+            "time_unit": "计划结果对应的时间单元，关联 time_unit.id。",
+            "process": "计划结果对应的工序，关联 process.id。",
+            "number": "计划完成的产出数量；加工次数乘以出件率得到产出数量。",
+            "value_1": "结果扩展字段 1，由具体模型或场景解释。",
+            "value_2": "结果扩展字段 2，由具体模型或场景解释。",
+            "value_3": "结果扩展字段 3，由具体模型或场景解释。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 20,
+              "number": 30,
+              "value_1": 1,
+              "value_2": 1,
+              "value_3": 0
+            },
+            {
+              "id": 2,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 32,
+              "number": 72,
+              "value_1": 1,
+              "value_2": 2,
+              "value_3": 0
+            },
+            {
+              "id": 3,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 32,
+              "number": 12,
+              "value_1": 1,
+              "value_2": 3,
+              "value_3": 0
+            },
+            {
+              "id": 4,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": null,
+              "number": 1,
+              "value_1": 1,
+              "value_2": 4,
+              "value_3": 0
+            },
+            {
+              "id": 5,
+              "workcenter": 2,
+              "time_unit": 1,
+              "process": 352,
+              "number": 18,
+              "value_1": 1,
+              "value_2": 5,
+              "value_3": 0
+            }
+          ]
+        }
+      },
+      "dataset_summary": {
+        "table_count": 14,
+        "row_count": 2472,
+        "runtime_output_row_count": 120,
+        "source": "DataSets/InjectionMoldingWorkshop/data.db"
+      }
+    },
+    {
+      "id": "business_constructed_appliance_mixed_model_solver_trial",
+      "analysis_mode": "planning",
+      "dataset": "business_constructed_appliance_mixed_model_solver_trial",
+      "source": "DataSets/BusinessScenarioDataLibrary/constructed/appliance_mixed_model_assembly_l3/data.db",
+      "recipe": "DecisioCore/examples/agent_recipes/business_constructed_appliance_mixed_model_solver_trial.yaml",
+      "title": "家电混流装配需求投影",
+      "short_title": "家电混流",
+      "kicker": "Planning · 行业数据、需求投影与结果解释",
+      "summary": "读取混流装配、终检、需求、产能和工序物料数据，以需求投影配方形成可比较的计划结果。",
+      "business_question": "家电多型号混流装配场景中的需求和制造关系，能否通过标准数据接口进入真实计划求解？",
+      "accent": "green",
+      "table_groups": [
+        {
+          "title": "时间与需求",
+          "tables": [
+            "time_unit",
+            "order_info",
+            "order_item"
+          ]
+        },
+        {
+          "title": "制品与工艺",
+          "tables": [
+            "product",
+            "property_1",
+            "property_2",
+            "property_3",
+            "process_route",
+            "process",
+            "process_adaptor"
+          ]
+        },
+        {
+          "title": "资源与产能",
+          "tables": [
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "物料与齐套",
+          "tables": [
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        },
+        {
+          "title": "库存与结果",
+          "tables": [
+            "inventory_limit",
+            "planning_result"
+          ]
+        }
+      ],
+      "relation_chains": [
+        {
+          "title": "时间链",
+          "nodes": [
+            "time_unit",
+            "order_item.delivery_time",
+            "capacity.time_unit",
+            "kitting_information.time_unit",
+            "planning_result.time_unit"
+          ]
+        },
+        {
+          "title": "制品链",
+          "nodes": [
+            "product",
+            "order_item.product",
+            "process_route.product",
+            "product.property_i"
+          ]
+        },
+        {
+          "title": "工艺产能链",
+          "nodes": [
+            "product",
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "工序级物料链",
+          "nodes": [
+            "process",
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "key": "enable_demand_cons",
+          "name": "需求约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "order_item",
+          "meaning": "本次运行配方启用需求约束，验证需求数量与时间投影。"
+        },
+        {
+          "key": "enable_capacity_cons",
+          "name": "产能约束",
+          "value": false,
+          "kind": "结构约束",
+          "source": "capacity × workcenter",
+          "meaning": "数据中保留产能材料；本次需求投影配方未启用产能求解约束。"
+        },
+        {
+          "key": "enable_kitting_cons",
+          "name": "齐套约束",
+          "value": false,
+          "kind": "结构约束",
+          "source": "ingredient × kitting_information",
+          "meaning": "数据中保留工序级物料关系；本次配方未启用齐套求解约束。"
+        },
+        {
+          "key": "enable_inventory_cons",
+          "name": "库存边界",
+          "value": false,
+          "kind": "结构约束",
+          "source": "inventory_limit",
+          "meaning": "存在库存数据时可浏览核对；本次配方未启用库存边界。"
+        }
+      ],
+      "objectives": [
+        {
+          "key": "job_bias",
+          "name": "计划偏差权重",
+          "baseline": -0.0005,
+          "adjusted": -0.0015,
+          "meaning": "调整目标材料权重，用于观察计划结果对偏差偏好的响应。"
+        }
+      ],
+      "solver": {
+        "baseline": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 1
+        },
+        "adjusted": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 1
+        }
+      },
+      "metric_order": [
+        "fulfilment_rate",
+        "final_shortage_quantity",
+        "utilization",
+        "processing_load",
+        "planned_load_with_setup_wait",
+        "idle_capacity",
+        "bias_count",
+        "signal_count",
+        "objective",
+        "elapsed_seconds"
+      ],
+      "linkage": [
+        {
+          "name": "行业数据",
+          "detail": "查看需求、工艺、产能与物料数据"
+        },
+        {
+          "name": "需求投影",
+          "detail": "按本次配方形成计划结果"
+        },
+        {
+          "name": "结果分析",
+          "detail": "核对满足率、负荷与偏差"
+        },
+        {
+          "name": "目标调整",
+          "detail": "改变计划偏差目标材料权重"
+        },
+        {
+          "name": "再次求解",
+          "detail": "同口径比较并形成反馈"
+        }
+      ],
+      "tables": {
+        "time_unit": {
+          "name": "time_unit",
+          "label": "计划时间单元",
+          "description": "统一交期、产能、齐套与结果的时间坐标。",
+          "count": 10,
+          "columns": [
+            "id",
+            "offset",
+            "scale",
+            "status"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "offset": "时间单元在计划周期中的顺序偏移，从计划起点依次编号。",
+            "scale": "单个时间单元的持续时长，默认以秒为单位，例如 28800 表示 8 小时。",
+            "status": "时间单元状态：1 为正常可用，0 为不可用，-1 表示场景定义的特殊状态。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "offset": 0,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 2,
+              "offset": 1,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 3,
+              "offset": 2,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 4,
+              "offset": 3,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 5,
+              "offset": 4,
+              "scale": 604800,
+              "status": 1
+            }
+          ]
+        },
+        "order_info": {
+          "name": "order_info",
+          "label": "订单信息",
+          "description": "承载订单级业务信息。",
+          "count": 40,
+          "columns": [
+            "id",
+            "description",
+            "priority",
+            "code",
+            "created_at"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "description": "业务对象的补充说明。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "created_at": "订单创建时间；未提供时可以为空。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "description": "weekly MPS demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0001",
+              "created_at": null
+            },
+            {
+              "id": 2,
+              "description": "weekly MPS demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0002",
+              "created_at": null
+            },
+            {
+              "id": 3,
+              "description": "weekly MPS demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0003",
+              "created_at": null
+            },
+            {
+              "id": 4,
+              "description": "weekly MPS demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0004",
+              "created_at": null
+            },
+            {
+              "id": 5,
+              "description": "weekly MPS demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0005",
+              "created_at": null
+            }
+          ]
+        },
+        "order_item": {
+          "name": "order_item",
+          "label": "订单明细",
+          "description": "把制品、需求数量与交期连接为计划需求。",
+          "count": 40,
+          "columns": [
+            "id",
+            "product",
+            "information",
+            "delivery_time",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "订单条目对应的制品，关联 product.id。",
+            "information": "订单条目所属的订单头，关联 order_info.id。",
+            "delivery_time": "计划交付时间，关联 time_unit.id。",
+            "number": "该订单条目要求交付的制品数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 340
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "information": 2,
+              "delivery_time": 1,
+              "number": 340
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "information": 3,
+              "delivery_time": 1,
+              "number": 260
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "information": 4,
+              "delivery_time": 1,
+              "number": 260
+            },
+            {
+              "id": 5,
+              "product": 1,
+              "information": 5,
+              "delivery_time": 2,
+              "number": 260
+            }
+          ]
+        },
+        "product": {
+          "name": "product",
+          "label": "制品",
+          "description": "承载制品身份及可扩展业务属性。",
+          "count": 4,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "vin",
+            "property_1",
+            "property_2",
+            "property_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "vin": "所属成品或交付品的唯一编码，用于表达零部件与最终交付品的归属。",
+            "property_1": "第 1 个场景自定义属性，关联 property_1.id；属性含义由业务场景定义。",
+            "property_2": "第 2 个场景自定义属性，关联 property_2.id；属性含义由业务场景定义。",
+            "property_3": "第 3 个场景自定义属性，关联 property_3.id；属性含义由业务场景定义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "Washer 7kg standard",
+              "code": "WASHER-7KG-STD",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 1,
+              "property_3": 2
+            },
+            {
+              "id": 2,
+              "name": "Washer 10kg inverter",
+              "code": "WASHER-10KG-INVERTER",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 1,
+              "property_3": 2
+            },
+            {
+              "id": 3,
+              "name": "Dryer 8kg heat pump",
+              "code": "DRYER-8KG-HEATPUMP",
+              "vin": "",
+              "property_1": 3,
+              "property_2": 1,
+              "property_3": 2
+            },
+            {
+              "id": 4,
+              "name": "Washer dryer combo 10kg WiFi",
+              "code": "COMBO-10KG-WIFI",
+              "vin": "",
+              "property_1": 4,
+              "property_2": 1,
+              "property_3": 2
+            }
+          ]
+        },
+        "property_1": {
+          "name": "property_1",
+          "label": "制品属性 1",
+          "description": "样例中的业务属性定义，不是全局固定语义。",
+          "count": 4,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "scenario_type",
+              "code": "appliance_mixed_model_assembly_l3",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "product_family",
+              "code": "washer",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "product_family",
+              "code": "dryer",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "product_family",
+              "code": "combo",
+              "value": 4.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_2": {
+          "name": "property_2",
+          "label": "制品属性 2",
+          "description": "样例中的第二类业务属性定义。",
+          "count": 1,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "domain",
+              "code": "scenario_library",
+              "value": 1.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_3": {
+          "name": "property_3",
+          "label": "制品属性 3",
+          "description": "注塑样例映射为容器容量属性。",
+          "count": 2,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "variant",
+              "code": "standard",
+              "value": 1.0,
+              "is_key": 0
+            },
+            {
+              "id": 2,
+              "name": "variant",
+              "code": "appliance_mixed_model_assembly_l3",
+              "value": 2.0,
+              "is_key": 0
+            }
+          ]
+        },
+        "process_route": {
+          "name": "process_route",
+          "label": "工艺路线",
+          "description": "建立制品与制造路径的对应关系。",
+          "count": 4,
+          "columns": [
+            "id",
+            "product",
+            "name",
+            "code",
+            "priority",
+            "description"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "该工艺路线对应的制品，关联 product.id；一个制品可以配置多条候选路线。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "description": "业务对象的补充说明。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "name": "Route WASHER-7KG-STD",
+              "code": "ROUTE-WASHER-7KG-STD",
+              "priority": 0,
+              "description": "Canonical route for WASHER-7KG-STD"
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "name": "Route WASHER-10KG-INVERTER",
+              "code": "ROUTE-WASHER-10KG-INVERTER",
+              "priority": 0,
+              "description": "Canonical route for WASHER-10KG-INVERTER"
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "name": "Route DRYER-8KG-HEATPUMP",
+              "code": "ROUTE-DRYER-8KG-HEATPUMP",
+              "priority": 0,
+              "description": "Canonical route for DRYER-8KG-HEATPUMP"
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "name": "Route COMBO-10KG-WIFI",
+              "code": "ROUTE-COMBO-10KG-WIFI",
+              "priority": 0,
+              "description": "Canonical route for COMBO-10KG-WIFI"
+            }
+          ]
+        },
+        "process": {
+          "name": "process",
+          "label": "工序",
+          "description": "表达路线中的加工步骤与先后顺序。",
+          "count": 4,
+          "columns": [
+            "id",
+            "route",
+            "name",
+            "code",
+            "operation_number",
+            "seqno"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "route": "工序所属的工艺路线，关联 process_route.id。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "operation_number": "工序在所属工艺路线中的业务编号。",
+            "seqno": "工序加工顺序；相同顺序号表示这些工序没有先后要求，可并行加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "route": 1,
+              "name": "Production",
+              "code": "WASHER-7KG-STD-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 2,
+              "route": 2,
+              "name": "Production",
+              "code": "WASHER-10KG-INVERTER-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 3,
+              "route": 3,
+              "name": "Production",
+              "code": "DRYER-8KG-HEATPUMP-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 4,
+              "route": 4,
+              "name": "Production",
+              "code": "COMBO-10KG-WIFI-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            }
+          ]
+        },
+        "process_adaptor": {
+          "name": "process_adaptor",
+          "label": "工艺产能适配",
+          "description": "连接工序、工作中心、节拍、批量、换型与 OEE。",
+          "count": 12,
+          "columns": [
+            "id",
+            "process",
+            "workcenter",
+            "priority",
+            "wip_buffer_size",
+            "productivity",
+            "processing_time",
+            "setup_time",
+            "batch_size",
+            "OEE",
+            "binding"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "待适配的工序，关联 process.id。",
+            "workcenter": "该工序可使用的工作中心，关联 workcenter.id。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "wip_buffer_size": "该工序对应的在制品缓存区容量。",
+            "productivity": "单次加工的出件数量，例如一次冲压可同时产出多个零件。",
+            "processing_time": "单次加工耗时，默认以秒为单位；生产节拍需换算为加工时长。",
+            "setup_time": "发生工艺或属性切换时需要占用的准备时间。",
+            "batch_size": "单次加工的整批量或倍数加工量，应保持为 productivity 的整数倍。",
+            "OEE": "设备综合效率（Overall Equipment Effectiveness），以百分数表达。",
+            "binding": "同步加工标识；相同且非空的值表示对应工序需要一起加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 85.71428571428571,
+              "setup_time": 1200.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 2,
+              "process": 1,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 85.71428571428571,
+              "setup_time": 1200.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 3,
+              "process": 1,
+              "workcenter": 3,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 65.45454545454545,
+              "setup_time": 1200.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 4,
+              "process": 2,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 85.71428571428571,
+              "setup_time": 1200.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 5,
+              "process": 2,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 85.71428571428571,
+              "setup_time": 1200.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            }
+          ]
+        },
+        "workcenter": {
+          "name": "workcenter",
+          "label": "工作中心",
+          "description": "承载产线、设备或资源组及其层级。",
+          "count": 3,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "type",
+            "parallelism",
+            "station_count",
+            "equipping_time",
+            "parent_id"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "type": "工作中心类型，由场景定义；层级结构中叶子节点通常为 0。",
+            "parallelism": "该工作中心可并行工作的设备或资源数量。",
+            "station_count": "工作中心包含的工位数量。",
+            "equipping_time": "工作中心完成资源配置或换装所需的时长。",
+            "parent_id": "父级工作中心，关联 workcenter.id，用于形成车间、产线、设备或资源组层级。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "mixed model assembly",
+              "code": "ASSEMBLY-LINE-A",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 2,
+              "name": "mixed model assembly",
+              "code": "ASSEMBLY-LINE-B",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 3,
+              "name": "final test",
+              "code": "TEST-LINE-1",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            }
+          ]
+        },
+        "capacity": {
+          "name": "capacity",
+          "label": "产能日历",
+          "description": "表达工作中心在时间单元内的可用产能。",
+          "count": 30,
+          "columns": [
+            "id",
+            "time_unit",
+            "used",
+            "workcenter"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "产能记录对应的时间单元，关联 time_unit.id。",
+            "used": "指定工作中心在该时间单元内已占用或不可用的产能比例，范围为 0.0–1.0。",
+            "workcenter": "产能记录对应的工作中心，关联 workcenter.id；为空时使用全局日历语义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "used": 0.05,
+              "workcenter": 1
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "used": 0.0,
+              "workcenter": 1
+            }
+          ]
+        },
+        "ingredient": {
+          "name": "ingredient",
+          "label": "工序物料需求",
+          "description": "把物料消耗绑定到具体工序。",
+          "count": 8,
+          "columns": [
+            "id",
+            "process",
+            "material",
+            "number",
+            "priority"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "消耗物料的具体工序，关联 process.id；BOM 在这里绑定到制造过程。",
+            "material": "该工序需要消耗的物料，关联 material.id。",
+            "number": "执行该工序所需的物料数量。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 5,
+              "process": 1,
+              "material": 2,
+              "number": 1,
+              "priority": 0
+            }
+          ]
+        },
+        "material": {
+          "name": "material",
+          "label": "物料",
+          "description": "承载物料身份与基础语义。",
+          "count": 2,
+          "columns": [
+            "id",
+            "code",
+            "name",
+            "vendor",
+            "substitute",
+            "binding",
+            "extend"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "name": "业务对象的名称。",
+            "vendor": "物料对应的供应商编码。",
+            "substitute": "替代料分组标识；值相同的物料可按场景策略互相替代。",
+            "binding": "关联物料标识，用于表达需要联动处理的物料关系。",
+            "extend": "预留扩展外键，用于承接更复杂的物料管理信息。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "code": "MOTOR",
+              "name": "Drive motor",
+              "vendor": "SUP-MOTOR",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 2,
+              "code": "CONTROL-PCB",
+              "name": "Control PCB",
+              "vendor": "SUP-PCB",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            }
+          ]
+        },
+        "kitting_information": {
+          "name": "kitting_information",
+          "label": "齐套信息",
+          "description": "表达物料在时间单元内的可得数量。",
+          "count": 20,
+          "columns": [
+            "id",
+            "time_unit",
+            "material",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "物料齐套数量对应的时间单元，关联 time_unit.id。",
+            "material": "已备齐或可获得的物料，关联 material.id。",
+            "number": "截至该时间单元已备好、可用于生产的物料数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "material": 1,
+              "number": 7000
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "material": 1,
+              "number": 7560
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "material": 1,
+              "number": 8118
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "material": 1,
+              "number": 7000
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "material": 1,
+              "number": 7560
+            }
+          ]
+        },
+        "inventory_limit": {
+          "name": "inventory_limit",
+          "label": "库存边界",
+          "description": "表达库存上限、下限或安全边界。",
+          "count": 0,
+          "columns": [
+            "id",
+            "product",
+            "time_unit",
+            "binding",
+            "upper_bound_acc",
+            "urgency",
+            "lower_bound_acc"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "库存边界对应的制品，关联 product.id。",
+            "time_unit": "库存边界对应的时间单元，关联 time_unit.id。",
+            "binding": "库存共用标识；值相同表示多个对象共享库存边界。",
+            "upper_bound_acc": "截至该时间单元的累计生产数量上限。",
+            "urgency": "库存周转或补充需求的紧迫程度。",
+            "lower_bound_acc": "截至该时间单元的累计生产数量下限，可表达安全库存或最低补库要求。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": []
+        },
+        "planning_result": {
+          "name": "planning_result",
+          "label": "计划结果",
+          "description": "保存时间、资源、工序、数量和值域结果。",
+          "count": 0,
+          "columns": [
+            "id",
+            "workcenter",
+            "time_unit",
+            "process",
+            "number",
+            "value_1",
+            "value_2",
+            "value_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "workcenter": "计划结果对应的工作中心，关联 workcenter.id。",
+            "time_unit": "计划结果对应的时间单元，关联 time_unit.id。",
+            "process": "计划结果对应的工序，关联 process.id。",
+            "number": "计划完成的产出数量；加工次数乘以出件率得到产出数量。",
+            "value_1": "结果扩展字段 1，由具体模型或场景解释。",
+            "value_2": "结果扩展字段 2，由具体模型或场景解释。",
+            "value_3": "结果扩展字段 3，由具体模型或场景解释。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": []
+        }
+      },
+      "dataset_summary": {
+        "table_count": 17,
+        "row_count": 184,
+        "runtime_output_row_count": 0,
+        "source": "DataSets/BusinessScenarioDataLibrary/constructed/appliance_mixed_model_assembly_l3/data.db"
+      }
+    },
+    {
+      "id": "business_constructed_automotive_paint_shop_solver_trial",
+      "analysis_mode": "planning",
+      "dataset": "business_constructed_automotive_paint_shop_solver_trial",
+      "source": "DataSets/BusinessScenarioDataLibrary/constructed/automotive_paint_shop_campaign_l3/data.db",
+      "recipe": "DecisioCore/examples/agent_recipes/business_constructed_automotive_paint_shop_solver_trial.yaml",
+      "title": "汽车涂装日计划与交付平衡",
+      "short_title": "汽车涂装",
+      "kicker": "Planning · 行业数据、需求投影与结果解释",
+      "summary": "展示颜色属性、涂装工序、工作中心和日需求如何进入计划链；本次配方聚焦需求投影与结果解释。",
+      "business_question": "涂装场景的颜色、工艺和交付需求，如何先形成可计算的数据关系与计划结果？",
+      "accent": "green",
+      "table_groups": [
+        {
+          "title": "时间与需求",
+          "tables": [
+            "time_unit",
+            "order_info",
+            "order_item"
+          ]
+        },
+        {
+          "title": "制品与工艺",
+          "tables": [
+            "product",
+            "property_1",
+            "property_2",
+            "property_3",
+            "process_route",
+            "process",
+            "process_adaptor"
+          ]
+        },
+        {
+          "title": "资源与产能",
+          "tables": [
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "物料与齐套",
+          "tables": [
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        },
+        {
+          "title": "库存与结果",
+          "tables": [
+            "inventory_limit",
+            "planning_result"
+          ]
+        }
+      ],
+      "relation_chains": [
+        {
+          "title": "时间链",
+          "nodes": [
+            "time_unit",
+            "order_item.delivery_time",
+            "capacity.time_unit",
+            "kitting_information.time_unit",
+            "planning_result.time_unit"
+          ]
+        },
+        {
+          "title": "制品链",
+          "nodes": [
+            "product",
+            "order_item.product",
+            "process_route.product",
+            "product.property_i"
+          ]
+        },
+        {
+          "title": "工艺产能链",
+          "nodes": [
+            "product",
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "工序级物料链",
+          "nodes": [
+            "process",
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "key": "enable_demand_cons",
+          "name": "需求约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "order_item",
+          "meaning": "本次运行配方启用需求约束，验证需求数量与时间投影。"
+        },
+        {
+          "key": "enable_capacity_cons",
+          "name": "产能约束",
+          "value": false,
+          "kind": "结构约束",
+          "source": "capacity × workcenter",
+          "meaning": "数据中保留产能材料；本次需求投影配方未启用产能求解约束。"
+        },
+        {
+          "key": "enable_kitting_cons",
+          "name": "齐套约束",
+          "value": false,
+          "kind": "结构约束",
+          "source": "ingredient × kitting_information",
+          "meaning": "数据中保留工序级物料关系；本次配方未启用齐套求解约束。"
+        },
+        {
+          "key": "enable_inventory_cons",
+          "name": "库存边界",
+          "value": false,
+          "kind": "结构约束",
+          "source": "inventory_limit",
+          "meaning": "存在库存数据时可浏览核对；本次配方未启用库存边界。"
+        }
+      ],
+      "objectives": [
+        {
+          "key": "job_bias",
+          "name": "计划偏差权重",
+          "baseline": -0.0005,
+          "adjusted": -0.0015,
+          "meaning": "调整目标材料权重，用于观察计划结果对偏差偏好的响应。"
+        }
+      ],
+      "solver": {
+        "baseline": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 1
+        },
+        "adjusted": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 1
+        }
+      },
+      "metric_order": [
+        "fulfilment_rate",
+        "final_shortage_quantity",
+        "utilization",
+        "processing_load",
+        "planned_load_with_setup_wait",
+        "idle_capacity",
+        "bias_count",
+        "signal_count",
+        "objective",
+        "elapsed_seconds"
+      ],
+      "linkage": [
+        {
+          "name": "行业数据",
+          "detail": "查看需求、工艺、产能与物料数据"
+        },
+        {
+          "name": "需求投影",
+          "detail": "按本次配方形成计划结果"
+        },
+        {
+          "name": "结果分析",
+          "detail": "核对满足率、负荷与偏差"
+        },
+        {
+          "name": "目标调整",
+          "detail": "改变计划偏差目标材料权重"
+        },
+        {
+          "name": "再次求解",
+          "detail": "同口径比较并形成反馈"
+        }
+      ],
+      "tables": {
+        "time_unit": {
+          "name": "time_unit",
+          "label": "计划时间单元",
+          "description": "统一交期、产能、齐套与结果的时间坐标。",
+          "count": 10,
+          "columns": [
+            "id",
+            "offset",
+            "scale",
+            "status"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "offset": "时间单元在计划周期中的顺序偏移，从计划起点依次编号。",
+            "scale": "单个时间单元的持续时长，默认以秒为单位，例如 28800 表示 8 小时。",
+            "status": "时间单元状态：1 为正常可用，0 为不可用，-1 表示场景定义的特殊状态。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "offset": 0,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 2,
+              "offset": 1,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 3,
+              "offset": 2,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 4,
+              "offset": 3,
+              "scale": 28800,
+              "status": 1
+            },
+            {
+              "id": 5,
+              "offset": 4,
+              "scale": 28800,
+              "status": 1
+            }
+          ]
+        },
+        "order_info": {
+          "name": "order_info",
+          "label": "订单信息",
+          "description": "承载订单级业务信息。",
+          "count": 50,
+          "columns": [
+            "id",
+            "description",
+            "priority",
+            "code",
+            "created_at"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "description": "业务对象的补充说明。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "created_at": "订单创建时间；未提供时可以为空。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "description": "daily body-in-white paint demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0001",
+              "created_at": null
+            },
+            {
+              "id": 2,
+              "description": "daily body-in-white paint demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0002",
+              "created_at": null
+            },
+            {
+              "id": 3,
+              "description": "daily body-in-white paint demand",
+              "priority": 3,
+              "code": "daily_demand.csv-0003",
+              "created_at": null
+            },
+            {
+              "id": 4,
+              "description": "daily body-in-white paint demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0004",
+              "created_at": null
+            },
+            {
+              "id": 5,
+              "description": "daily body-in-white paint demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0005",
+              "created_at": null
+            }
+          ]
+        },
+        "order_item": {
+          "name": "order_item",
+          "label": "订单明细",
+          "description": "把制品、需求数量与交期连接为计划需求。",
+          "count": 50,
+          "columns": [
+            "id",
+            "product",
+            "information",
+            "delivery_time",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "订单条目对应的制品，关联 product.id。",
+            "information": "订单条目所属的订单头，关联 order_info.id。",
+            "delivery_time": "计划交付时间，关联 time_unit.id。",
+            "number": "该订单条目要求交付的制品数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 72
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "information": 2,
+              "delivery_time": 1,
+              "number": 80
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "information": 3,
+              "delivery_time": 1,
+              "number": 88
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "information": 4,
+              "delivery_time": 1,
+              "number": 108
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "information": 5,
+              "delivery_time": 1,
+              "number": 72
+            }
+          ]
+        },
+        "product": {
+          "name": "product",
+          "label": "制品",
+          "description": "承载制品身份及可扩展业务属性。",
+          "count": 5,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "vin",
+            "property_1",
+            "property_2",
+            "property_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "vin": "所属成品或交付品的唯一编码，用于表达零部件与最终交付品的归属。",
+            "property_1": "第 1 个场景自定义属性，关联 property_1.id；属性含义由业务场景定义。",
+            "property_2": "第 2 个场景自定义属性，关联 property_2.id；属性含义由业务场景定义。",
+            "property_3": "第 3 个场景自定义属性，关联 property_3.id；属性含义由业务场景定义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "SUV white premium body",
+              "code": "SUV-WHITE-PREMIUM",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 1,
+              "property_3": 2
+            },
+            {
+              "id": 2,
+              "name": "SUV black premium body",
+              "code": "SUV-BLACK-PREMIUM",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 1,
+              "property_3": 2
+            },
+            {
+              "id": 3,
+              "name": "Sedan silver standard body",
+              "code": "SEDAN-SILVER-STD",
+              "vin": "",
+              "property_1": 3,
+              "property_2": 1,
+              "property_3": 2
+            },
+            {
+              "id": 4,
+              "name": "EV blue long range body",
+              "code": "EV-BLUE-LONGRANGE",
+              "vin": "",
+              "property_1": 4,
+              "property_2": 1,
+              "property_3": 2
+            },
+            {
+              "id": 5,
+              "name": "MPV red comfort body",
+              "code": "MPV-RED-COMFORT",
+              "vin": "",
+              "property_1": 5,
+              "property_2": 1,
+              "property_3": 2
+            }
+          ]
+        },
+        "property_1": {
+          "name": "property_1",
+          "label": "制品属性 1",
+          "description": "样例中的业务属性定义，不是全局固定语义。",
+          "count": 5,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "scenario_type",
+              "code": "automotive_paint_shop_campaign_l3",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "product_family",
+              "code": "suv",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "product_family",
+              "code": "sedan",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "product_family",
+              "code": "ev",
+              "value": 4.0,
+              "is_key": 1
+            },
+            {
+              "id": 5,
+              "name": "product_family",
+              "code": "mpv",
+              "value": 5.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_2": {
+          "name": "property_2",
+          "label": "制品属性 2",
+          "description": "样例中的第二类业务属性定义。",
+          "count": 1,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "domain",
+              "code": "scenario_library",
+              "value": 1.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_3": {
+          "name": "property_3",
+          "label": "制品属性 3",
+          "description": "注塑样例映射为容器容量属性。",
+          "count": 2,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "variant",
+              "code": "standard",
+              "value": 1.0,
+              "is_key": 0
+            },
+            {
+              "id": 2,
+              "name": "variant",
+              "code": "automotive_paint_shop_campaign_l3",
+              "value": 2.0,
+              "is_key": 0
+            }
+          ]
+        },
+        "process_route": {
+          "name": "process_route",
+          "label": "工艺路线",
+          "description": "建立制品与制造路径的对应关系。",
+          "count": 5,
+          "columns": [
+            "id",
+            "product",
+            "name",
+            "code",
+            "priority",
+            "description"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "该工艺路线对应的制品，关联 product.id；一个制品可以配置多条候选路线。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "description": "业务对象的补充说明。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "name": "Route SUV-WHITE-PREMIUM",
+              "code": "ROUTE-SUV-WHITE-PREMIUM",
+              "priority": 0,
+              "description": "Canonical route for SUV-WHITE-PREMIUM"
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "name": "Route SUV-BLACK-PREMIUM",
+              "code": "ROUTE-SUV-BLACK-PREMIUM",
+              "priority": 0,
+              "description": "Canonical route for SUV-BLACK-PREMIUM"
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "name": "Route SEDAN-SILVER-STD",
+              "code": "ROUTE-SEDAN-SILVER-STD",
+              "priority": 0,
+              "description": "Canonical route for SEDAN-SILVER-STD"
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "name": "Route EV-BLUE-LONGRANGE",
+              "code": "ROUTE-EV-BLUE-LONGRANGE",
+              "priority": 0,
+              "description": "Canonical route for EV-BLUE-LONGRANGE"
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "name": "Route MPV-RED-COMFORT",
+              "code": "ROUTE-MPV-RED-COMFORT",
+              "priority": 0,
+              "description": "Canonical route for MPV-RED-COMFORT"
+            }
+          ]
+        },
+        "process": {
+          "name": "process",
+          "label": "工序",
+          "description": "表达路线中的加工步骤与先后顺序。",
+          "count": 5,
+          "columns": [
+            "id",
+            "route",
+            "name",
+            "code",
+            "operation_number",
+            "seqno"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "route": "工序所属的工艺路线，关联 process_route.id。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "operation_number": "工序在所属工艺路线中的业务编号。",
+            "seqno": "工序加工顺序；相同顺序号表示这些工序没有先后要求，可并行加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "route": 1,
+              "name": "Production",
+              "code": "SUV-WHITE-PREMIUM-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 2,
+              "route": 2,
+              "name": "Production",
+              "code": "SUV-BLACK-PREMIUM-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 3,
+              "route": 3,
+              "name": "Production",
+              "code": "SEDAN-SILVER-STD-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 4,
+              "route": 4,
+              "name": "Production",
+              "code": "EV-BLUE-LONGRANGE-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 5,
+              "route": 5,
+              "name": "Production",
+              "code": "MPV-RED-COMFORT-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            }
+          ]
+        },
+        "process_adaptor": {
+          "name": "process_adaptor",
+          "label": "工艺产能适配",
+          "description": "连接工序、工作中心、节拍、批量、换型与 OEE。",
+          "count": 15,
+          "columns": [
+            "id",
+            "process",
+            "workcenter",
+            "priority",
+            "wip_buffer_size",
+            "productivity",
+            "processing_time",
+            "setup_time",
+            "batch_size",
+            "OEE",
+            "binding"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "待适配的工序，关联 process.id。",
+            "workcenter": "该工序可使用的工作中心，关联 workcenter.id。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "wip_buffer_size": "该工序对应的在制品缓存区容量。",
+            "productivity": "单次加工的出件数量，例如一次冲压可同时产出多个零件。",
+            "processing_time": "单次加工耗时，默认以秒为单位；生产节拍需换算为加工时长。",
+            "setup_time": "发生工艺或属性切换时需要占用的准备时间。",
+            "batch_size": "单次加工的整批量或倍数加工量，应保持为 productivity 的整数倍。",
+            "OEE": "设备综合效率（Overall Equipment Effectiveness），以百分数表达。",
+            "binding": "同步加工标识；相同且非空的值表示对应工序需要一起加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 200.0,
+              "setup_time": 3000.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 2,
+              "process": 1,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 200.0,
+              "setup_time": 3000.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 3,
+              "process": 1,
+              "workcenter": 3,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 225.0,
+              "setup_time": 3000.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 4,
+              "process": 2,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 211.76470588235293,
+              "setup_time": 3600.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 5,
+              "process": 2,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 211.76470588235293,
+              "setup_time": 3600.0,
+              "batch_size": 6,
+              "OEE": 100,
+              "binding": null
+            }
+          ]
+        },
+        "workcenter": {
+          "name": "workcenter",
+          "label": "工作中心",
+          "description": "承载产线、设备或资源组及其层级。",
+          "count": 3,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "type",
+            "parallelism",
+            "station_count",
+            "equipping_time",
+            "parent_id"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "type": "工作中心类型，由场景定义；层级结构中叶子节点通常为 0。",
+            "parallelism": "该工作中心可并行工作的设备或资源数量。",
+            "station_count": "工作中心包含的工位数量。",
+            "equipping_time": "工作中心完成资源配置或换装所需的时长。",
+            "parent_id": "父级工作中心，关联 workcenter.id，用于形成车间、产线、设备或资源组层级。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "paint booth",
+              "code": "PAINT-BOOTH-1",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 2,
+              "name": "paint booth",
+              "code": "PAINT-BOOTH-2",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 3,
+              "name": "paint repair oven",
+              "code": "REPAIR-OVEN-1",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            }
+          ]
+        },
+        "capacity": {
+          "name": "capacity",
+          "label": "产能日历",
+          "description": "表达工作中心在时间单元内的可用产能。",
+          "count": 30,
+          "columns": [
+            "id",
+            "time_unit",
+            "used",
+            "workcenter"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "产能记录对应的时间单元，关联 time_unit.id。",
+            "used": "指定工作中心在该时间单元内已占用或不可用的产能比例，范围为 0.0–1.0。",
+            "workcenter": "产能记录对应的工作中心，关联 workcenter.id；为空时使用全局日历语义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "used": 0.08,
+              "workcenter": 1
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "used": 0.0,
+              "workcenter": 1
+            }
+          ]
+        },
+        "ingredient": {
+          "name": "ingredient",
+          "label": "工序物料需求",
+          "description": "把物料消耗绑定到具体工序。",
+          "count": 15,
+          "columns": [
+            "id",
+            "process",
+            "material",
+            "number",
+            "priority"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "消耗物料的具体工序，关联 process.id；BOM 在这里绑定到制造过程。",
+            "material": "该工序需要消耗的物料，关联 material.id。",
+            "number": "执行该工序所需的物料数量。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            }
+          ]
+        },
+        "material": {
+          "name": "material",
+          "label": "物料",
+          "description": "承载物料身份与基础语义。",
+          "count": 3,
+          "columns": [
+            "id",
+            "code",
+            "name",
+            "vendor",
+            "substitute",
+            "binding",
+            "extend"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "name": "业务对象的名称。",
+            "vendor": "物料对应的供应商编码。",
+            "substitute": "替代料分组标识；值相同的物料可按场景策略互相替代。",
+            "binding": "关联物料标识，用于表达需要联动处理的物料关系。",
+            "extend": "预留扩展外键，用于承接更复杂的物料管理信息。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "code": "PRIMER",
+              "name": "Primer coating",
+              "vendor": "SUP-PAINT-A",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 2,
+              "code": "CLEARCOAT",
+              "name": "Clear coat",
+              "vendor": "SUP-PAINT-B",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 3,
+              "code": "COLOR-MIX",
+              "name": "Color paint mix",
+              "vendor": "SUP-PAINT-C",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            }
+          ]
+        },
+        "kitting_information": {
+          "name": "kitting_information",
+          "label": "齐套信息",
+          "description": "表达物料在时间单元内的可得数量。",
+          "count": 30,
+          "columns": [
+            "id",
+            "time_unit",
+            "material",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "物料齐套数量对应的时间单元，关联 time_unit.id。",
+            "material": "已备齐或可获得的物料，关联 material.id。",
+            "number": "截至该时间单元已备好、可用于生产的物料数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "material": 1,
+              "number": 3000
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "material": 1,
+              "number": 3240
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "material": 1,
+              "number": 3478
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "material": 1,
+              "number": 3000
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "material": 1,
+              "number": 3240
+            }
+          ]
+        },
+        "inventory_limit": {
+          "name": "inventory_limit",
+          "label": "库存边界",
+          "description": "表达库存上限、下限或安全边界。",
+          "count": 0,
+          "columns": [
+            "id",
+            "product",
+            "time_unit",
+            "binding",
+            "upper_bound_acc",
+            "urgency",
+            "lower_bound_acc"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "库存边界对应的制品，关联 product.id。",
+            "time_unit": "库存边界对应的时间单元，关联 time_unit.id。",
+            "binding": "库存共用标识；值相同表示多个对象共享库存边界。",
+            "upper_bound_acc": "截至该时间单元的累计生产数量上限。",
+            "urgency": "库存周转或补充需求的紧迫程度。",
+            "lower_bound_acc": "截至该时间单元的累计生产数量下限，可表达安全库存或最低补库要求。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": []
+        },
+        "planning_result": {
+          "name": "planning_result",
+          "label": "计划结果",
+          "description": "保存时间、资源、工序、数量和值域结果。",
+          "count": 0,
+          "columns": [
+            "id",
+            "workcenter",
+            "time_unit",
+            "process",
+            "number",
+            "value_1",
+            "value_2",
+            "value_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "workcenter": "计划结果对应的工作中心，关联 workcenter.id。",
+            "time_unit": "计划结果对应的时间单元，关联 time_unit.id。",
+            "process": "计划结果对应的工序，关联 process.id。",
+            "number": "计划完成的产出数量；加工次数乘以出件率得到产出数量。",
+            "value_1": "结果扩展字段 1，由具体模型或场景解释。",
+            "value_2": "结果扩展字段 2，由具体模型或场景解释。",
+            "value_3": "结果扩展字段 3，由具体模型或场景解释。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": []
+        }
+      },
+      "dataset_summary": {
+        "table_count": 17,
+        "row_count": 229,
+        "runtime_output_row_count": 0,
+        "source": "DataSets/BusinessScenarioDataLibrary/constructed/automotive_paint_shop_campaign_l3/data.db"
+      }
+    },
+    {
+      "id": "business_reference_stamping_shift_capacity_solver_trial",
+      "analysis_mode": "planning",
+      "dataset": "business_reference_stamping_shift_capacity_solver_trial",
+      "source": "DataSets/BusinessScenarioDataLibrary/constructed/reference_stamping_shift_capacity_variant_l3/data.db",
+      "recipe": "DecisioCore/examples/agent_recipes/business_reference_stamping_shift_capacity_solver_trial.yaml",
+      "title": "冲压班制产能变化参考场景",
+      "short_title": "冲压班制",
+      "kicker": "Planning · 行业数据、需求投影与结果解释",
+      "summary": "通过多产线、班制变化、工艺和需求数据展示产能材料的结构化表达；运行配方聚焦需求投影。",
+      "business_question": "班制和多产线产能变化如何进入标准数据接口，并与需求和工艺关系保持一致？",
+      "accent": "green",
+      "table_groups": [
+        {
+          "title": "时间与需求",
+          "tables": [
+            "time_unit",
+            "order_info",
+            "order_item"
+          ]
+        },
+        {
+          "title": "制品与工艺",
+          "tables": [
+            "product",
+            "property_1",
+            "property_2",
+            "property_3",
+            "process_route",
+            "process",
+            "process_adaptor"
+          ]
+        },
+        {
+          "title": "资源与产能",
+          "tables": [
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "物料与齐套",
+          "tables": [
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        },
+        {
+          "title": "库存与结果",
+          "tables": [
+            "inventory_limit",
+            "planning_result"
+          ]
+        }
+      ],
+      "relation_chains": [
+        {
+          "title": "时间链",
+          "nodes": [
+            "time_unit",
+            "order_item.delivery_time",
+            "capacity.time_unit",
+            "kitting_information.time_unit",
+            "planning_result.time_unit"
+          ]
+        },
+        {
+          "title": "制品链",
+          "nodes": [
+            "product",
+            "order_item.product",
+            "process_route.product",
+            "product.property_i"
+          ]
+        },
+        {
+          "title": "工艺产能链",
+          "nodes": [
+            "product",
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "工序级物料链",
+          "nodes": [
+            "process",
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "key": "enable_demand_cons",
+          "name": "需求约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "order_item",
+          "meaning": "本次运行配方启用需求约束，验证需求数量与时间投影。"
+        },
+        {
+          "key": "enable_capacity_cons",
+          "name": "产能约束",
+          "value": false,
+          "kind": "结构约束",
+          "source": "capacity × workcenter",
+          "meaning": "数据中保留产能材料；本次需求投影配方未启用产能求解约束。"
+        },
+        {
+          "key": "enable_kitting_cons",
+          "name": "齐套约束",
+          "value": false,
+          "kind": "结构约束",
+          "source": "ingredient × kitting_information",
+          "meaning": "数据中保留工序级物料关系；本次配方未启用齐套求解约束。"
+        },
+        {
+          "key": "enable_inventory_cons",
+          "name": "库存边界",
+          "value": false,
+          "kind": "结构约束",
+          "source": "inventory_limit",
+          "meaning": "存在库存数据时可浏览核对；本次配方未启用库存边界。"
+        }
+      ],
+      "objectives": [
+        {
+          "key": "job_bias",
+          "name": "计划偏差权重",
+          "baseline": -0.0005,
+          "adjusted": -0.0015,
+          "meaning": "调整目标材料权重，用于观察计划结果对偏差偏好的响应。"
+        }
+      ],
+      "solver": {
+        "baseline": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 1
+        },
+        "adjusted": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 1
+        }
+      },
+      "metric_order": [
+        "fulfilment_rate",
+        "final_shortage_quantity",
+        "utilization",
+        "processing_load",
+        "planned_load_with_setup_wait",
+        "idle_capacity",
+        "bias_count",
+        "signal_count",
+        "objective",
+        "elapsed_seconds"
+      ],
+      "linkage": [
+        {
+          "name": "行业数据",
+          "detail": "查看需求、工艺、产能与物料数据"
+        },
+        {
+          "name": "需求投影",
+          "detail": "按本次配方形成计划结果"
+        },
+        {
+          "name": "结果分析",
+          "detail": "核对满足率、负荷与偏差"
+        },
+        {
+          "name": "目标调整",
+          "detail": "改变计划偏差目标材料权重"
+        },
+        {
+          "name": "再次求解",
+          "detail": "同口径比较并形成反馈"
+        }
+      ],
+      "tables": {
+        "time_unit": {
+          "name": "time_unit",
+          "label": "计划时间单元",
+          "description": "统一交期、产能、齐套与结果的时间坐标。",
+          "count": 12,
+          "columns": [
+            "id",
+            "offset",
+            "scale",
+            "status"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "offset": "时间单元在计划周期中的顺序偏移，从计划起点依次编号。",
+            "scale": "单个时间单元的持续时长，默认以秒为单位，例如 28800 表示 8 小时。",
+            "status": "时间单元状态：1 为正常可用，0 为不可用，-1 表示场景定义的特殊状态。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "offset": 0,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 2,
+              "offset": 1,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 3,
+              "offset": 2,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 4,
+              "offset": 3,
+              "scale": 604800,
+              "status": 1
+            },
+            {
+              "id": 5,
+              "offset": 4,
+              "scale": 604800,
+              "status": 1
+            }
+          ]
+        },
+        "order_info": {
+          "name": "order_info",
+          "label": "订单信息",
+          "description": "承载订单级业务信息。",
+          "count": 60,
+          "columns": [
+            "id",
+            "description",
+            "priority",
+            "code",
+            "created_at"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "description": "业务对象的补充说明。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "created_at": "订单创建时间；未提供时可以为空。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "description": "weekly MTS/MTO mixed demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0001",
+              "created_at": null
+            },
+            {
+              "id": 2,
+              "description": "weekly MTS/MTO mixed demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0002",
+              "created_at": null
+            },
+            {
+              "id": 3,
+              "description": "weekly MTS/MTO mixed demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0003",
+              "created_at": null
+            },
+            {
+              "id": 4,
+              "description": "weekly MTS/MTO mixed demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0004",
+              "created_at": null
+            },
+            {
+              "id": 5,
+              "description": "weekly MTS/MTO mixed demand",
+              "priority": 2,
+              "code": "daily_demand.csv-0005",
+              "created_at": null
+            }
+          ]
+        },
+        "order_item": {
+          "name": "order_item",
+          "label": "订单明细",
+          "description": "把制品、需求数量与交期连接为计划需求。",
+          "count": 60,
+          "columns": [
+            "id",
+            "product",
+            "information",
+            "delivery_time",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "订单条目对应的制品，关联 product.id。",
+            "information": "订单条目所属的订单头，关联 order_info.id。",
+            "delivery_time": "计划交付时间，关联 time_unit.id。",
+            "number": "该订单条目要求交付的制品数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 260
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "information": 2,
+              "delivery_time": 1,
+              "number": 290
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "information": 3,
+              "delivery_time": 1,
+              "number": 320
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "information": 4,
+              "delivery_time": 1,
+              "number": 350
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "information": 5,
+              "delivery_time": 1,
+              "number": 260
+            }
+          ]
+        },
+        "product": {
+          "name": "product",
+          "label": "制品",
+          "description": "承载制品身份及可扩展业务属性。",
+          "count": 5,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "vin",
+            "property_1",
+            "property_2",
+            "property_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "vin": "所属成品或交付品的唯一编码，用于表达零部件与最终交付品的归属。",
+            "property_1": "第 1 个场景自定义属性，关联 property_1.id；属性含义由业务场景定义。",
+            "property_2": "第 2 个场景自定义属性，关联 property_2.id；属性含义由业务场景定义。",
+            "property_3": "第 3 个场景自定义属性，关联 property_3.id；属性含义由业务场景定义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "Left hinge stamping",
+              "code": "STAMP-A-LH",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 2,
+              "property_3": 2
+            },
+            {
+              "id": 2,
+              "name": "Right hinge stamping",
+              "code": "STAMP-A-RH",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 2,
+              "property_3": 2
+            },
+            {
+              "id": 3,
+              "name": "Reinforced bracket",
+              "code": "STAMP-B-BRACKET",
+              "vin": "",
+              "property_1": 3,
+              "property_2": 3,
+              "property_3": 3
+            },
+            {
+              "id": 4,
+              "name": "Outer cover panel",
+              "code": "STAMP-C-COVER",
+              "vin": "",
+              "property_1": 4,
+              "property_2": 4,
+              "property_3": 4
+            },
+            {
+              "id": 5,
+              "name": "Spring clip",
+              "code": "STAMP-D-CLIP",
+              "vin": "",
+              "property_1": 5,
+              "property_2": 2,
+              "property_3": 2
+            }
+          ]
+        },
+        "property_1": {
+          "name": "property_1",
+          "label": "制品属性 1",
+          "description": "样例中的业务属性定义，不是全局固定语义。",
+          "count": 5,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "scenario_type",
+              "code": "reference_stamping_shift_capacity_variant_l3",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "product_family",
+              "code": "hinge",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "product_family",
+              "code": "bracket",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "product_family",
+              "code": "cover",
+              "value": 4.0,
+              "is_key": 1
+            },
+            {
+              "id": 5,
+              "name": "product_family",
+              "code": "clip",
+              "value": 5.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_2": {
+          "name": "property_2",
+          "label": "制品属性 2",
+          "description": "样例中的第二类业务属性定义。",
+          "count": 4,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "domain",
+              "code": "scenario_library",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "domain",
+              "code": "progressive_die",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "domain",
+              "code": "transfer_die",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "domain",
+              "code": "large_die",
+              "value": 4.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_3": {
+          "name": "property_3",
+          "label": "制品属性 3",
+          "description": "注塑样例映射为容器容量属性。",
+          "count": 4,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "扩展属性的具体值，值的业务含义由当前属性定义决定。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "variant",
+              "code": "standard",
+              "value": 1.0,
+              "is_key": 0
+            },
+            {
+              "id": 2,
+              "name": "variant",
+              "code": "small_bin",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "variant",
+              "code": "medium_bin",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "variant",
+              "code": "large_bin",
+              "value": 4.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "process_route": {
+          "name": "process_route",
+          "label": "工艺路线",
+          "description": "建立制品与制造路径的对应关系。",
+          "count": 5,
+          "columns": [
+            "id",
+            "product",
+            "name",
+            "code",
+            "priority",
+            "description"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "该工艺路线对应的制品，关联 product.id；一个制品可以配置多条候选路线。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "description": "业务对象的补充说明。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "name": "Route STAMP-A-LH",
+              "code": "ROUTE-STAMP-A-LH",
+              "priority": 0,
+              "description": "Canonical route for STAMP-A-LH"
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "name": "Route STAMP-A-RH",
+              "code": "ROUTE-STAMP-A-RH",
+              "priority": 0,
+              "description": "Canonical route for STAMP-A-RH"
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "name": "Route STAMP-B-BRACKET",
+              "code": "ROUTE-STAMP-B-BRACKET",
+              "priority": 0,
+              "description": "Canonical route for STAMP-B-BRACKET"
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "name": "Route STAMP-C-COVER",
+              "code": "ROUTE-STAMP-C-COVER",
+              "priority": 0,
+              "description": "Canonical route for STAMP-C-COVER"
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "name": "Route STAMP-D-CLIP",
+              "code": "ROUTE-STAMP-D-CLIP",
+              "priority": 0,
+              "description": "Canonical route for STAMP-D-CLIP"
+            }
+          ]
+        },
+        "process": {
+          "name": "process",
+          "label": "工序",
+          "description": "表达路线中的加工步骤与先后顺序。",
+          "count": 5,
+          "columns": [
+            "id",
+            "route",
+            "name",
+            "code",
+            "operation_number",
+            "seqno"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "route": "工序所属的工艺路线，关联 process_route.id。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "operation_number": "工序在所属工艺路线中的业务编号。",
+            "seqno": "工序加工顺序；相同顺序号表示这些工序没有先后要求，可并行加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "route": 1,
+              "name": "Production",
+              "code": "STAMP-A-LH-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 2,
+              "route": 2,
+              "name": "Production",
+              "code": "STAMP-A-RH-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 3,
+              "route": 3,
+              "name": "Production",
+              "code": "STAMP-B-BRACKET-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 4,
+              "route": 4,
+              "name": "Production",
+              "code": "STAMP-C-COVER-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 5,
+              "route": 5,
+              "name": "Production",
+              "code": "STAMP-D-CLIP-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            }
+          ]
+        },
+        "process_adaptor": {
+          "name": "process_adaptor",
+          "label": "工艺产能适配",
+          "description": "连接工序、工作中心、节拍、批量、换型与 OEE。",
+          "count": 19,
+          "columns": [
+            "id",
+            "process",
+            "workcenter",
+            "priority",
+            "wip_buffer_size",
+            "productivity",
+            "processing_time",
+            "setup_time",
+            "batch_size",
+            "OEE",
+            "binding"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "待适配的工序，关联 process.id。",
+            "workcenter": "该工序可使用的工作中心，关联 workcenter.id。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "wip_buffer_size": "该工序对应的在制品缓存区容量。",
+            "productivity": "单次加工的出件数量，例如一次冲压可同时产出多个零件。",
+            "processing_time": "单次加工耗时，默认以秒为单位；生产节拍需换算为加工时长。",
+            "setup_time": "发生工艺或属性切换时需要占用的准备时间。",
+            "batch_size": "单次加工的整批量或倍数加工量，应保持为 productivity 的整数倍。",
+            "OEE": "设备综合效率（Overall Equipment Effectiveness），以百分数表达。",
+            "binding": "同步加工标识；相同且非空的值表示对应工序需要一起加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 51.42857142857143,
+              "setup_time": 1680.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 2,
+              "process": 1,
+              "workcenter": 2,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 51.42857142857143,
+              "setup_time": 1680.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 3,
+              "process": 1,
+              "workcenter": 3,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 51.42857142857143,
+              "setup_time": 1680.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 4,
+              "process": 1,
+              "workcenter": 4,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 37.89473684210526,
+              "setup_time": 1680.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 5,
+              "process": 2,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 1,
+              "processing_time": 51.42857142857143,
+              "setup_time": 1680.0,
+              "batch_size": 20,
+              "OEE": 100,
+              "binding": null
+            }
+          ]
+        },
+        "workcenter": {
+          "name": "workcenter",
+          "label": "工作中心",
+          "description": "承载产线、设备或资源组及其层级。",
+          "count": 4,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "type",
+            "parallelism",
+            "station_count",
+            "equipping_time",
+            "parent_id"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "type": "工作中心类型，由场景定义；层级结构中叶子节点通常为 0。",
+            "parallelism": "该工作中心可并行工作的设备或资源数量。",
+            "station_count": "工作中心包含的工位数量。",
+            "equipping_time": "工作中心完成资源配置或换装所需的时长。",
+            "parent_id": "父级工作中心，关联 workcenter.id，用于形成车间、产线、设备或资源组层级。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "stamping press",
+              "code": "PRESS-LINE-100T",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 2,
+              "name": "stamping press",
+              "code": "PRESS-LINE-200T",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 3,
+              "name": "stamping press",
+              "code": "PRESS-LINE-400T",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            },
+            {
+              "id": 4,
+              "name": "deburr cell",
+              "code": "DEBURR-CELL-01",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 1,
+              "equipping_time": 0.0,
+              "parent_id": null
+            }
+          ]
+        },
+        "capacity": {
+          "name": "capacity",
+          "label": "产能日历",
+          "description": "表达工作中心在时间单元内的可用产能。",
+          "count": 48,
+          "columns": [
+            "id",
+            "time_unit",
+            "used",
+            "workcenter"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "产能记录对应的时间单元，关联 time_unit.id。",
+            "used": "指定工作中心在该时间单元内已占用或不可用的产能比例，范围为 0.0–1.0。",
+            "workcenter": "产能记录对应的工作中心，关联 workcenter.id；为空时使用全局日历语义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "used": 0.15,
+              "workcenter": 1
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "used": 0.0,
+              "workcenter": 1
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "used": 0.0,
+              "workcenter": 1
+            }
+          ]
+        },
+        "ingredient": {
+          "name": "ingredient",
+          "label": "工序物料需求",
+          "description": "把物料消耗绑定到具体工序。",
+          "count": 5,
+          "columns": [
+            "id",
+            "process",
+            "material",
+            "number",
+            "priority"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "消耗物料的具体工序，关联 process.id；BOM 在这里绑定到制造过程。",
+            "material": "该工序需要消耗的物料，关联 material.id。",
+            "number": "执行该工序所需的物料数量。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "material": 2,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            }
+          ]
+        },
+        "material": {
+          "name": "material",
+          "label": "物料",
+          "description": "承载物料身份与基础语义。",
+          "count": 2,
+          "columns": [
+            "id",
+            "code",
+            "name",
+            "vendor",
+            "substitute",
+            "binding",
+            "extend"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "name": "业务对象的名称。",
+            "vendor": "物料对应的供应商编码。",
+            "substitute": "替代料分组标识；值相同的物料可按场景策略互相替代。",
+            "binding": "关联物料标识，用于表达需要联动处理的物料关系。",
+            "extend": "预留扩展外键，用于承接更复杂的物料管理信息。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "code": "COIL-CR340",
+              "name": "Cold rolled coil CR340",
+              "vendor": "STEEL-A",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 2,
+              "code": "COIL-HSLA",
+              "name": "HSLA coil",
+              "vendor": "STEEL-B",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            }
+          ]
+        },
+        "kitting_information": {
+          "name": "kitting_information",
+          "label": "齐套信息",
+          "description": "表达物料在时间单元内的可得数量。",
+          "count": 24,
+          "columns": [
+            "id",
+            "time_unit",
+            "material",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "物料齐套数量对应的时间单元，关联 time_unit.id。",
+            "material": "已备齐或可获得的物料，关联 material.id。",
+            "number": "截至该时间单元已备好、可用于生产的物料数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "material": 1,
+              "number": 12400
+            },
+            {
+              "id": 2,
+              "time_unit": 2,
+              "material": 1,
+              "number": 12400
+            },
+            {
+              "id": 3,
+              "time_unit": 3,
+              "material": 1,
+              "number": 11160
+            },
+            {
+              "id": 4,
+              "time_unit": 4,
+              "material": 1,
+              "number": 13020
+            },
+            {
+              "id": 5,
+              "time_unit": 5,
+              "material": 1,
+              "number": 12400
+            }
+          ]
+        },
+        "inventory_limit": {
+          "name": "inventory_limit",
+          "label": "库存边界",
+          "description": "表达库存上限、下限或安全边界。",
+          "count": 0,
+          "columns": [
+            "id",
+            "product",
+            "time_unit",
+            "binding",
+            "upper_bound_acc",
+            "urgency",
+            "lower_bound_acc"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "库存边界对应的制品，关联 product.id。",
+            "time_unit": "库存边界对应的时间单元，关联 time_unit.id。",
+            "binding": "库存共用标识；值相同表示多个对象共享库存边界。",
+            "upper_bound_acc": "截至该时间单元的累计生产数量上限。",
+            "urgency": "库存周转或补充需求的紧迫程度。",
+            "lower_bound_acc": "截至该时间单元的累计生产数量下限，可表达安全库存或最低补库要求。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": []
+        },
+        "planning_result": {
+          "name": "planning_result",
+          "label": "计划结果",
+          "description": "保存时间、资源、工序、数量和值域结果。",
+          "count": 0,
+          "columns": [
+            "id",
+            "workcenter",
+            "time_unit",
+            "process",
+            "number",
+            "value_1",
+            "value_2",
+            "value_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "workcenter": "计划结果对应的工作中心，关联 workcenter.id。",
+            "time_unit": "计划结果对应的时间单元，关联 time_unit.id。",
+            "process": "计划结果对应的工序，关联 process.id。",
+            "number": "计划完成的产出数量；加工次数乘以出件率得到产出数量。",
+            "value_1": "结果扩展字段 1，由具体模型或场景解释。",
+            "value_2": "结果扩展字段 2，由具体模型或场景解释。",
+            "value_3": "结果扩展字段 3，由具体模型或场景解释。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": []
+        }
+      },
+      "dataset_summary": {
+        "table_count": 17,
+        "row_count": 262,
+        "runtime_output_row_count": 0,
+        "source": "DataSets/BusinessScenarioDataLibrary/constructed/reference_stamping_shift_capacity_variant_l3/data.db"
+      }
+    },
+    {
+      "id": "business_reference_injection_multicolor_solver_trial",
+      "analysis_mode": "scheduling",
+      "dataset": "business_reference_injection_multicolor_solver_trial",
+      "source": "DataSets/BusinessScenarioDataLibrary/constructed/reference_injection_multicolor_changeover_variant_l3/data.db",
+      "recipe": "DecisioCore/examples/agent_recipes/business_reference_injection_multicolor_solver_trial.yaml",
+      "title": "注塑多颜色与多模具换型",
+      "short_title": "注塑多属性",
+      "kicker": "Scheduling · 多属性切换与局部精确排程",
+      "summary": "以颜色、模具类型和容器容量三类业务属性驱动局部排程，展示多属性材料映射与切换审计。",
+      "business_question": "颜色、模具和容量同时影响切换时，如何保持属性映射、约束方向和目标材料一致？",
+      "accent": "violet",
+      "table_groups": [
+        {
+          "title": "任务与制品",
+          "tables": [
+            "order_info",
+            "order_item",
+            "product",
+            "property_1",
+            "property_2",
+            "property_3"
+          ]
+        },
+        {
+          "title": "工艺与资源",
+          "tables": [
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter",
+            "capacity"
+          ]
+        },
+        {
+          "title": "物料边界",
+          "tables": [
+            "ingredient",
+            "material",
+            "kitting_information"
+          ]
+        },
+        {
+          "title": "求解结果",
+          "tables": [
+            "planning_result"
+          ]
+        }
+      ],
+      "relation_chains": [
+        {
+          "title": "任务链",
+          "nodes": [
+            "order_info",
+            "order_item",
+            "product",
+            "process_route"
+          ]
+        },
+        {
+          "title": "工艺资源链",
+          "nodes": [
+            "process_route",
+            "process",
+            "process_adaptor",
+            "workcenter"
+          ]
+        },
+        {
+          "title": "颜色切换材料",
+          "nodes": [
+            "product.property_1",
+            "color",
+            "sequence changeover"
+          ]
+        },
+        {
+          "title": "模具与容量材料",
+          "nodes": [
+            "product.property_2",
+            "mold_type",
+            "product.property_3",
+            "container_capacity"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "key": "enable_capacity_cons",
+          "name": "局部产能约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "capacity × workcenter",
+          "meaning": "限制局部单元的可用加工能力。"
+        },
+        {
+          "key": "enable_demand_cons",
+          "name": "需求约束",
+          "value": true,
+          "kind": "结构约束",
+          "source": "order_item",
+          "meaning": "保证任务数量进入排程序列。"
+        },
+        {
+          "key": "enable_sequence_changeover_cons",
+          "name": "序列切换约束",
+          "value": true,
+          "kind": "规则约束",
+          "source": "color / property_1",
+          "meaning": "审计相邻作业的颜色属性变化。"
+        },
+        {
+          "key": "enable_circular_changeover_cons",
+          "name": "循环切换约束",
+          "value": true,
+          "kind": "规则约束",
+          "source": "container_capacity / property_3",
+          "meaning": "审计循环之间的容量属性状态变化。"
+        }
+      ],
+      "objectives": [
+        {
+          "key": "color",
+          "name": "颜色切换权重",
+          "baseline": 0.1,
+          "adjusted": 0.8,
+          "meaning": "color 映射到 property_1，用于控制相邻作业颜色切换。"
+        },
+        {
+          "key": "capacity",
+          "name": "容量属性切换权重",
+          "baseline": 1.0,
+          "adjusted": 1.5,
+          "meaning": "capacity 是 property_3 的目标材料名称，不是生产产能约束。"
+        }
+      ],
+      "solver": {
+        "baseline": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 0,
+          "sequence_length": 24,
+          "cycle_count": 4
+        },
+        "adjusted": {
+          "solver_time_limit": 30,
+          "solver_threads": 2,
+          "iterations": 0,
+          "sequence_length": 24,
+          "cycle_count": 4
+        }
+      },
+      "metric_order": [
+        "sequence_changes",
+        "circular_changes",
+        "estimated_weighted_changeover_cost",
+        "gock_weighted_changeover_cost",
+        "objective",
+        "solution_count",
+        "elapsed_seconds"
+      ],
+      "linkage": [
+        {
+          "name": "已释放任务",
+          "detail": "读取制品、属性与工艺材料"
+        },
+        {
+          "name": "属性映射",
+          "detail": "颜色、模具和容量进入目标材料"
+        },
+        {
+          "name": "局部求解",
+          "detail": "形成序列与循环状态"
+        },
+        {
+          "name": "切换审计",
+          "detail": "逐项核对切换方向和贡献"
+        },
+        {
+          "name": "排程反馈",
+          "detail": "把切换和结果返回上游"
+        }
+      ],
+      "tables": {
+        "order_info": {
+          "name": "order_info",
+          "label": "订单信息",
+          "description": "承载订单级业务信息。",
+          "count": 5,
+          "columns": [
+            "id",
+            "description",
+            "priority",
+            "code",
+            "created_at"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "description": "业务对象的补充说明。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "created_at": "订单创建时间；未提供时可以为空。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "description": "shift scheduling demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0001",
+              "created_at": null
+            },
+            {
+              "id": 2,
+              "description": "shift scheduling demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0002",
+              "created_at": null
+            },
+            {
+              "id": 3,
+              "description": "shift scheduling demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0003",
+              "created_at": null
+            },
+            {
+              "id": 4,
+              "description": "shift scheduling demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0004",
+              "created_at": null
+            },
+            {
+              "id": 5,
+              "description": "shift scheduling demand",
+              "priority": 1,
+              "code": "daily_demand.csv-0005",
+              "created_at": null
+            }
+          ]
+        },
+        "order_item": {
+          "name": "order_item",
+          "label": "订单明细",
+          "description": "把制品、需求数量与交期连接为计划需求。",
+          "count": 5,
+          "columns": [
+            "id",
+            "product",
+            "information",
+            "delivery_time",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "订单条目对应的制品，关联 product.id。",
+            "information": "订单条目所属的订单头，关联 order_info.id。",
+            "delivery_time": "计划交付时间，关联 time_unit.id。",
+            "number": "该订单条目要求交付的制品数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "information": 1,
+              "delivery_time": 1,
+              "number": 96
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "information": 2,
+              "delivery_time": 1,
+              "number": 72
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "information": 3,
+              "delivery_time": 1,
+              "number": 64
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "information": 4,
+              "delivery_time": 1,
+              "number": 48
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "information": 5,
+              "delivery_time": 1,
+              "number": 32
+            }
+          ]
+        },
+        "product": {
+          "name": "product",
+          "label": "制品",
+          "description": "承载制品身份及可扩展业务属性。",
+          "count": 5,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "vin",
+            "property_1",
+            "property_2",
+            "property_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "vin": "所属成品或交付品的唯一编码，用于表达零部件与最终交付品的归属。",
+            "property_1": "第 1 个场景属性外键；本场景映射为颜色 color。",
+            "property_2": "第 2 个场景属性外键；本场景映射为模具类型 mold_type。",
+            "property_3": "第 3 个场景属性外键；本场景映射为容器容量 container_capacity。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "Red cap 24 cavity",
+              "code": "IM-RED-24",
+              "vin": "",
+              "property_1": 2,
+              "property_2": 2,
+              "property_3": 2
+            },
+            {
+              "id": 2,
+              "name": "Blue cap 24 cavity",
+              "code": "IM-BLUE-24",
+              "vin": "",
+              "property_1": 3,
+              "property_2": 2,
+              "property_3": 2
+            },
+            {
+              "id": 3,
+              "name": "White body 16 cavity",
+              "code": "IM-WHITE-16",
+              "vin": "",
+              "property_1": 4,
+              "property_2": 3,
+              "property_3": 3
+            },
+            {
+              "id": 4,
+              "name": "Black body 16 cavity",
+              "code": "IM-BLACK-16",
+              "vin": "",
+              "property_1": 5,
+              "property_2": 3,
+              "property_3": 3
+            },
+            {
+              "id": 5,
+              "name": "Green insert 8 cavity",
+              "code": "IM-GREEN-8",
+              "vin": "",
+              "property_1": 6,
+              "property_2": 4,
+              "property_3": 4
+            }
+          ]
+        },
+        "property_1": {
+          "name": "property_1",
+          "label": "制品属性 1",
+          "description": "样例中的业务属性定义，不是全局固定语义。",
+          "count": 6,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "制品颜色属性值，用于相邻作业的颜色切换分析。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "scenario_type",
+              "code": "reference_injection_multicolor_changeover_variant_l3",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "product_family",
+              "code": "red",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "product_family",
+              "code": "blue",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "product_family",
+              "code": "white",
+              "value": 4.0,
+              "is_key": 1
+            },
+            {
+              "id": 5,
+              "name": "product_family",
+              "code": "black",
+              "value": 5.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_2": {
+          "name": "property_2",
+          "label": "制品属性 2",
+          "description": "样例中的第二类业务属性定义。",
+          "count": 4,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "制品模具类型属性值，用于解释换模关系。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "domain",
+              "code": "scenario_library",
+              "value": 1.0,
+              "is_key": 1
+            },
+            {
+              "id": 2,
+              "name": "domain",
+              "code": "cap_mold",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "domain",
+              "code": "body_mold",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "domain",
+              "code": "insert_mold",
+              "value": 4.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "property_3": {
+          "name": "property_3",
+          "label": "制品属性 3",
+          "description": "注塑样例映射为容器容量属性。",
+          "count": 4,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "value",
+            "is_key"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "value": "制品容器容量属性值，用于循环切换分析；不是生产产能约束。",
+            "is_key": "是否为识别制品或描述需求所必需的关键属性。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "variant",
+              "code": "standard",
+              "value": 1.0,
+              "is_key": 0
+            },
+            {
+              "id": 2,
+              "name": "variant",
+              "code": "24",
+              "value": 2.0,
+              "is_key": 1
+            },
+            {
+              "id": 3,
+              "name": "variant",
+              "code": "16",
+              "value": 3.0,
+              "is_key": 1
+            },
+            {
+              "id": 4,
+              "name": "variant",
+              "code": "8",
+              "value": 4.0,
+              "is_key": 1
+            }
+          ]
+        },
+        "process_route": {
+          "name": "process_route",
+          "label": "工艺路线",
+          "description": "建立制品与制造路径的对应关系。",
+          "count": 5,
+          "columns": [
+            "id",
+            "product",
+            "name",
+            "code",
+            "priority",
+            "description"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "product": "该工艺路线对应的制品，关联 product.id；一个制品可以配置多条候选路线。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "description": "业务对象的补充说明。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "product": 1,
+              "name": "Route IM-RED-24",
+              "code": "ROUTE-IM-RED-24",
+              "priority": 0,
+              "description": "Canonical route for IM-RED-24"
+            },
+            {
+              "id": 2,
+              "product": 2,
+              "name": "Route IM-BLUE-24",
+              "code": "ROUTE-IM-BLUE-24",
+              "priority": 0,
+              "description": "Canonical route for IM-BLUE-24"
+            },
+            {
+              "id": 3,
+              "product": 3,
+              "name": "Route IM-WHITE-16",
+              "code": "ROUTE-IM-WHITE-16",
+              "priority": 0,
+              "description": "Canonical route for IM-WHITE-16"
+            },
+            {
+              "id": 4,
+              "product": 4,
+              "name": "Route IM-BLACK-16",
+              "code": "ROUTE-IM-BLACK-16",
+              "priority": 0,
+              "description": "Canonical route for IM-BLACK-16"
+            },
+            {
+              "id": 5,
+              "product": 5,
+              "name": "Route IM-GREEN-8",
+              "code": "ROUTE-IM-GREEN-8",
+              "priority": 0,
+              "description": "Canonical route for IM-GREEN-8"
+            }
+          ]
+        },
+        "process": {
+          "name": "process",
+          "label": "工序",
+          "description": "表达路线中的加工步骤与先后顺序。",
+          "count": 5,
+          "columns": [
+            "id",
+            "route",
+            "name",
+            "code",
+            "operation_number",
+            "seqno"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "route": "工序所属的工艺路线，关联 process_route.id。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "operation_number": "工序在所属工艺路线中的业务编号。",
+            "seqno": "工序加工顺序；相同顺序号表示这些工序没有先后要求，可并行加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "route": 1,
+              "name": "Production",
+              "code": "IM-RED-24-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 2,
+              "route": 2,
+              "name": "Production",
+              "code": "IM-BLUE-24-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 3,
+              "route": 3,
+              "name": "Production",
+              "code": "IM-WHITE-16-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 4,
+              "route": 4,
+              "name": "Production",
+              "code": "IM-BLACK-16-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            },
+            {
+              "id": 5,
+              "route": 5,
+              "name": "Production",
+              "code": "IM-GREEN-8-MAKE",
+              "operation_number": 1,
+              "seqno": 1
+            }
+          ]
+        },
+        "process_adaptor": {
+          "name": "process_adaptor",
+          "label": "工艺产能适配",
+          "description": "连接工序、工作中心、节拍、批量、换型与 OEE。",
+          "count": 5,
+          "columns": [
+            "id",
+            "process",
+            "workcenter",
+            "priority",
+            "wip_buffer_size",
+            "productivity",
+            "processing_time",
+            "setup_time",
+            "batch_size",
+            "OEE",
+            "binding"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "待适配的工序，关联 process.id。",
+            "workcenter": "该工序可使用的工作中心，关联 workcenter.id。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。",
+            "wip_buffer_size": "该工序对应的在制品缓存区容量。",
+            "productivity": "单次加工的出件数量，例如一次冲压可同时产出多个零件。",
+            "processing_time": "单次加工耗时，默认以秒为单位；生产节拍需换算为加工时长。",
+            "setup_time": "发生工艺或属性切换时需要占用的准备时间。",
+            "batch_size": "单次加工的整批量或倍数加工量，应保持为 productivity 的整数倍。",
+            "OEE": "设备综合效率（Overall Equipment Effectiveness），以百分数表达。",
+            "binding": "同步加工标识；相同且非空的值表示对应工序需要一起加工。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 24,
+              "processing_time": 85.71428571428571,
+              "setup_time": 1200.0,
+              "batch_size": 24,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 24,
+              "processing_time": 85.71428571428571,
+              "setup_time": 1200.0,
+              "batch_size": 24,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 16,
+              "processing_time": 105.88235294117646,
+              "setup_time": 2100.0,
+              "batch_size": 16,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 16,
+              "processing_time": 105.88235294117646,
+              "setup_time": 2100.0,
+              "batch_size": 16,
+              "OEE": 100,
+              "binding": null
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "workcenter": 1,
+              "priority": 0,
+              "wip_buffer_size": 0,
+              "productivity": 8,
+              "processing_time": 105.88235294117646,
+              "setup_time": 2100.0,
+              "batch_size": 8,
+              "OEE": 100,
+              "binding": null
+            }
+          ]
+        },
+        "workcenter": {
+          "name": "workcenter",
+          "label": "工作中心",
+          "description": "承载产线、设备或资源组及其层级。",
+          "count": 1,
+          "columns": [
+            "id",
+            "name",
+            "code",
+            "type",
+            "parallelism",
+            "station_count",
+            "equipping_time",
+            "parent_id"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "name": "业务对象的名称。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "type": "工作中心类型，由场景定义；层级结构中叶子节点通常为 0。",
+            "parallelism": "该工作中心可并行工作的设备或资源数量。",
+            "station_count": "工作中心包含的工位数量。",
+            "equipping_time": "工作中心完成资源配置或换装所需的时长。",
+            "parent_id": "父级工作中心，关联 workcenter.id，用于形成车间、产线、设备或资源组层级。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "name": "circular injection cell",
+              "code": "INJ-CELL-A",
+              "type": 0,
+              "parallelism": 1,
+              "station_count": 24,
+              "equipping_time": 0.0,
+              "parent_id": null
+            }
+          ]
+        },
+        "capacity": {
+          "name": "capacity",
+          "label": "产能日历",
+          "description": "表达工作中心在时间单元内的可用产能。",
+          "count": 1,
+          "columns": [
+            "id",
+            "time_unit",
+            "used",
+            "workcenter"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "产能记录对应的时间单元，关联 time_unit.id。",
+            "used": "指定工作中心在该时间单元内已占用或不可用的产能比例，范围为 0.0–1.0。",
+            "workcenter": "产能记录对应的工作中心，关联 workcenter.id；为空时使用全局日历语义。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "used": 0.0,
+              "workcenter": 1
+            }
+          ]
+        },
+        "ingredient": {
+          "name": "ingredient",
+          "label": "工序物料需求",
+          "description": "把物料消耗绑定到具体工序。",
+          "count": 10,
+          "columns": [
+            "id",
+            "process",
+            "material",
+            "number",
+            "priority"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "process": "消耗物料的具体工序，关联 process.id；BOM 在这里绑定到制造过程。",
+            "material": "该工序需要消耗的物料，关联 material.id。",
+            "number": "执行该工序所需的物料数量。",
+            "priority": "业务优先级；数值的具体排序规则由接入场景约定。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "process": 1,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 2,
+              "process": 2,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 3,
+              "process": 3,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 4,
+              "process": 4,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            },
+            {
+              "id": 5,
+              "process": 5,
+              "material": 1,
+              "number": 1,
+              "priority": 0
+            }
+          ]
+        },
+        "material": {
+          "name": "material",
+          "label": "物料",
+          "description": "承载物料身份与基础语义。",
+          "count": 2,
+          "columns": [
+            "id",
+            "code",
+            "name",
+            "vendor",
+            "substitute",
+            "binding",
+            "extend"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "code": "业务对象的唯一编码或外部系统编码。",
+            "name": "业务对象的名称。",
+            "vendor": "物料对应的供应商编码。",
+            "substitute": "替代料分组标识；值相同的物料可按场景策略互相替代。",
+            "binding": "关联物料标识，用于表达需要联动处理的物料关系。",
+            "extend": "预留扩展外键，用于承接更复杂的物料管理信息。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "code": "PP-BASE",
+              "name": "PP base resin",
+              "vendor": "RESIN-A",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            },
+            {
+              "id": 2,
+              "code": "MASTERBATCH",
+              "name": "Color masterbatch",
+              "vendor": "COLOR-SUP",
+              "substitute": null,
+              "binding": null,
+              "extend": null
+            }
+          ]
+        },
+        "kitting_information": {
+          "name": "kitting_information",
+          "label": "齐套信息",
+          "description": "表达物料在时间单元内的可得数量。",
+          "count": 2,
+          "columns": [
+            "id",
+            "time_unit",
+            "material",
+            "number"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "time_unit": "物料齐套数量对应的时间单元，关联 time_unit.id。",
+            "material": "已备齐或可获得的物料，关联 material.id。",
+            "number": "截至该时间单元已备好、可用于生产的物料数量。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": [
+            {
+              "id": 1,
+              "time_unit": 1,
+              "material": 1,
+              "number": 4000
+            },
+            {
+              "id": 2,
+              "time_unit": 1,
+              "material": 2,
+              "number": 4000
+            }
+          ]
+        },
+        "planning_result": {
+          "name": "planning_result",
+          "label": "计划结果",
+          "description": "保存时间、资源、工序、数量和值域结果。",
+          "count": 0,
+          "columns": [
+            "id",
+            "workcenter",
+            "time_unit",
+            "process",
+            "number",
+            "value_1",
+            "value_2",
+            "value_3"
+          ],
+          "column_help": {
+            "id": "当前数据表记录的唯一标识。",
+            "workcenter": "计划结果对应的工作中心，关联 workcenter.id。",
+            "time_unit": "计划结果对应的时间单元，关联 time_unit.id。",
+            "process": "计划结果对应的工序，关联 process.id。",
+            "number": "计划完成的产出数量；加工次数乘以出件率得到产出数量。",
+            "value_1": "结果扩展字段 1，由具体模型或场景解释。",
+            "value_2": "结果扩展字段 2，由具体模型或场景解释。",
+            "value_3": "结果扩展字段 3，由具体模型或场景解释。"
+          },
+          "column_help_source": "DecisioCore/data_layer/sqlite_schema.py",
+          "preview": []
+        }
+      },
+      "dataset_summary": {
+        "table_count": 15,
+        "row_count": 60,
+        "runtime_output_row_count": 0,
+        "source": "DataSets/BusinessScenarioDataLibrary/constructed/reference_injection_multicolor_changeover_variant_l3/data.db"
+      }
+    }
+  ]
+}

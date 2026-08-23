@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+WC-01,smt,smt,N
+WC-02,dip,dip,Y
+WC-03,assembly,assembly,Y
+WC-04,aging_test,aging_test,N
+WC-05,packaging,packaging,N

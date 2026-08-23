@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+TRUCK-CHILL-01,chilled truck,daily
+TRUCK-CHILL-02,chilled truck,daily
+TRUCK-FROZEN-01,frozen truck,daily

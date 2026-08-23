@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+ETO-STER-01,ethylene oxide sterilizer,batch
+STEAM-STER-01,steam sterilizer,batch
+AERATION-ROOM-01,aeration room,continuous

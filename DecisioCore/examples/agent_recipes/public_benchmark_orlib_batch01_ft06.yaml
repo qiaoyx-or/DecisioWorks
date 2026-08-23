@@ -1,0 +1,62 @@
+recipe_version: '1.0'
+name: public_benchmark_orlib_batch01_ft06
+purpose: Run OR-Library orlib_ft06 per-instance data.db through a bounded circular-sequence
+  access chain.
+register:
+- capabilities.data_acquisition.register_business_data_acquisition
+- capabilities.production.register_production_capabilities
+pipeline:
+- data_acquisition
+- constraint_parsing
+- solution_generation
+- solution_selection
+- solution_evaluation
+- execution_dispatch
+context:
+  inputs:
+    data_acquisition:
+      source: DataSets/PublicBenchmarkLibrary/normalized/job_scheduling/orlib_jobshop_batch01_ft06/data.db
+      source_type: sqlite
+      filter_by_demand: true
+      validate: true
+    production:
+      engine_type: circular_sequence
+      source: DataSets/PublicBenchmarkLibrary/normalized/job_scheduling/orlib_jobshop_batch01_ft06/data.db
+      scheduling:
+        workcenter: 2
+        sequence_length: 100
+        cycle_count: 1
+        constraints:
+          setup_mode: 1
+          enable_capacity_cons: true
+          enable_circular_capacity_cons: false
+          enable_demand_cons: false
+          enable_kitting_cons: false
+          enable_inventory_cons: false
+          enable_sequence_changeover_cons: false
+          enable_circular_changeover_cons: false
+          CSP: false
+        objective: {}
+        iterations: 0
+        solver:
+          threads: 2
+          time_limit: 30
+  metadata:
+    chain_boundary:
+      business_scope: public_benchmark_job_scheduling
+      benchmark_batch: orlib_jobshop_batch_01
+      benchmark_instance: orlib_ft06
+      mapping: per-instance OR-Library normalized data.db -> circular_sequence capacity-only
+        access chain
+      capability: data_acquisition + production(circular_sequence)
+      orchestration: standard action pipeline
+      note: This verifies access-chain compatibility and does not claim benchmark-optimal
+        makespan solving.
+expected_outputs:
+- ctx.best_solution.type == circular_sequence
+- ctx.derived.production_analysis.changeovers
+- runtime enters production_solution_generation -> CircularSequenceEngine.run(...)
+safety:
+  write_database: false
+  note: Per-instance public benchmark data.db stays read-only; batch demo records
+    fit/limit observations.

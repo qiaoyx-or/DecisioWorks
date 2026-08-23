@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "dataset": "InjectionMoldingWorkshop",
+  "canonical_format": "sqlite",
+  "sqlite": "data.db",
+  "source_policy": {
+    "status": "frozen_sqlite_reference",
+    "note": "Historical CSV files and construction scripts are excluded from the runtime contract."
+  },
+  "target_contract": "BusinessDataWrapper",
+  "mappings": {
+    "time_unit": {
+      "source": "selected shift",
+      "target": "time_unit",
+      "notes": "Creates one discrete time unit for the selected shift."
+    },
+    "product": {
+      "source": "BaseData.csv",
+      "target": "product",
+      "notes": "Maps production_code/name and key color/container properties."
+    },
+    "workcenter": {
+      "source": "script constants",
+      "target": "workcenter",
+      "notes": "Creates root workshop and circular production line."
+    },
+    "material": {
+      "source": "BaseData.material_code",
+      "target": "material",
+      "notes": "Maps material code as material name."
+    },
+    "demand": {
+      "source": "ThirdShift.csv",
+      "target": "demand",
+      "notes": "Maps production_code and number into OrderItem rows."
+    },
+    "kitting": {
+      "source": "none",
+      "target": "kitting",
+      "notes": "No explicit kitting records are generated for the reference scheduling path."
+    },
+    "bom": {
+      "source": "BaseData production-material relation",
+      "target": "bom",
+      "notes": "Creates one Ingredient row per product/process."
+    },
+    "capacity": {
+      "source": "script constants",
+      "target": "capacity",
+      "notes": "Creates one capacity row for workcenter 2 and time unit 1."
+    },
+    "process": {
+      "source": "BaseData productivity/sync",
+      "target": "process",
+      "notes": "Creates ProcessRoute, Process, and ProcessAdaptor per production code."
+    }
+  },
+  "engine_readiness": {
+    "workshop": false,
+    "circular_sequence": true
+  }
+}

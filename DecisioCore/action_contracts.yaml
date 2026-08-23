@@ -1,0 +1,178 @@
+schema_version: "1.0"
+project: "DecisioCore"
+context_object: "core.context.DecisionContext"
+
+standard_actions:
+  data_acquisition:
+    intent: "Acquire and normalize business data into a reusable decision contract."
+    required_inputs:
+      - "ctx.inputs.data_acquisition.source"
+    optional_inputs:
+      - "ctx.inputs.data_acquisition.source_type"
+      - "ctx.inputs.data_acquisition.filter_by_demand"
+      - "ctx.inputs.data_acquisition.validate"
+      - "ctx.inputs.data_acquisition.contract_key"
+    expected_outputs:
+      - "ctx.derived.business_data"
+      - "ctx.metadata.data_contract"
+    failure_conditions:
+      - "missing source"
+      - "unsupported source type"
+      - "missing data-layer dependency"
+      - "business data validation failure"
+
+  constraint_parsing:
+    intent: "Convert business and configuration data into explicit model constraints."
+    required_inputs:
+      - "ctx.derived.business_data"
+      - "ctx.inputs.production.engine_type"
+    optional_inputs:
+      - "ctx.inputs.production.constraints"
+    expected_outputs:
+      - "ctx.derived.production_engine"
+      - "ctx.constraints.production"
+      - "ctx.metadata.production.boundary_bridge"
+    failure_conditions:
+      - "unsupported engine_type"
+      - "missing business_data"
+      - "engine setup failure"
+
+  objective_construction:
+    intent: "Build a structured objective system or compile objective weights for an engine."
+    required_inputs:
+      - "ctx.inputs.objective_system or ctx.inputs.production.objective"
+    optional_inputs:
+      - "ctx.inputs.objective_system.strategy"
+      - "ctx.inputs.objective_system.terms"
+      - "ctx.inputs.objective_system.target_engine_key"
+      - "ctx.derived.marginal_objective_adjustments"
+    expected_outputs:
+      - "ctx.objective"
+      - "ctx.derived.objective_system"
+      - "ctx.derived.objective_weights"
+      - "ctx.derived.objective_raw_weights"
+      - "ctx.metadata.objective_system.weights"
+    failure_conditions:
+      - "invalid objective term"
+      - "unsupported objective sense"
+      - "target engine missing when target_engine_key is supplied"
+
+  solution_generation:
+    intent: "Run a solver or engine to generate candidate decision solutions."
+    required_inputs:
+      - "ctx.derived.production_engine"
+    optional_inputs:
+      - "ctx.inputs.production.solver"
+      - "ctx.inputs.production.iterations"
+      - "ctx.inputs.production.filter_zero_values"
+    expected_outputs:
+      - "ctx.derived.planning_result"
+      - "ctx.solutions[]"
+    failure_conditions:
+      - "no feasible production solution"
+      - "solver runtime failure"
+
+  solution_selection:
+    intent: "Select the active solution from generated candidates."
+    required_inputs:
+      - "ctx.solutions[]"
+    expected_outputs:
+      - "ctx.best_solution"
+    failure_conditions:
+      - "no solution candidates"
+
+  solution_evaluation:
+    intent: "Evaluate the selected solution with business metrics."
+    required_inputs:
+      - "ctx.derived.planning_result"
+      - "ctx.derived.business_data"
+    expected_outputs:
+      - "ctx.derived.production_analysis"
+    failure_conditions:
+      - "analysis module unavailable"
+      - "result shape incompatible with business data"
+
+  execution_dispatch:
+    intent: "Persist the selected decision result only to a standalone result file when explicitly configured."
+    required_inputs: []
+    optional_inputs:
+      - "ctx.inputs.production.dispatch.result_file"
+      - "ctx.inputs.production.dispatch.target"
+      - "ctx.inputs.production.result_target"
+    expected_outputs:
+      - "ctx.metadata.dispatch.production_result_file"
+      - "ctx.metadata.dispatch.database_writeback=disabled"
+    skipped_when:
+      - "no standalone result file configured"
+    failure_conditions:
+      - "database result target configured"
+      - "unsupported result file suffix"
+
+  disturbance_detection:
+    intent: "Detect disturbances from incoming events or changed business state."
+    required_inputs: []
+    expected_outputs:
+      - "ctx.disturbances[]"
+    implementation_status: "planned"
+
+  impact_analysis:
+    intent: "Analyze affected margins or business scope after a disturbance or model change."
+    required_inputs: []
+    optional_inputs:
+      - "ctx.inputs.marginal_control.boundary"
+      - "ctx.inputs.marginal_control.boundaries"
+      - "ctx.inputs.marginal_control.consensus"
+      - "ctx.inputs.marginal_control.consensus_fragments"
+      - "ctx.inputs.marginal_control.balance_scope"
+      - "ctx.inputs.marginal_control.bottleneck_margin_ids"
+      - "ctx.inputs.marginal_control.method"
+      - "ctx.inputs.planning_system.planning_report"
+      - "ctx.inputs.planning_system.extra_biases"
+    expected_outputs:
+      - "ctx.derived.marginal_control"
+      - "ctx.derived.marginal_control_report"
+      - "ctx.derived.marginal_control.balance"
+      - "ctx.derived.marginal_control.bottlenecks"
+      - "ctx.derived.marginal_control.consensus"
+      - "ctx.derived.marginal_objective_adjustments"
+      - "ctx.derived.planning_system"
+      - "ctx.derived.planning_linkage_report"
+      - "ctx.derived.plan_biases"
+      - "ctx.derived.plan_signals"
+    skipped_when:
+      - "removed matrix marginalization method requested"
+    failure_conditions:
+      - "invalid marginal_control payload"
+      - "missing planning report when planning_system handler is selected"
+
+  local_adjustment:
+    intent: "Convert explicit marginal-control boundaries into solver-agnostic local constraints."
+    required_inputs:
+      - "ctx.inputs.marginal_control.boundary or ctx.inputs.marginal_control.consensus.fragments"
+    optional_inputs:
+      - "ctx.inputs.marginal_control.business_adjustments"
+      - "ctx.inputs.marginal_control.objective_adjustments"
+      - "ctx.inputs.marginal_control.balance_scope"
+      - "ctx.inputs.marginal_control.bottleneck_margin_ids"
+    expected_outputs:
+      - "ctx.constraints.marginal_control"
+      - "ctx.derived.boundary_control_report"
+      - "ctx.derived.marginal_control.balance"
+      - "ctx.derived.marginal_control.bottlenecks"
+      - "ctx.derived.marginal_control.consensus"
+      - "ctx.derived.marginal_objective_adjustments"
+    failure_conditions:
+      - "invalid boundary payload"
+
+  collaborative_reconstruction:
+    intent: "Reconstruct a coordinated global decision from local decisions or reduced embeddings."
+    required_inputs: []
+    expected_outputs:
+      - "ctx.solutions[]"
+    implementation_status: "planned"
+
+contract_rules:
+  - "Every handler must return ActionResult or DecisionContext."
+  - "Failures must be represented by ActionResult.failed instead of uncaught exceptions."
+  - "Reusable intermediate data belongs in ctx.derived."
+  - "Database writeback is disabled; dispatch persistence must use a standalone result file."

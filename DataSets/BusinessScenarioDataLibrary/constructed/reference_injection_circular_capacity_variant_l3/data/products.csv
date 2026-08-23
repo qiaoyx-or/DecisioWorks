@@ -1,0 +1,5 @@
+product_id,product_name,product_family,color,mold_type,container_capacity
+IM-CAP-32-RED,Red cap 32 cavity,cap,red,cap_mold,32
+IM-CAP-16-BLUE,Blue cap 16 cavity,cap,blue,cap_mold,16
+IM-BODY-12-WHITE,White body 12 cavity,body,white,body_mold,12
+IM-BODY-8-BLACK,Black body 8 cavity,body,black,body_mold,8

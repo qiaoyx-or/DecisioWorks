@@ -1,0 +1,554 @@
+{
+  "schema_version": "1.0",
+  "dataset": {
+    "name": "baseline",
+    "description": "服装纺织 - 作业计划/生产调度/排程 - 稳定运行",
+    "scenario_type": "job_scheduling",
+    "domain": "apparel_textile",
+    "status": "canonical_reference"
+  },
+  "manifest": "DataSets/ScenarioLibrary/industry_case_library/apparel_textile/job_scheduling/baseline/manifest.yaml",
+  "sqlite": "DataSets/ScenarioLibrary/industry_case_library/apparel_textile/job_scheduling/baseline/data.db",
+  "canonical_format": "sqlite",
+  "status": "ok",
+  "errors": [],
+  "warnings": [],
+  "table_summary": {
+    "time_unit": {
+      "exists": true,
+      "rows": 11,
+      "columns": [
+        "('time_unit', 'id')",
+        "('time_unit', 'offset')",
+        "('time_unit', 'scale')",
+        "('time_unit', 'status')"
+      ]
+    },
+    "product": {
+      "exists": true,
+      "rows": 6,
+      "columns": [
+        "('product', 'id')",
+        "('product', 'name')",
+        "('product', 'code')",
+        "('product', 'vin')",
+        "('product', 'property_1')",
+        "('product', 'property_2')",
+        "('product', 'property_3')",
+        "('property_1', 'name')",
+        "('property_1', 'code')",
+        "('property_1', 'value')",
+        "('property_1', 'is_key')",
+        "('property_1', 'id')",
+        "('property_2', 'name')",
+        "('property_2', 'code')",
+        "('property_2', 'value')",
+        "('property_2', 'is_key')",
+        "('property_2', 'id')",
+        "('property_3', 'name')",
+        "('property_3', 'code')",
+        "('property_3', 'value')",
+        "('property_3', 'is_key')",
+        "('property_3', 'id')"
+      ]
+    },
+    "workcenter": {
+      "exists": true,
+      "rows": 17,
+      "columns": [
+        "('workcenter', 'id')",
+        "('workcenter', 'name')",
+        "('workcenter', 'code')",
+        "('workcenter', 'type')",
+        "('workcenter', 'parallelism')",
+        "('workcenter', 'station_count')",
+        "('workcenter', 'equipping_time')",
+        "('workcenter', 'parent_id')"
+      ]
+    },
+    "material": {
+      "exists": true,
+      "rows": 7,
+      "columns": [
+        "('material', 'id')",
+        "('material', 'code')",
+        "('material', 'name')",
+        "('material', 'vendor')",
+        "('material', 'substitute')",
+        "('material', 'binding')",
+        "('material', 'extend')"
+      ]
+    },
+    "demand": {
+      "exists": true,
+      "rows": 36,
+      "columns": [
+        "('order_item', 'id')",
+        "('order_item', 'product')",
+        "('order_item', 'information')",
+        "('order_item', 'delivery_time')",
+        "('order_item', 'number')",
+        "('order_info', 'id')",
+        "('order_info', 'description')",
+        "('order_info', 'priority')",
+        "('order_info', 'code')",
+        "('order_info', 'created_at')",
+        "('time_unit', 'id')",
+        "('time_unit', 'offset')",
+        "('time_unit', 'scale')",
+        "('time_unit', 'status')",
+        "('product', 'id')",
+        "('product', 'name')",
+        "('product', 'code')",
+        "('product', 'vin')",
+        "('product', 'property_1')",
+        "('product', 'property_2')",
+        "('product', 'property_3')",
+        "('property_1', 'name')",
+        "('property_1', 'code')",
+        "('property_1', 'value')",
+        "('property_1', 'is_key')",
+        "('property_1', 'id')",
+        "('property_2', 'name')",
+        "('property_2', 'code')",
+        "('property_2', 'value')",
+        "('property_2', 'is_key')",
+        "('property_2', 'id')",
+        "('property_3', 'name')",
+        "('property_3', 'code')",
+        "('property_3', 'value')",
+        "('property_3', 'is_key')",
+        "('property_3', 'id')"
+      ]
+    },
+    "kitting": {
+      "exists": true,
+      "rows": 77,
+      "columns": [
+        "('kitting_information', 'id')",
+        "('kitting_information', 'time_unit')",
+        "('kitting_information', 'material')",
+        "('kitting_information', 'number')",
+        "('material', 'id')",
+        "('material', 'code')",
+        "('material', 'name')",
+        "('material', 'vendor')",
+        "('material', 'substitute')",
+        "('material', 'binding')",
+        "('material', 'extend')",
+        "('time_unit', 'id')",
+        "('time_unit', 'offset')",
+        "('time_unit', 'scale')",
+        "('time_unit', 'status')"
+      ]
+    },
+    "bom": {
+      "exists": true,
+      "rows": 12,
+      "columns": [
+        "('ingredient', 'id')",
+        "('ingredient', 'process')",
+        "('ingredient', 'material')",
+        "('ingredient', 'number')",
+        "('ingredient', 'priority')",
+        "('material', 'id')",
+        "('material', 'code')",
+        "('material', 'name')",
+        "('material', 'vendor')",
+        "('material', 'substitute')",
+        "('material', 'binding')",
+        "('material', 'extend')",
+        "('process_adaptor', 'id')",
+        "('process_adaptor', 'process')",
+        "('process_adaptor', 'workcenter')",
+        "('process_adaptor', 'priority')",
+        "('process_adaptor', 'wip_buffer_size')",
+        "('process_adaptor', 'productivity')",
+        "('process_adaptor', 'processing_time')",
+        "('process_adaptor', 'setup_time')",
+        "('process_adaptor', 'batch_size')",
+        "('process_adaptor', 'OEE')",
+        "('process_adaptor', 'binding')",
+        "('process', 'id')",
+        "('process', 'route')",
+        "('process', 'name')",
+        "('process', 'code')",
+        "('process', 'operation_number')",
+        "('process', 'seqno')",
+        "('process_route', 'id')",
+        "('process_route', 'product')",
+        "('process_route', 'name')",
+        "('process_route', 'code')",
+        "('process_route', 'priority')",
+        "('process_route', 'description')",
+        "('workcenter', 'id')",
+        "('workcenter', 'name')",
+        "('workcenter', 'code')",
+        "('workcenter', 'type')",
+        "('workcenter', 'parallelism')",
+        "('workcenter', 'station_count')",
+        "('workcenter', 'equipping_time')",
+        "('workcenter', 'parent_id')",
+        "('product', 'id')",
+        "('product', 'name')",
+        "('product', 'code')",
+        "('product', 'vin')",
+        "('product', 'property_1')",
+        "('product', 'property_2')",
+        "('product', 'property_3')",
+        "('property_1', 'name')",
+        "('property_1', 'code')",
+        "('property_1', 'value')",
+        "('property_1', 'is_key')",
+        "('property_1', 'id')",
+        "('property_2', 'name')",
+        "('property_2', 'code')",
+        "('property_2', 'value')",
+        "('property_2', 'is_key')",
+        "('property_2', 'id')",
+        "('property_3', 'name')",
+        "('property_3', 'code')",
+        "('property_3', 'value')",
+        "('property_3', 'is_key')",
+        "('property_3', 'id')"
+      ]
+    },
+    "capacity": {
+      "exists": true,
+      "rows": 132,
+      "columns": [
+        "('capacity', 'id')",
+        "('capacity', 'time_unit')",
+        "('capacity', 'used')",
+        "('capacity', 'workcenter')",
+        "('time_unit', 'id')",
+        "('time_unit', 'offset')",
+        "('time_unit', 'scale')",
+        "('time_unit', 'status')",
+        "('workcenter', 'id')",
+        "('workcenter', 'name')",
+        "('workcenter', 'code')",
+        "('workcenter', 'type')",
+        "('workcenter', 'parallelism')",
+        "('workcenter', 'station_count')",
+        "('workcenter', 'equipping_time')",
+        "('workcenter', 'parent_id')"
+      ]
+    },
+    "process": {
+      "exists": true,
+      "rows": 72,
+      "columns": [
+        "('process_adaptor', 'id')",
+        "('process_adaptor', 'process')",
+        "('process_adaptor', 'workcenter')",
+        "('process_adaptor', 'priority')",
+        "('process_adaptor', 'wip_buffer_size')",
+        "('process_adaptor', 'productivity')",
+        "('process_adaptor', 'processing_time')",
+        "('process_adaptor', 'setup_time')",
+        "('process_adaptor', 'batch_size')",
+        "('process_adaptor', 'OEE')",
+        "('process_adaptor', 'binding')",
+        "('process', 'id')",
+        "('process', 'route')",
+        "('process', 'name')",
+        "('process', 'code')",
+        "('process', 'operation_number')",
+        "('process', 'seqno')",
+        "('process_route', 'id')",
+        "('process_route', 'product')",
+        "('process_route', 'name')",
+        "('process_route', 'code')",
+        "('process_route', 'priority')",
+        "('process_route', 'description')",
+        "('workcenter', 'id')",
+        "('workcenter', 'name')",
+        "('workcenter', 'code')",
+        "('workcenter', 'type')",
+        "('workcenter', 'parallelism')",
+        "('workcenter', 'station_count')",
+        "('workcenter', 'equipping_time')",
+        "('workcenter', 'parent_id')",
+        "('product', 'id')",
+        "('product', 'name')",
+        "('product', 'code')",
+        "('product', 'vin')",
+        "('product', 'property_1')",
+        "('product', 'property_2')",
+        "('product', 'property_3')",
+        "('property_1', 'name')",
+        "('property_1', 'code')",
+        "('property_1', 'value')",
+        "('property_1', 'is_key')",
+        "('property_1', 'id')",
+        "('property_2', 'name')",
+        "('property_2', 'code')",
+        "('property_2', 'value')",
+        "('property_2', 'is_key')",
+        "('property_2', 'id')",
+        "('property_3', 'name')",
+        "('property_3', 'code')",
+        "('property_3', 'value')",
+        "('property_3', 'is_key')",
+        "('property_3', 'id')"
+      ]
+    }
+  },
+  "sqlite_summary": {
+    "time_unit": {
+      "exists": true,
+      "rows": 11,
+      "primary_key_unique": true,
+      "offsets_sorted_unique": true
+    },
+    "product": {
+      "exists": true,
+      "rows": 6,
+      "primary_key_unique": true
+    },
+    "workcenter": {
+      "exists": true,
+      "rows": 17,
+      "primary_key_unique": true
+    },
+    "material": {
+      "exists": true,
+      "rows": 7,
+      "primary_key_unique": true
+    },
+    "order_info": {
+      "exists": true,
+      "rows": 36,
+      "primary_key_unique": true
+    },
+    "order_item": {
+      "exists": true,
+      "rows": 36,
+      "primary_key_unique": true
+    },
+    "process_route": {
+      "exists": true,
+      "rows": 6,
+      "primary_key_unique": true
+    },
+    "process": {
+      "exists": true,
+      "rows": 30,
+      "primary_key_unique": true
+    },
+    "process_adaptor": {
+      "exists": true,
+      "rows": 72,
+      "primary_key_unique": true,
+      "invalid_batch_productivity_rows": 0
+    },
+    "ingredient": {
+      "exists": true,
+      "rows": 6,
+      "primary_key_unique": true
+    },
+    "kitting_information": {
+      "exists": true,
+      "rows": 77,
+      "primary_key_unique": true
+    },
+    "capacity": {
+      "exists": true,
+      "rows": 132,
+      "primary_key_unique": true
+    }
+  },
+  "foreign_key_summary": {
+    "product.property_1": {
+      "target": "property_1.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "product.property_2": {
+      "target": "property_2.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "product.property_3": {
+      "target": "property_3.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "order_item.product": {
+      "target": "product.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "order_item.information": {
+      "target": "order_info.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "order_item.delivery_time": {
+      "target": "time_unit.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "process_route.product": {
+      "target": "product.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "process.route": {
+      "target": "process_route.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "process_adaptor.process": {
+      "target": "process.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "process_adaptor.workcenter": {
+      "target": "workcenter.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "ingredient.process": {
+      "target": "process.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "ingredient.material": {
+      "target": "material.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "kitting_information.time_unit": {
+      "target": "time_unit.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "kitting_information.material": {
+      "target": "material.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "capacity.time_unit": {
+      "target": "time_unit.id",
+      "missing_count": 0,
+      "missing_values": []
+    },
+    "capacity.workcenter": {
+      "target": "workcenter.id",
+      "missing_count": 0,
+      "missing_values": []
+    }
+  },
+  "derived_summary": {
+    "workcenter_with_process": {
+      "6": [
+        1,
+        6,
+        11,
+        16,
+        21,
+        26
+      ],
+      "7": [
+        1,
+        6,
+        11,
+        16,
+        21,
+        26
+      ],
+      "8": [
+        2,
+        7,
+        12,
+        17,
+        22,
+        27
+      ],
+      "9": [
+        2,
+        7,
+        12,
+        17,
+        22,
+        27
+      ],
+      "10": [
+        2,
+        7,
+        12,
+        17,
+        22,
+        27
+      ],
+      "11": [
+        3,
+        8,
+        13,
+        18,
+        23,
+        28
+      ],
+      "12": [
+        3,
+        8,
+        13,
+        18,
+        23,
+        28
+      ],
+      "13": [
+        3,
+        8,
+        13,
+        18,
+        23,
+        28
+      ],
+      "14": [
+        4,
+        9,
+        14,
+        19,
+        24,
+        29
+      ],
+      "15": [
+        4,
+        9,
+        14,
+        19,
+        24,
+        29
+      ],
+      "16": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ],
+      "17": [
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ]
+    },
+    "property_fields": [
+      "('process', 'id')",
+      "('property_1', 'value')",
+      "('property_2', 'value')"
+    ]
+  },
+  "engine_readiness": {
+    "workshop": false,
+    "circular_sequence": true,
+    "data_acquisition_only": false
+  }
+}

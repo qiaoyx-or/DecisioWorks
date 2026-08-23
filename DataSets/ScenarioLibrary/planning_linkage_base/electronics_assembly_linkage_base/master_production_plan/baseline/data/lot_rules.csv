@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+CTRL-PCBA-A,1,1,25
+SENSOR-PCBA-B,1,1,32
+POWER-MODULE-C,1,1,40
+IOT-GATEWAY-D,1,1,45

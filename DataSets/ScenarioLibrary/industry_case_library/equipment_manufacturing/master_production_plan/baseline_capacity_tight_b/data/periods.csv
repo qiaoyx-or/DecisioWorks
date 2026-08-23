@@ -1,0 +1,13 @@
+period_id,sequence_no,period_type,start_day,end_day
+W01,1,week,1,7
+W02,2,week,8,14
+W03,3,week,15,21
+W04,4,week,22,28
+W05,5,week,29,35
+W06,6,week,36,42
+W07,7,week,43,49
+W08,8,week,50,56
+W09,9,week,57,63
+W10,10,week,64,70
+W11,11,week,71,77
+W12,12,week,78,84

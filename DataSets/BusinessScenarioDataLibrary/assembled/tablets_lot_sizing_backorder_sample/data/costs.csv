@@ -1,0 +1,3 @@
+product_id,setup_cost,holding_cost,backorder_cost
+TABLET_FG,300,0.05,0.8
+BULK_BLEND,450,0.03,0

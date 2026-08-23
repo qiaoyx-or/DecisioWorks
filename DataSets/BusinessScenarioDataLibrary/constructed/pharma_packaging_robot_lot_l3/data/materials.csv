@@ -1,0 +1,4 @@
+material_id,material_name,supplier_id,category
+BLISTER-FILM,Blister film,PACK-PHARMA-A,packaging
+BOTTLE,HDPE bottle,PACK-PHARMA-B,packaging
+CARTON,Printed carton,PACK-PHARMA-C,packaging

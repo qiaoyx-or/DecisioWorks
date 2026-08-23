@@ -1,0 +1,24 @@
+{
+  "industry_id": "battery_cell_manufacturing",
+  "industry_name": "新能源电池生产",
+  "industry_description": "面向新能源电芯制造，涂布、卷绕/叠片、化成、老化和模组装配形成长流程约束。",
+  "industry_business_requirements": "需要表达化学体系切换、化成老化资源瓶颈、批次追溯、材料齐套和连续运行产能窗口，支撑电芯到模组的计划验证。",
+  "key_data_objects": "电芯/模组产品、正负极材料、隔膜、BMS、涂布线、卷绕线、化成柜、老化库位、工艺节拍、批次需求。",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "business_requirement": "把工单、工序、设备、日历和切换代价映射到作业级计划，回答具体任务如何分配到资源和时间。",
+  "business_input_objects": "产品、工单、工序、机器/工作中心、设备日历、加工时间、切换矩阵。",
+  "business_output_objects": "任务-设备-时间维度的排程结果、切换情况、局部瓶颈和对主计划的执行反馈。",
+  "source_variant_id": "baseline",
+  "variant_id": "baseline_sequence_mix_a",
+  "variant_name": "稳定运行-作业序列变体A",
+  "variant_description": "同一 baseline 作业计划场景下，改变工单数量、释放时间和交期窗口，用于验证排程入口对同业务多实例的适配。",
+  "data_type": "synthetic_business_semantic_multi_instance",
+  "row_counts": {
+    "job_orders.csv": 36,
+    "process_times.csv": 180,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 108
+  },
+  "source_boundary": "derived from an existing DecisioWorks baseline scenario with semantic-preserving business-pressure mutations"
+}

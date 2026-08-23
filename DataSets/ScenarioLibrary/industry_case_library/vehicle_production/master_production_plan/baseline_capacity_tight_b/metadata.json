@@ -1,0 +1,24 @@
+{
+  "industry_id": "vehicle_production",
+  "industry_name": "汽车生产",
+  "industry_description": "面向整车焊装、涂装、总装和终检下线，车身颜色、配置件、动力系统和总装节拍需要按顺序协同。",
+  "industry_business_requirements": "需要表达涂装颜色切换、配置件齐套、总装顺序、返修资源牵制和整车交付优先级，支撑整车计划与排程联动。",
+  "key_data_objects": "车型/配置/颜色、车身、漆料、座椅、电池包、焊装/涂装/总装资源、工单、换色规则、总装节拍。",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "business_requirement": "把订单、预测、库存、产品族产能和冻结期约束汇聚到主计划，回答未来周期生产什么、生产多少、何时承诺。",
+  "business_input_objects": "产品、周期、销售订单、需求预测、成品库存、产品族产能。",
+  "business_output_objects": "周期-产品维度的计划量、承诺区间、容量风险和后续排程/采购/产能联动信号。",
+  "source_variant_id": "baseline",
+  "variant_id": "baseline_capacity_tight_b",
+  "variant_name": "稳定运行-局部产能收紧变体B",
+  "variant_description": "同一 baseline 业务场景下，保持需求相近但收紧产品族产能，用于验证产能压力、负荷分析和可行解边界。",
+  "data_type": "synthetic_business_semantic_multi_instance",
+  "row_counts": {
+    "sales_orders.csv": 32,
+    "demand_forecast.csv": 96,
+    "family_capacity.csv": 48,
+    "finished_goods_inventory.csv": 8
+  },
+  "source_boundary": "derived from an existing DecisioWorks baseline scenario with semantic-preserving business-pressure mutations"
+}

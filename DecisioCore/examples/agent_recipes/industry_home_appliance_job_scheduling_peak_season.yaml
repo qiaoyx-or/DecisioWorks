@@ -1,0 +1,80 @@
+recipe_version: '1.0'
+name: industry_home_appliance_job_scheduling_peak_season
+purpose: Run industry_home_appliance_job_scheduling_peak_season data.db through a bounded
+  circular-sequence access chain.
+register:
+- capabilities.data_acquisition.register_business_data_acquisition
+- capabilities.production.register_production_capabilities
+pipeline:
+- data_acquisition
+- constraint_parsing
+- solution_generation
+- solution_selection
+- solution_evaluation
+- execution_dispatch
+context:
+  inputs:
+    data_acquisition:
+      source: DataSets/ScenarioLibrary/industry_case_library/home_appliance/job_scheduling/peak_season/data.db
+      source_type: sqlite
+      filter_by_demand: true
+      validate: true
+      property_mappings:
+        primary_attribute: property_1
+    production:
+      engine_type: circular_sequence
+      source: DataSets/ScenarioLibrary/industry_case_library/home_appliance/job_scheduling/peak_season/data.db
+      scheduling:
+        workcenter: 2
+        sequence_length: 100
+        cycle_count: 1
+        constraints:
+          setup_mode: 1
+          enable_capacity_cons: true
+          enable_circular_capacity_cons: false
+          enable_demand_cons: false
+          enable_kitting_cons: false
+          enable_inventory_cons: false
+          enable_sequence_changeover_cons: true
+          enable_circular_changeover_cons: false
+          CSP: false
+        objective:
+          sequence_changeover.primary_attribute: 1.0
+        iterations: 0
+        solver:
+          threads: 2
+          time_limit: 30
+        changeover:
+          sequence:
+            property: primary_attribute
+            name: primary_attribute_changeover
+            default_weight: 1.0
+        objective_candidate_bridge:
+          enabled: true
+          consumed_by_objective_system:
+          - changeover_matrix.changeover_cost
+          - changeover_matrix.changeover_time_hour
+          - process_adaptor.setup_time
+          material: primary_attribute_changeover
+          semantic_term: sequence_changeover.primary_attribute
+          note: Recipe-level bridge materializes only changeover/setup semantics. Due/makespan
+            pressure belongs to workshop planning waittime.
+          semantic_source: recipe-defined changeover/setup fields
+  metadata:
+    chain_boundary:
+      business_scope: job_scheduling_access_chain
+      mapping: standard sqlite data.db -> DecisioCore.data_layer.BusinessDataWrapper
+      capability: data_acquisition + production(circular_sequence)
+      orchestration: standard action pipeline
+      note: ScenarioLibrary/industry_case_library/home_appliance/job_scheduling/peak_season
+        is bound to a bounded circular-sequence access chain.
+expected_outputs:
+- ctx.best_solution.type == circular_sequence
+- ctx.metadata.data_contract.business_data
+- runtime enters production_solution_generation -> CircularSequenceEngine.run(...)
+- primary_attribute_changeover objective material is created
+- sequence changeover/setup semantics are explicitly bridged to objective_system
+safety:
+  write_database: false
+  note: This generic job-scheduling recipe verifies the access chain. Scenario-specific changeover
+    objectives should be added after business-property semantics are confirmed.

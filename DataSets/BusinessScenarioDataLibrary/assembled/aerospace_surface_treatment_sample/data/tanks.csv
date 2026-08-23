@@ -1,0 +1,3 @@
+tank_id,tank_type,capacity_area,available_minutes
+TANK_CA_01,chromic,120,420
+TANK_CA_02,chromic,100,420

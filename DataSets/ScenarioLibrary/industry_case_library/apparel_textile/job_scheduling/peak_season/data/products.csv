@@ -1,0 +1,7 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+APP-P001,服装纺织-jacket-001,jacket,2,20,4,125
+APP-P002,服装纺织-shirt-002,shirt,3,30,6,118
+APP-P003,服装纺织-pants-003,pants,4,40,8,166
+APP-P004,服装纺织-sportswear-004,sportswear,1,50,10,153
+APP-P005,服装纺织-uniform-005,uniform,2,10,2,198
+APP-P006,服装纺织-jacket-006,jacket,3,20,4,189

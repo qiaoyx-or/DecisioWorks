@@ -1,0 +1,6 @@
+product_id,line_id,units_per_hour,productivity,setup_minutes
+IM-RED-24,INJ-CELL-A,42,24,20
+IM-BLUE-24,INJ-CELL-A,42,24,20
+IM-WHITE-16,INJ-CELL-A,34,16,35
+IM-BLACK-16,INJ-CELL-A,34,16,35
+IM-GREEN-8,INJ-CELL-A,34,8,35

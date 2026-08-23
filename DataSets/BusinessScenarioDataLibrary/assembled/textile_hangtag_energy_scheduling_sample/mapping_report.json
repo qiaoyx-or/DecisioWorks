@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "dataset": {
+    "name": "textile_hangtag_energy_scheduling_sample",
+    "scenario_type": "textile_hangtag_energy_scheduling_sample",
+    "domain": "scenario_library"
+  },
+  "canonical_format": "sqlite",
+  "sqlite": "data.db",
+  "source_files": [
+    "data/energy_tariffs.csv",
+    "data/machines.csv",
+    "data/objectives.csv",
+    "data/tasks.csv"
+  ],
+  "table_counts": {
+    "time_unit": 3,
+    "property_1": 2,
+    "property_2": 1,
+    "property_3": 2,
+    "product": 3,
+    "order_info": 3,
+    "order_item": 3,
+    "workcenter": 3,
+    "process_route": 3,
+    "process": 3,
+    "process_adaptor": 9,
+    "material": 4,
+    "ingredient": 3,
+    "kitting_information": 12,
+    "capacity": 9
+  },
+  "synthetic_enrichment": [
+    {
+      "table": "material",
+      "reason": "source dataset has no material master; generated synthetic material for DecisioCore loader contract"
+    },
+    {
+      "table": "ingredient",
+      "reason": "source dataset has no process-level BOM; generated one synthetic material per product"
+    },
+    {
+      "table": "kitting_information",
+      "reason": "source dataset has no explicit kitting availability; generated sufficient availability for data-layer validation"
+    }
+  ],
+  "mapping_notes": [
+    {
+      "source": "tasks.csv + machines.csv",
+      "target": "process/process_adaptor",
+      "note": "Mapped tasks to unit-demand processes executable on available machines."
+    },
+    {
+      "stage": "canonical_generation",
+      "message": "Generated DecisioCore canonical SQLite tables from scenario CSV/source data.",
+      "scenario_type": "textile_hangtag_energy_scheduling_sample",
+      "domain": "scenario_library"
+    }
+  ],
+  "objective_hints": [],
+  "target_contract": "DataSets/APS标准化数据接口数据合同.yaml",
+  "loader": "DecisioCore.data_layer.repository.load_business_data(..., source_type='sqlite')"
+}

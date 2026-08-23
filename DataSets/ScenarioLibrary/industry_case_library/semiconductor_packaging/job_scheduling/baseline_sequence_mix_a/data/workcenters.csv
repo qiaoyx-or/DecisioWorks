@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+WC-01,晶圆探针测试平台,wafer_probe,N
+WC-02,封装线,packaging,Y
+WC-03,老化炉,burn_in,Y
+WC-04,终测平台,final_test,N
+WC-05,复测与质量判定工位,retest_quality,N

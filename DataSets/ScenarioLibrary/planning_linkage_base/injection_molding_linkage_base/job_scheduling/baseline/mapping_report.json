@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "dataset": {
+    "name": "baseline",
+    "scenario_type": "job_scheduling",
+    "domain": "injection_molding_linkage_base"
+  },
+  "canonical_format": "sqlite",
+  "sqlite": "data.db",
+  "source_files": [
+    "data/bom.csv",
+    "data/changeover_matrix.csv",
+    "data/job_orders.csv",
+    "data/machine_calendar.csv",
+    "data/material_inventory.csv",
+    "data/materials.csv",
+    "data/operations.csv",
+    "data/periods.csv",
+    "data/process_times.csv",
+    "data/processing.csv",
+    "data/products.csv",
+    "data/resources.csv",
+    "data/workcenter_capacity.csv"
+  ],
+  "table_counts": {
+    "time_unit": 10,
+    "property_1": 5,
+    "property_2": 3,
+    "property_3": 5,
+    "product": 4,
+    "order_info": 16,
+    "order_item": 16,
+    "workcenter": 1,
+    "process_route": 4,
+    "process": 4,
+    "process_adaptor": 4,
+    "material": 4,
+    "ingredient": 8,
+    "kitting_information": 40,
+    "capacity": 10
+  },
+  "synthetic_enrichment": [],
+  "mapping_notes": [
+    {
+      "source": "processing.csv + optional lot_rules.csv",
+      "target": "process/process_adaptor",
+      "note": "Mapped product-line rates, setup minutes, and available lot multiples to DecisioCore process adaptors."
+    },
+    {
+      "stage": "canonical_generation",
+      "message": "Generated DecisioCore canonical SQLite tables from scenario CSV/source data.",
+      "scenario_type": "job_scheduling",
+      "domain": "injection_molding_linkage_base"
+    }
+  ],
+  "objective_hints": [],
+  "target_contract": "DataSets/APS标准化数据接口数据合同.yaml",
+  "loader": "DecisioCore.data_layer.repository.load_business_data(..., source_type='sqlite')"
+}

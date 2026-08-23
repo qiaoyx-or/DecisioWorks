@@ -1,0 +1,17 @@
+job_id,product_id,due_period,due_time_hour,quantity,priority,customer_id,order_type
+SCH-0001,CAP-WHITE-38,D01,2,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0002,CAP-BLUE-38,D01,4,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0003,BOX-CLEAR-250,D01,6,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0004,BOX-BLACK-250,D01,8,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0005,CAP-WHITE-38,D02,10,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0006,CAP-BLUE-38,D02,12,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0007,BOX-CLEAR-250,D02,14,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0008,BOX-BLACK-250,D02,16,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0009,CAP-WHITE-38,D03,18,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0010,CAP-BLUE-38,D03,20,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0011,BOX-CLEAR-250,D03,22,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0012,BOX-BLACK-250,D03,24,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0013,CAP-WHITE-38,D04,26,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0014,CAP-BLUE-38,D04,28,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0015,BOX-CLEAR-250,D04,30,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0016,BOX-BLACK-250,D04,32,1,2,CUSTOMER-A,released_local_sequence_job

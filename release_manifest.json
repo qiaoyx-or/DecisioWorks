@@ -1,0 +1,45 @@
+{
+  "build": {
+    "cython_enabled": false,
+    "pyinstaller_enabled": false
+  },
+  "constraints": {
+    "dataset_count": 147,
+    "dataset_policy": "solver_ready"
+  },
+  "created_at": "2026-08-23T09:41:21Z",
+  "decisioworks_version": "v1.4.0",
+  "edition": "commercial",
+  "gock_baseline": {
+    "arch": "x86_64",
+    "id": "custom-gock-baseline",
+    "os": "linux",
+    "python": "3.12",
+    "python_tag": "py312",
+    "version": "custom"
+  },
+  "license": {
+    "license_rkey_included": false,
+    "profile": "commercial"
+  },
+  "outputs": {
+    "archive": "",
+    "decisiocore_source_visible": true,
+    "distribution_form": "directory"
+  },
+  "release_name": "decisioworks-commercial",
+  "schema": "decisioworks.release_manifest.v1",
+  "validation_summary": {
+    "acceptance": {
+      "production_planning": "ok",
+      "production_scheduling": "ok",
+      "scenario_lab": "ok",
+      "web_cockpit": "ok"
+    },
+    "accepted_at": "2026-08-23",
+    "sample_run_status": "ok",
+    "solver_threads": 16,
+    "solver_time_limit": 120,
+    "validation_license_supplied": true
+  }
+}

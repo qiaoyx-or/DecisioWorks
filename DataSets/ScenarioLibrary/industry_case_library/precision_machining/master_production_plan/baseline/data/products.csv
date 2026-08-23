@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+CNC-P001,精密机加-shaft-001,shaft,2,20,4,129
+CNC-P002,精密机加-housing-002,housing,3,30,6,129
+CNC-P003,精密机加-fixture-003,fixture,4,40,8,158
+CNC-P004,精密机加-valve_body-004,valve_body,1,50,10,175
+CNC-P005,精密机加-gear-005,gear,2,10,2,184
+CNC-P006,精密机加-shaft-006,shaft,3,20,4,206
+CNC-P007,精密机加-housing-007,housing,4,30,6,202
+CNC-P008,精密机加-fixture-008,fixture,1,40,8,218

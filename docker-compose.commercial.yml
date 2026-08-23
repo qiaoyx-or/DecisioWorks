@@ -1,0 +1,17 @@
+services:
+  decisioworks-commercial:
+    build:
+      context: .
+      dockerfile: Dockerfile.commercial
+    image: decisioworks-commercial:latest
+    hostname: decisioworks-commercial
+    mac_address: "${DECISIOWORKS_CONTAINER_MAC:-02:42:ac:14:00:14}"
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - ${DECISIOWORKS_LICENSE_FILE:?set DECISIOWORKS_LICENSE_FILE}:/app/license.rkey:ro
+      - ${DECISIOWORKS_DATA_DIR:-./customer_data}:/app/customer_data:ro
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      DECISIOWORKS_TRUST_LOCAL_PROXY: "1"
+    restart: unless-stopped

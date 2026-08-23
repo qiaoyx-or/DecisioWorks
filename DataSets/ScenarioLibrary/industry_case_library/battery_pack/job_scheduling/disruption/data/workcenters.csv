@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+WC-01,cell_sorting,cell_sorting,N
+WC-02,module_assembly,module_assembly,Y
+WC-03,welding,welding,Y
+WC-04,eol_test,eol_test,N
+WC-05,packaging,packaging,N

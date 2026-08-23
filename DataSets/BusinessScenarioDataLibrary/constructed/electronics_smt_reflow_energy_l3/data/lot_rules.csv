@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+PCBA-CONTROL-A,120,60,36
+PCBA-POWER-B,120,60,36
+PCBA-IO-C,120,60,36
+PCBA-SENSOR-D,120,60,36

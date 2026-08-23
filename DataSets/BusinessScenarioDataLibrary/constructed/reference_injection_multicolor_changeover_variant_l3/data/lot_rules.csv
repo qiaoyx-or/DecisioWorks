@@ -1,0 +1,6 @@
+product_id,min_lot,lot_multiple,setup_minutes
+IM-RED-24,24,24,20
+IM-BLUE-24,24,24,20
+IM-WHITE-16,16,16,20
+IM-BLACK-16,16,16,20
+IM-GREEN-8,8,8,20

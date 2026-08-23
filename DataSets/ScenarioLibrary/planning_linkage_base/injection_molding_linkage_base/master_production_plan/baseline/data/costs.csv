@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+CAP-WHITE-38,1.2,16.0,112
+CAP-BLUE-38,1.6,18.5,140
+BOX-CLEAR-250,2.0,21.0,180
+BOX-BLACK-250,2.4,23.5,208

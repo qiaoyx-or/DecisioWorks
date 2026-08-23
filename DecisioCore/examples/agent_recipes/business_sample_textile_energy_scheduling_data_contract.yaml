@@ -1,0 +1,35 @@
+recipe_version: "1.0"
+name: "business_sample_textile_energy_scheduling_data_contract"
+purpose: "Load assembled BusinessScenarioDataLibrary sample `textile_hangtag_energy_scheduling_sample` through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/assembled/textile_hangtag_energy_scheduling_sample/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "job_scheduling_energy_optimization"
+      dataset: "textile_hangtag_energy_scheduling_sample"
+      status: "data_contract_only"
+      artifact_type: "assembled_business_prototype"
+      note: "Textile sample exposes production-cell tasks and energy tariffs; it needs an energy-aware scheduling adapter before solver execution."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+  - "ctx.metadata.data_contract.business_data.machines.rows > 0"
+  - "ctx.metadata.data_contract.business_data.tasks.rows > 0"
+  - "ctx.metadata.data_contract.business_data.energy_tariffs.rows > 0"
+  - "ctx.metadata.data_contract.business_data.objectives.rows > 0"
+
+safety:
+  write_database: false
+  note: "Assembled sample data stays read-only; this recipe verifies business data contract access only."

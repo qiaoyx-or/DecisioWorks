@@ -1,0 +1,24 @@
+{
+  "industry_id": "vehicle_production",
+  "industry_name": "汽车生产",
+  "industry_description": "面向整车焊装、涂装、总装和终检下线，车身颜色、配置件、动力系统和总装节拍需要按顺序协同。",
+  "industry_business_requirements": "需要表达涂装颜色切换、配置件齐套、总装顺序、返修资源牵制和整车交付优先级，支撑整车计划与排程联动。",
+  "key_data_objects": "车型/配置/颜色、车身、漆料、座椅、电池包、焊装/涂装/总装资源、工单、换色规则、总装节拍。",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "business_requirement": "把工单、工序、设备、日历和切换代价映射到作业级计划，回答具体任务如何分配到资源和时间。",
+  "business_input_objects": "产品、工单、工序、机器/工作中心、设备日历、加工时间、切换矩阵。",
+  "business_output_objects": "任务-设备-时间维度的排程结果、切换情况、局部瓶颈和对主计划的执行反馈。",
+  "source_variant_id": "baseline",
+  "variant_id": "baseline_changeover_heavy_b",
+  "variant_name": "稳定运行-切换压力变体B",
+  "variant_description": "同一 baseline 作业计划场景下，增加切换时间/成本与日历压力，用于验证 circular sequence 链路的切换与有限窗口边界。",
+  "data_type": "synthetic_business_semantic_multi_instance",
+  "row_counts": {
+    "job_orders.csv": 36,
+    "process_times.csv": 180,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 108
+  },
+  "source_boundary": "derived from an existing DecisioWorks baseline scenario with semantic-preserving business-pressure mutations"
+}

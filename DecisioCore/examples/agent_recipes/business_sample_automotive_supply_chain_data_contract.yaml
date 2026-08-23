@@ -1,0 +1,38 @@
+recipe_version: "1.0"
+name: "business_sample_automotive_supply_chain_data_contract"
+purpose: "Load assembled BusinessScenarioDataLibrary sample `automotive_multi_echelon_supply_chain_sample` through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/assembled/automotive_multi_echelon_supply_chain_sample/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "supply_chain_planning"
+      dataset: "automotive_multi_echelon_supply_chain_sample"
+      status: "data_contract_only"
+      artifact_type: "assembled_business_prototype"
+      note: "Automotive multi-echelon sample exposes BOM, node inventory, production capacity, transport arcs and demand; it needs a collaborative planning adapter before solver execution."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+  - "ctx.metadata.data_contract.business_data.nodes.rows > 0"
+  - "ctx.metadata.data_contract.business_data.products.rows > 0"
+  - "ctx.metadata.data_contract.business_data.bom.rows > 0"
+  - "ctx.metadata.data_contract.business_data.inventory.rows > 0"
+  - "ctx.metadata.data_contract.business_data.capacity_periods.rows > 0"
+  - "ctx.metadata.data_contract.business_data.transport_arcs.rows > 0"
+  - "ctx.metadata.data_contract.business_data.customer_demand.rows > 0"
+
+safety:
+  write_database: false
+  note: "Assembled sample data stays read-only; this recipe verifies business data contract access only."

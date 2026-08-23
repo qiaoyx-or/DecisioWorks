@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+ROUTE-MILK-CITY-A,Milk city route A,cold_chain_route,dispatch,retail_dc
+ROUTE-YOGURT-CITY-B,Yogurt city route B,cold_chain_route,dispatch,retail_dc
+ROUTE-FROZEN-HOSPITAL,Frozen hospital route,temperature_control,dispatch,hospital
+ROUTE-FRESH-EXPRESS,Fresh express route,temperature_control,dispatch,ecommerce

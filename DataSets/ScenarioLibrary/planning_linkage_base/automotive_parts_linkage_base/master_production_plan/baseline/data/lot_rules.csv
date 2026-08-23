@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+AXLE-LH-A,1,1,30
+AXLE-RH-A,1,1,30
+BRACKET-B,1,1,18
+HOUSING-C,1,1,45

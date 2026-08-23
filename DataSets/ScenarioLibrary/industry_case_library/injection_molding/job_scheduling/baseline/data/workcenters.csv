@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+WC-01,drying,drying,N
+WC-02,injection,injection,Y
+WC-03,trimming,trimming,Y
+WC-04,inspection,inspection,N
+WC-05,packing,packing,N

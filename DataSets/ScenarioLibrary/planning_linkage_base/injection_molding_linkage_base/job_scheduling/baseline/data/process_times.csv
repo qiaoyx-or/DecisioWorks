@@ -1,0 +1,5 @@
+product_id,operation_code,machine_id,run_time_per_unit_hour,setup_time_hour
+CAP-WHITE-38,SEQ,SCHED-CELL-1,0.0038,0.467
+CAP-BLUE-38,SEQ,SCHED-CELL-1,0.0042,0.583
+BOX-CLEAR-250,SEQ,SCHED-CELL-1,0.0063,0.75
+BOX-BLACK-250,SEQ,SCHED-CELL-1,0.0067,0.867

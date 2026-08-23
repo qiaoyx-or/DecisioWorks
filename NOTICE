@@ -1,0 +1,1 @@
+DecisioWorks 商业版包含 DecisioCore、Web 驾驶舱、随包场景数据、受保护计算内核及授权运行组件。DecisioCore 与 Web 源码可读，用于有效商业授权范围内的部署、审计、适配和扩展；源码可读不改变其商业授权属性。第三方组件及其商标、著作权和其他权利归各自权利人所有，具体依赖见 THIRD_PARTY_NOTICES.md。

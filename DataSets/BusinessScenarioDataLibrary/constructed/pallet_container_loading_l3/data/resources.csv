@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+PALLET-CELL-01,pallet loading cell,daily
+CONTAINER-BAY-01,container loading bay,daily
+WRAP-STATION-01,wrapping station,daily

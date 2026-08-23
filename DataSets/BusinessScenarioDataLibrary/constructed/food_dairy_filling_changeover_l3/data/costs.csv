@@ -1,0 +1,6 @@
+product_id,holding_cost,backorder_cost,setup_cost
+MILK-1L-WHOLE,0.8,9.5,80.0
+MILK-1L-LOWFAT,0.8,9.5,80.0
+YOGURT-500G-PLAIN,0.8,9.5,80.0
+YOGURT-500G-FRUIT,0.8,9.5,80.0
+CREAM-250ML,0.8,9.5,80.0

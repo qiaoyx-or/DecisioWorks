@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+PACK-ROBOT-01,packaging robot,two_shift
+PACK-ROBOT-02,packaging robot,two_shift
+VISION-QA-01,vision inspection,two_shift

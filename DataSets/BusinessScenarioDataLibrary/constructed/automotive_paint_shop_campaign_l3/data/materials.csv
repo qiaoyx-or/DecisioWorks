@@ -1,0 +1,4 @@
+material_id,material_name,supplier_id,category
+PRIMER,Primer coating,SUP-PAINT-A,coating
+CLEARCOAT,Clear coat,SUP-PAINT-B,coating
+COLOR-MIX,Color paint mix,SUP-PAINT-C,paint

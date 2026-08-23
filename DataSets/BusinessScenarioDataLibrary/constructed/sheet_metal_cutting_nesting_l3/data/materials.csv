@@ -1,0 +1,4 @@
+material_id,material_name,supplier_id,category
+SHEET-AL-2MM,Aluminum sheet 2mm,METAL-A,sheet
+SHEET-SS-1MM,Stainless sheet 1mm,METAL-B,sheet
+SHEET-GALV-1MM,Galvanized sheet 1mm,METAL-C,sheet

@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Copyright (C) 2024-2026 DecisioWorks (乔宇轩). All rights reserved. -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DecisioWorks 多个制造业场景数据集的教学型求解、重解算与联动实验台。">
+  <title>DecisioWorks 生产决策场景实验台</title>
+  <link rel="icon" type="image/png" href="assets/decisioworks-logo.png">
+  <link rel="stylesheet" href="styles.css?v=20260820-multi-scenario">
+</head>
+<body class="evidence-collapsed">
+  <header class="lab-header">
+    <a class="brand" href="../" aria-label="返回 DecisioWorks 能力驾驶舱">
+      <span><strong>DecisioWorks</strong><small>生产决策场景实验台</small></span>
+    </a>
+    <div class="scenario-switch" id="scenarioSwitch" aria-label="选择教学场景"></div>
+    <div class="header-actions">
+      <span class="api-state" id="apiState"><i></i>检测求解服务</span>
+      <button class="icon-button lesson-toggle" id="lessonToggle" type="button" title="收起或展开教学路径" aria-label="收起或展开教学路径" aria-expanded="true">路径</button>
+      <button class="icon-button" id="evidenceToggle" type="button" title="展开或收起运行证据" aria-label="展开或收起运行证据" aria-expanded="true">≡</button>
+      <a class="icon-button" href="../" title="返回能力驾驶舱" aria-label="返回能力驾驶舱">←</a>
+    </div>
+  </header>
+
+  <div class="lab-layout">
+    <aside class="lesson-rail" aria-label="教学步骤">
+      <div class="rail-heading">
+        <span>教学路径</span>
+        <strong id="lessonProgress">1 / 6</strong>
+      </div>
+      <nav id="lessonNav"></nav>
+      <div class="rail-note">
+        <strong>真实链路</strong>
+        <p>页面数据来自样例 data.db；运行结果来自本地 DecisioCore recipe pipeline。</p>
+      </div>
+    </aside>
+
+    <main class="lab-main">
+      <section class="scene-banner" id="sceneBanner"></section>
+      <section class="lesson-content" id="lessonContent" aria-live="polite"></section>
+    </main>
+
+    <aside class="evidence-panel" id="evidencePanel">
+      <div class="evidence-heading">
+        <div><span>运行证据</span><strong id="evidenceTitle">尚未运行</strong></div>
+        <div class="evidence-actions">
+          <span class="evidence-badge" id="evidenceBadge">WAITING</span>
+          <button class="evidence-close" id="evidenceClose" type="button" title="收起运行证据" aria-label="收起运行证据">×</button>
+        </div>
+      </div>
+      <div class="evidence-body" id="evidenceBody">
+        <div class="empty-state compact">
+          <strong>先运行基线方案</strong>
+          <p>这里将显示标准动作、运行时间、求解摘要、联动信号和原始证据入口。</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="field-tooltip" id="fieldTooltip" role="tooltip" aria-hidden="true" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=20260820-multi-scenario"></script>
+</body>
+</html>

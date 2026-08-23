@@ -1,0 +1,4 @@
+line_id,product_id,units_per_hour,setup_minutes
+EXTRUDER_A,TUBE_20_BLUE,180,30
+EXTRUDER_B,TUBE_32_RED,130,45
+EXTRUDER_A,TUBE_40_CLEAR,100,50

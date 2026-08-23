@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+SC-PKG-QFN-032,QFN32 封装批次,qfn_package,2,20,4,115
+SC-PKG-BGA-128,BGA128 封装批次,bga_package,3,30,6,147
+SC-TEST-MCU-A,MCU-A 终测批次,final_test,4,40,8,166
+SC-TEST-PMIC-B,PMIC-B 终测批次,final_test,1,50,10,155
+SC-BURN-SENSOR-C,传感器 C 老化批次,burn_in,2,10,2,195
+SC-PROBE-WAFER-D,晶圆 D 探针批次,wafer_probe,3,20,4,197
+SC-PKG-QFN-032-2,QFN32 封装批次,qfn_package,4,30,6,229
+SC-PKG-BGA-128-2,BGA128 封装批次,bga_package,1,40,8,216

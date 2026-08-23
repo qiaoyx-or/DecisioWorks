@@ -1,0 +1,3 @@
+from_color,to_color,minutes,risk
+dark,light,45,cleaning
+light,dark,25,minor_flush

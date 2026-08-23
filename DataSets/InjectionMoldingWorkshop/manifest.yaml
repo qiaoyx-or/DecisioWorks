@@ -1,0 +1,71 @@
+schema_version: "1.0"
+dataset:
+  name: "InjectionMoldingWorkshop"
+  description: "Reference SQLite dataset for circular-sequence production scheduling."
+  scenario_type: "production_scheduling"
+  domain: "injection_molding"
+  status: "reference"
+
+execution_contract:
+  canonical_format: "sqlite"
+  sqlite: "data.db"
+  loader: "DecisioCore.data_layer.sqlite_loader.import_business_data"
+  wrapper: "BusinessDataWrapper"
+  engine_type: "circular_sequence"
+  demo_recipe: "DecisioCore/examples/agent_recipes/production_scheduling.yaml"
+  demo_script: "DecisioCore/examples/production_scheduling_demo.py"
+
+source_policy:
+  status: "frozen_sqlite_reference"
+  note: "Historical CSV construction files and scripts are not part of the runtime contract. Runtime consumers should use the SQLite database only."
+
+standard_tables:
+  required:
+    - time_unit
+    - product
+    - workcenter
+    - material
+    - demand
+    - kitting
+    - bom
+    - capacity
+    - process
+  result_table: "planning_result"
+
+mapping_summary:
+  time_unit: "Single time unit generated for the selected shift."
+  product: "Product records generated from BaseData production_code/production_name and key properties."
+  workcenter: "Root injection-molding workshop plus circular production line."
+  material: "Material records generated from BaseData material_code."
+  demand: "OrderInformation + OrderItem records generated from selected shift demand CSV."
+  kitting: "No explicit kitting records are generated for the reference scheduling path."
+  bom: "Ingredient records generated from product-material relation in BaseData."
+  capacity: "Capacity record generated for workcenter 2 and time unit 1."
+  process: "ProcessRoute + Process + ProcessAdaptor records generated per production code."
+
+validation:
+  filter_by_demand: true
+  expected_engine_ready:
+    workshop: false
+    circular_sequence: true
+
+ai_profile:
+  primary_task: "circular-sequence production scheduling"
+  compatible_capabilities:
+    - data_acquisition
+    - production
+  standard_actions:
+    - data_acquisition
+    - constraint_parsing
+    - solution_generation
+    - solution_selection
+    - execution_dispatch
+  default_recipe: "production_scheduling"
+  default_command: "PYTHONPATH=DecisioCore python3 -m ai_toolkit run-recipe production_scheduling --pretty"
+  expected_outputs:
+    - "ctx.best_solution.type == circular_sequence"
+    - "ctx.solutions has at least one solution when feasible"
+  safety_notes:
+    - "Use the SQLite execution contract, not raw CSV as engine input."
+    - "Do not call OptimizationCalculusKernel directly; use DecisioCore.engine_adapters through production capabilities."
+    - "data.db is a read-only data-model template; do not write solving results back to it. Persist results only through a standalone result file when needed."

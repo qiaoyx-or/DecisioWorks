@@ -1,0 +1,5 @@
+product_id,on_hand_qty,max_inventory
+CTRL-PCBA-A,40,260
+SENSOR-PCBA-B,52,280
+POWER-MODULE-C,64,300
+IOT-GATEWAY-D,76,320

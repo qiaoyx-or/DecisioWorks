@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+WASHER-7KG-STD,40,20,25
+WASHER-10KG-INVERTER,40,20,25
+DRYER-8KG-HEATPUMP,40,20,25
+COMBO-10KG-WIFI,40,20,25

@@ -1,0 +1,26 @@
+{
+  "industry_id": "equipment_manufacturing",
+  "industry_name": "装备制造",
+  "industry_description": "面向装备制造的项目型生产，关键件加工、焊接、热处理、部装、总装调试和外协窗口高度耦合。",
+  "industry_business_requirements": "需要表达长周期项目交付、关键件瓶颈、外协热处理、部装齐套和总装调试能力，支持计划偏差和瓶颈负荷分析。",
+  "key_data_objects": "项目件、机架、主轴、液压/电控组件、机加中心、焊接平台、外协窗口、BOM、工艺路线、项目订单。",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "business_requirement": "把工单、工序、设备、日历和切换代价映射到作业级计划，回答具体任务如何分配到资源和时间。",
+  "business_input_objects": "产品、工单、工序、机器/工作中心、设备日历、加工时间、切换矩阵。",
+  "business_output_objects": "任务-设备-时间维度的排程结果、切换情况、局部瓶颈和对主计划的执行反馈。",
+  "variant_id": "disruption",
+  "variant_name": "扰动冲击",
+  "data_type": "synthetic_business_semantic",
+  "row_counts": {
+    "products.csv": 6,
+    "workcenters.csv": 5,
+    "machines.csv": 12,
+    "job_orders.csv": 36,
+    "operations.csv": 180,
+    "process_times.csv": 180,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 108
+  },
+  "source_boundary": "constructed from public industry descriptions and DecisioWorks standard data interface semantics"
+}

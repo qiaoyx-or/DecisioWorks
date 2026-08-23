@@ -1,0 +1,6 @@
+product_id,period_id,demand_qty,priority,customer_id,order_type
+IM-RED-24,S01,96,1,INJECTION-SHIFT,shift scheduling demand
+IM-BLUE-24,S01,72,1,INJECTION-SHIFT,shift scheduling demand
+IM-WHITE-16,S01,64,1,INJECTION-SHIFT,shift scheduling demand
+IM-BLACK-16,S01,48,1,INJECTION-SHIFT,shift scheduling demand
+IM-GREEN-8,S01,32,1,INJECTION-SHIFT,shift scheduling demand

@@ -1,0 +1,75 @@
+schema_version: "1.0"
+purpose: "Machine-readable contract for DecisioWorks reference datasets."
+canonical_execution_contract: "sqlite"
+
+required_top_level_keys:
+  - schema_version
+  - dataset
+  - execution_contract
+  - standard_tables
+  - mapping_summary
+  - validation
+
+field_contract:
+  dataset:
+    required:
+      - name
+      - description
+      - scenario_type
+      - domain
+      - status
+  execution_contract:
+    required:
+      - canonical_format
+      - sqlite
+      - loader
+      - wrapper
+      - engine_type
+    constraints:
+      canonical_format: "must be sqlite"
+      wrapper: "must be BusinessDataWrapper"
+  standard_tables:
+    required:
+      - required
+      - result_table
+    standard_required_tables:
+      - time_unit
+      - product
+      - workcenter
+      - material
+      - demand
+      - kitting
+      - bom
+      - capacity
+      - process
+  mapping_summary:
+    required_keys:
+      - time_unit
+      - product
+      - workcenter
+      - material
+      - demand
+      - kitting
+      - bom
+      - capacity
+      - process
+  validation:
+    required:
+      - filter_by_demand
+      - expected_engine_ready
+  ai_profile:
+    optional: true
+    fields:
+      primary_task: "Agent-readable task name."
+      compatible_capabilities: "List of DecisioCore capability groups suitable for this dataset."
+      standard_actions: "List of standard actions used by the default AI workflow."
+      default_recipe: "Recommended recipe name or path."
+      default_command: "Recommended ai_toolkit command."
+      expected_outputs: "Key ctx fields expected after execution."
+      safety_notes: "Agent guardrails for safe use."
+
+rules:
+  - "CSV/JSON/external systems are source formats only and must be converted to standard SQLite before runtime."
+  - "Runtime engine input must flow through DecisioCore.data_layer.sqlite_loader and BusinessDataWrapper."
+  - "Historical data construction scripts should not be part of the execution contract."
+  - "Each reference dataset should include manifest.yaml, mapping_report.json, and validation_report.json."

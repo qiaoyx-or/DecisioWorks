@@ -1,0 +1,42 @@
+schema_version: '1.0'
+dataset:
+  name: baseline_demand_mix_a
+  description: 电子装联 - 主生产计划 - 稳定运行-需求结构变体A
+  scenario_type: master_production_plan
+  domain: electronics_assembly
+  status: canonical_reference
+execution_contract:
+  canonical_format: sqlite
+  sqlite: data.db
+  loader: DecisioCore.data_layer.sqlite_loader.import_business_data
+  wrapper: BusinessDataWrapper
+  engine_type: workshop
+standard_tables:
+  required:
+  - time_unit
+  - product
+  - workcenter
+  - material
+  - demand
+  - kitting
+  - bom
+  - capacity
+  - process
+  result_table: planning_result
+mapping_summary:
+  time_unit: canonical time_unit rows generated from periods, due times, or benchmark
+    horizon
+  product: source products/jobs mapped to product and property tables
+  workcenter: source workcenters/machines/warehouses mapped to workcenter
+  material: source materials or synthetic materials mapped to material
+  demand: source orders/plans/jobs mapped to order_info/order_item
+  kitting: source inventory/procurement or synthetic availability mapped to kitting_information
+  bom: source BOM or synthetic material requirements mapped to ingredient
+  capacity: source calendar/capacity or default availability mapped to capacity.used
+  process: source routing/operations or runtime shell mapped to process/process_adaptor
+validation:
+  filter_by_demand: true
+  expected_engine_ready:
+    workshop: true
+    circular_sequence: false
+    data_acquisition_only: false

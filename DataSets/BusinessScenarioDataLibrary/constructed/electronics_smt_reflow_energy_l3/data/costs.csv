@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+PCBA-CONTROL-A,0.5,8.0,75.0
+PCBA-POWER-B,0.5,8.0,75.0
+PCBA-IO-C,0.5,8.0,75.0
+PCBA-SENSOR-D,0.5,8.0,75.0

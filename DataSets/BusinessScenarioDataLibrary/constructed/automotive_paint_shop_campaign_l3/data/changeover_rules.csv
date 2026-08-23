@@ -1,0 +1,3 @@
+from_family,to_family,minutes,risk
+light_color,dark_color,60,solvent_flush
+dark_color,light_color,80,contamination

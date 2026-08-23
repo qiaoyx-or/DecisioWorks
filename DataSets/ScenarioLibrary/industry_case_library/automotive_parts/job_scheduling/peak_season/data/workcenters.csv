@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+WC-01,blanking,blanking,N
+WC-02,machining,machining,Y
+WC-03,heat_treatment,heat_treatment,Y
+WC-04,assembly,assembly,N
+WC-05,inspection,inspection,N

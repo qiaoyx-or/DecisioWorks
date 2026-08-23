@@ -1,0 +1,28 @@
+{
+  "scene_id": "electronics_assembly_linkage_base",
+  "scene_name": "电子装联齐套与产能联动基础场景",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "variant_id": "baseline",
+  "variant_name": "联动基础数据",
+  "data_type": "synthetic_business_simulation",
+  "row_counts": {
+    "products.csv": 4,
+    "periods.csv": 8,
+    "materials.csv": 4,
+    "bom.csv": 12,
+    "resources.csv": 4,
+    "workcenter_capacity.csv": 32,
+    "product_routing.csv": 10,
+    "lot_rules.csv": 4,
+    "costs.csv": 4,
+    "material_inventory.csv": 32,
+    "daily_demand.csv": 32,
+    "finished_goods_inventory.csv": 4
+  },
+  "quality_notes": [
+    "同一生产场景内多业务视图共享产品、物料、周期、资源和需求语义。",
+    "数据为业务仿真，不包含企业真实数据，不声明 benchmark 最优性。",
+    "用于 DecisioWorks 计划联动、数据映射、能力编排和 Web 演示扩展前的数据底座。"
+  ]
+}

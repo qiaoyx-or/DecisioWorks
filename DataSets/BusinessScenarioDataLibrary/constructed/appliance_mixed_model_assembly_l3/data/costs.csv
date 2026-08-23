@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+WASHER-7KG-STD,4.0,22.0,90.0
+WASHER-10KG-INVERTER,4.0,22.0,90.0
+DRYER-8KG-HEATPUMP,4.0,22.0,90.0
+COMBO-10KG-WIFI,4.0,22.0,90.0

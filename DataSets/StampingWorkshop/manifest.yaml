@@ -1,0 +1,74 @@
+schema_version: "1.0"
+dataset:
+  name: "StampingWorkshop"
+  description: "Reference SQLite dataset for workshop production planning."
+  scenario_type: "production_planning"
+  domain: "stamping_workshop"
+  status: "reference"
+
+execution_contract:
+  canonical_format: "sqlite"
+  sqlite: "data.db"
+  loader: "DecisioCore.data_layer.sqlite_loader.import_business_data"
+  wrapper: "BusinessDataWrapper"
+  engine_type: "workshop"
+  demo_recipe: "DecisioCore/examples/agent_recipes/production_planning.yaml"
+  demo_script: "DecisioCore/examples/production_planning_demo.py"
+
+source_policy:
+  status: "frozen_sqlite_reference"
+  note: "Historical construction scripts are not part of the runtime contract. Runtime consumers should use the SQLite database only."
+
+standard_tables:
+  required:
+    - time_unit
+    - product
+    - workcenter
+    - material
+    - demand
+    - kitting
+    - bom
+    - capacity
+    - process
+  result_table: "planning_result"
+
+mapping_summary:
+  time_unit: "TimeUnit records generated from timeUnits offsets."
+  product: "Product records generated from productionData with property_1/property_2."
+  workcenter: "Root stamping workshop plus leaf production lines."
+  material: "Material records generated from materialData."
+  demand: "OrderInformation + OrderItem records generated from orderInfo/orderItem."
+  kitting: "KittingInformation records generated from kittingInformation."
+  bom: "Ingredient records generated from ingredient."
+  capacity: "Capacity records generated per leaf workcenter and time unit."
+  process: "ProcessRoute + Process + ProcessAdaptor records generated from workcenterCraftRoute/processItem."
+
+validation:
+  filter_by_demand: true
+  expected_engine_ready:
+    workshop: true
+    circular_sequence: false
+
+ai_profile:
+  primary_task: "workshop production planning"
+  compatible_capabilities:
+    - data_acquisition
+    - production
+  standard_actions:
+    - data_acquisition
+    - constraint_parsing
+    - solution_generation
+    - solution_selection
+    - solution_evaluation
+    - execution_dispatch
+  default_recipe: "production_planning"
+  default_command: "PYTHONPATH=DecisioCore python3 -m ai_toolkit run-recipe production_planning --pretty"
+  expected_outputs:
+    - "ctx.best_solution.type == workshop"
+    - "ctx.derived.production_analysis.delivery_bias"
+    - "ctx.derived.production_analysis.workload"
+    - "ctx.derived.production_analysis.idletime"
+  safety_notes:
+    - "Use the SQLite execution contract, not historical construction scripts."
+    - "Do not call OptimizationCalculusKernel directly; use DecisioCore.engine_adapters through production capabilities."
+    - "data.db is a read-only data-model template; do not write solving results back to it. Persist results only through a standalone result file when needed."

@@ -1,0 +1,17 @@
+from_product_id,to_product_id,changeover_minutes,changeover_reason
+AXLE-LH-A,AXLE-LH-A,0,same
+AXLE-LH-A,AXLE-RH-A,15,attribute
+AXLE-LH-A,BRACKET-B,55,family
+AXLE-LH-A,HOUSING-C,55,family
+AXLE-RH-A,AXLE-LH-A,15,attribute
+AXLE-RH-A,AXLE-RH-A,0,same
+AXLE-RH-A,BRACKET-B,55,family
+AXLE-RH-A,HOUSING-C,55,family
+BRACKET-B,AXLE-LH-A,55,family
+BRACKET-B,AXLE-RH-A,55,family
+BRACKET-B,BRACKET-B,0,same
+BRACKET-B,HOUSING-C,55,family
+HOUSING-C,AXLE-LH-A,55,family
+HOUSING-C,AXLE-RH-A,55,family
+HOUSING-C,BRACKET-B,55,family
+HOUSING-C,HOUSING-C,0,same

@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+HA-SHEET-METAL,钣金成型线,sheet_metal,true
+HA-PLASTIC-PARTS,注塑件成型线,injection_molding,false
+HA-FINAL-ASM-A,总装 A 线,final_assembly,true
+HA-FINAL-ASM-B,总装 B 线,final_assembly,false
+HA-EOL-TEST,整机测试线,end_of_line_test,true

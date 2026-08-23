@@ -1,0 +1,36 @@
+recipe_version: "1.0"
+name: "business_sample_aerospace_surface_treatment_data_contract"
+purpose: "Load assembled BusinessScenarioDataLibrary sample `aerospace_surface_treatment_sample` through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/assembled/aerospace_surface_treatment_sample/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "job_scheduling_capacity_planning"
+      dataset: "aerospace_surface_treatment_sample"
+      status: "data_contract_only"
+      artifact_type: "assembled_business_prototype"
+      note: "Aerospace sample exposes tank, fixture and alloy compatibility; it needs an industry scheduling adapter before solver execution."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+  - "ctx.metadata.data_contract.business_data.items.rows > 0"
+  - "ctx.metadata.data_contract.business_data.daily_demand.rows > 0"
+  - "ctx.metadata.data_contract.business_data.tanks.rows > 0"
+  - "ctx.metadata.data_contract.business_data.fixtures.rows > 0"
+  - "ctx.metadata.data_contract.business_data.compatibility.rows > 0"
+
+safety:
+  write_database: false
+  note: "Assembled sample data stays read-only; this recipe verifies business data contract access only."

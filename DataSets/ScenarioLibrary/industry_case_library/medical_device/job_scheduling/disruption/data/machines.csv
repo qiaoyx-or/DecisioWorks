@@ -1,0 +1,13 @@
+machine_id,workcenter_id,status,parallel_capacity
+WC-01-M1,WC-01,available,1
+WC-01-M2,WC-01,available,1
+WC-02-M1,WC-02,down,2
+WC-02-M2,WC-02,available,2
+WC-02-M3,WC-02,available,2
+WC-03-M1,WC-03,down,1
+WC-03-M2,WC-03,available,1
+WC-03-M3,WC-03,available,1
+WC-04-M1,WC-04,available,1
+WC-04-M2,WC-04,available,1
+WC-05-M1,WC-05,available,2
+WC-05-M2,WC-05,available,2

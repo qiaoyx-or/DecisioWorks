@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+PCBA-CONTROL-A,Controller PCBA A,pcba_control,smt,industrial
+PCBA-POWER-B,Power PCBA B,pcba_power,smt,industrial
+PCBA-IO-C,IO PCBA C,pcba_io,smt,automation
+PCBA-SENSOR-D,Sensor PCBA D,pcba_sensor,smt,automation

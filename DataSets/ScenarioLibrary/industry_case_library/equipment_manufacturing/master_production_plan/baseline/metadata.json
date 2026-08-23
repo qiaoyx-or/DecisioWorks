@@ -1,0 +1,24 @@
+{
+  "industry_id": "equipment_manufacturing",
+  "industry_name": "装备制造",
+  "industry_description": "面向装备制造的项目型生产，关键件加工、焊接、热处理、部装、总装调试和外协窗口高度耦合。",
+  "industry_business_requirements": "需要表达长周期项目交付、关键件瓶颈、外协热处理、部装齐套和总装调试能力，支持计划偏差和瓶颈负荷分析。",
+  "key_data_objects": "项目件、机架、主轴、液压/电控组件、机加中心、焊接平台、外协窗口、BOM、工艺路线、项目订单。",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "business_requirement": "把订单、预测、库存、产品族产能和冻结期约束汇聚到主计划，回答未来周期生产什么、生产多少、何时承诺。",
+  "business_input_objects": "产品、周期、销售订单、需求预测、成品库存、产品族产能。",
+  "business_output_objects": "周期-产品维度的计划量、承诺区间、容量风险和后续排程/采购/产能联动信号。",
+  "variant_id": "baseline",
+  "variant_name": "稳定运行",
+  "data_type": "synthetic_business_semantic",
+  "row_counts": {
+    "products.csv": 8,
+    "periods.csv": 12,
+    "sales_orders.csv": 32,
+    "demand_forecast.csv": 96,
+    "finished_goods_inventory.csv": 8,
+    "family_capacity.csv": 48
+  },
+  "source_boundary": "constructed from public industry descriptions and DecisioWorks standard data interface semantics"
+}

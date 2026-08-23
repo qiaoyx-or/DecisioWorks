@@ -1,0 +1,2 @@
+resource_id,resource_type,base_capacity,station_count
+SCHED-CELL-1,local finite-capacity sequencing cell,360,80

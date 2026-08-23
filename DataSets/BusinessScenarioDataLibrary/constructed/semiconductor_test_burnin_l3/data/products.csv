@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+IC-AUTO-Q100,Automotive grade IC Q100,auto_ic,test,tier1
+IC-CONSUMER-HV,Consumer HV driver,consumer_ic,test,consumer
+IC-SENSOR-LP,Low power sensor,sensor_ic,burnin,industrial
+IC-MCU-SAFETY,Safety MCU,auto_ic,burnin,tier1

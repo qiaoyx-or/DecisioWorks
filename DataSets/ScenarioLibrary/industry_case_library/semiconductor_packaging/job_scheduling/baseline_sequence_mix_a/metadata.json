@@ -1,0 +1,24 @@
+{
+  "industry_id": "semiconductor_packaging",
+  "industry_name": "半导体封装测试",
+  "industry_description": "面向晶圆来料、封装、老化、终测与出货承诺的半导体封装测试场景。",
+  "industry_business_requirements": "测试平台与老化资源昂贵且瓶颈明显，批次优先级、测试窗口、良率波动、复测与交期承诺需要统一规划。",
+  "key_data_objects": "晶圆/封装批次、产品族、探针/封装/老化/终测资源、工艺路线、测试时长、释放时间、交期、切换时间与复测风险。",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "business_requirement": "把工单、工序、设备、日历和切换代价映射到作业级计划，回答具体任务如何分配到资源和时间。",
+  "business_input_objects": "产品、工单、工序、机器/工作中心、设备日历、加工时间、切换矩阵。",
+  "business_output_objects": "任务-设备-时间维度的排程结果、切换情况、局部瓶颈和对主计划的执行反馈。",
+  "source_variant_id": "baseline",
+  "variant_id": "baseline_sequence_mix_a",
+  "variant_name": "稳定运行-作业序列变体A",
+  "variant_description": "同一 baseline 作业计划场景下，改变工单数量、释放时间和交期窗口，用于验证排程入口对同业务多实例的适配。",
+  "data_type": "synthetic_business_semantic_multi_instance",
+  "row_counts": {
+    "job_orders.csv": 36,
+    "process_times.csv": 72,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 300
+  },
+  "source_boundary": "derived from an existing DecisioWorks baseline scenario with semantic-preserving business-pressure mutations"
+}

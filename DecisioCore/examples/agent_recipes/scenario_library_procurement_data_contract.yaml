@@ -1,0 +1,32 @@
+recipe_version: "1.0"
+name: "scenario_library_procurement_data_contract"
+purpose: "Load generated ScenarioLibrary procurement-planning data.db through the data-acquisition contract and expose material/BOM/kitting readiness."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/ScenarioLibrary/procurement_planning/data.db"
+      source_type: "sqlite"
+      filter_by_demand: true
+      validate: true
+  metadata:
+    capability_boundary:
+      business_type: "procurement_planning"
+      status: "data_contract_only"
+      note: "No dedicated procurement engine is registered yet; use this recipe to verify canonical data contract readiness before future procurement optimization."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "ctx.metadata.data_contract.business_data.material.rows == 40"
+  - "ctx.metadata.data_contract.business_data.kitting.rows == 470"
+  - "runtime enters data_acquisition only; no production engine is created"
+
+safety:
+  write_database: false
+  note: "Generated procurement data.db stays read-only; this recipe does not run a solver or persist procurement suggestions."

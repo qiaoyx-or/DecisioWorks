@@ -1,0 +1,6 @@
+product_id,product_name,product_family,color,mold_type,container_capacity
+IM-RED-24,Red cap 24 cavity,cap,red,cap_mold,24
+IM-BLUE-24,Blue cap 24 cavity,cap,blue,cap_mold,24
+IM-WHITE-16,White body 16 cavity,body,white,body_mold,16
+IM-BLACK-16,Black body 16 cavity,body,black,body_mold,16
+IM-GREEN-8,Green insert 8 cavity,insert,green,insert_mold,8

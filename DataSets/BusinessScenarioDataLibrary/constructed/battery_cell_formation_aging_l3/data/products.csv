@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+CELL-LFP-50AH,LFP 50Ah cell,lfp_cell,formation,pack
+CELL-NCM-72AH,NCM 72Ah cell,ncm_cell,formation,pack
+MODULE-LFP-12S,LFP 12S module,module,aging,vehicle
+MODULE-NCM-10S,NCM 10S module,module,aging,vehicle

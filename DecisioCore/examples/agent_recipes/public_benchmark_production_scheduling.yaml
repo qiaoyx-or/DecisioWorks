@@ -1,0 +1,59 @@
+recipe_version: "1.0"
+name: "public_benchmark_production_scheduling"
+purpose: "Run generated public benchmark job-scheduling data.db through circular-sequence scheduling actions."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
+  - "execution_dispatch"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/PublicBenchmarkLibrary/normalized/job_scheduling/jsplib_la01_sample/data.db"
+      source_type: "sqlite"
+      filter_by_demand: true
+      validate: true
+    production:
+      engine_type: "circular_sequence"
+      source: "DataSets/PublicBenchmarkLibrary/normalized/job_scheduling/jsplib_la01_sample/data.db"
+      scheduling:
+        # The generated public benchmark package maps la01 machines to
+        # workcenters 1..5, each with ten process mappings. Keep seq_len
+        # conservative for generated station_count=1.
+        workcenter: 2
+        sequence_length: 100
+        cycle_count: 1
+        constraints:
+          setup_mode: 1
+          enable_capacity_cons: true
+          enable_circular_capacity_cons: false
+          enable_demand_cons: false
+          enable_kitting_cons: false
+          enable_inventory_cons: false
+          enable_sequence_changeover_cons: false
+          enable_circular_changeover_cons: false
+          CSP: false
+        objective: {}
+        iterations: 0
+        solver:
+          threads: 2
+          time_limit: 30
+
+expected_outputs:
+  - "ctx.best_solution.type == circular_sequence"
+  - "ctx.solutions has at least one solution when feasible"
+  - "ctx.derived.production_analysis.changeovers"
+  - "runtime enters production_solution_generation -> CircularSequenceEngine.run(...)"
+  - "uses a minimal generated-data constraint subset: capacity only, with demand/changeover disabled and cycle_count=1"
+
+safety:
+  write_database: false
+  note: "Generated data.db stays read-only; this recipe uses a bounded time limit for agent-side verification."

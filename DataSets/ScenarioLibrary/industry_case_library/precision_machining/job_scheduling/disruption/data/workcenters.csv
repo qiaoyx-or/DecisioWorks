@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+WC-01,turning,turning,N
+WC-02,milling,milling,Y
+WC-03,grinding,grinding,Y
+WC-04,surface_treatment,surface_treatment,N
+WC-05,final_inspection,final_inspection,N

@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+BC-COATING,极片涂布线,coating,true
+BC-WINDING,卷绕/叠片线,winding,true
+BC-FORMATION,化成柜,formation,true
+BC-AGING,老化库位,aging,true
+BC-MODULE-ASM,模组装配线,module_assembly,false

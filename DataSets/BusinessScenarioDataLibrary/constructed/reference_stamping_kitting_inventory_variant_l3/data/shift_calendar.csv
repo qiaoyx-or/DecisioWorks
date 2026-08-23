@@ -1,0 +1,5 @@
+workcenter_id,shift_pattern,hours_per_day
+PRESS-LINE-100T,single_shift,8
+PRESS-LINE-200T,two_shift,16
+PRESS-LINE-400T,long_short_shift,14
+DEBURR-CELL-01,single_shift,8

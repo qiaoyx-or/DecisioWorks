@@ -1,0 +1,4 @@
+period,product_id,demand_qty
+1,TUBE_20_BLUE,1200
+1,TUBE_32_RED,900
+2,TUBE_40_CLEAR,750

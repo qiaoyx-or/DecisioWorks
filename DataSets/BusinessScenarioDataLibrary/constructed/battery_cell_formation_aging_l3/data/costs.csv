@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+CELL-LFP-50AH,1.8,25.0,120.0
+CELL-NCM-72AH,1.8,25.0,120.0
+MODULE-LFP-12S,1.8,25.0,120.0
+MODULE-NCM-10S,1.8,25.0,120.0

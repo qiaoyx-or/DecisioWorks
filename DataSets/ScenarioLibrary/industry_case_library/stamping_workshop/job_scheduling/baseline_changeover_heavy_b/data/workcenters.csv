@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+ST-PRESS-100T,100T 冲压线,press_light,false
+ST-PRESS-200T,200T 冲压线,press_medium,true
+ST-PRESS-400T,400T 冲压线,press_heavy,true
+ST-DIE-CHANGE,换模准备区,die_change,true
+ST-DEBURR-CELL,去毛刺单元,deburr,false

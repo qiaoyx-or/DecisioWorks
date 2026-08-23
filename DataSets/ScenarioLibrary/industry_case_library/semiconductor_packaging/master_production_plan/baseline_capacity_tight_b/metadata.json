@@ -1,0 +1,24 @@
+{
+  "industry_id": "semiconductor_packaging",
+  "industry_name": "半导体封装测试",
+  "industry_description": "面向晶圆来料、封装、老化、终测与出货承诺的半导体封装测试场景。",
+  "industry_business_requirements": "测试平台与老化资源昂贵且瓶颈明显，批次优先级、测试窗口、良率波动、复测与交期承诺需要统一规划。",
+  "key_data_objects": "晶圆/封装批次、产品族、探针/封装/老化/终测资源、工艺路线、测试时长、释放时间、交期、切换时间与复测风险。",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "business_requirement": "把订单、预测、库存、产品族产能和冻结期约束汇聚到主计划，回答未来周期生产什么、生产多少、何时承诺。",
+  "business_input_objects": "产品、周期、销售订单、需求预测、成品库存、产品族产能。",
+  "business_output_objects": "周期-产品维度的计划量、承诺区间、容量风险和后续排程/采购/产能联动信号。",
+  "source_variant_id": "baseline",
+  "variant_id": "baseline_capacity_tight_b",
+  "variant_name": "稳定运行-局部产能收紧变体B",
+  "variant_description": "同一 baseline 业务场景下，保持需求相近但收紧产品族产能，用于验证产能压力、负荷分析和可行解边界。",
+  "data_type": "synthetic_business_semantic_multi_instance",
+  "row_counts": {
+    "sales_orders.csv": 32,
+    "demand_forecast.csv": 96,
+    "family_capacity.csv": 60,
+    "finished_goods_inventory.csv": 8
+  },
+  "source_boundary": "derived from an existing DecisioWorks baseline scenario with semantic-preserving business-pressure mutations"
+}

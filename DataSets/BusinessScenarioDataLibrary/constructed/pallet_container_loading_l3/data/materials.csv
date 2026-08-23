@@ -1,0 +1,4 @@
+material_id,material_name,supplier_id,category
+PALLET,Standard pallet,PACK-PALLET,packaging
+WRAP-FILM,Stretch wrap film,PACK-FILM,packaging
+RETURN-RACK,Returnable steel rack,AUTO-RACK,returnable

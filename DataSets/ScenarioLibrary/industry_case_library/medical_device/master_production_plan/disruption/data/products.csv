@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+MED-P001,医疗器械-disposable-001,disposable,2,20,4,137
+MED-P002,医疗器械-instrument-002,instrument,3,30,6,150
+MED-P003,医疗器械-diagnostic-003,diagnostic,4,40,8,167
+MED-P004,医疗器械-sterile_pack-004,sterile_pack,1,50,10,188
+MED-P005,医疗器械-accessory-005,accessory,2,10,2,166
+MED-P006,医疗器械-disposable-006,disposable,3,20,4,218
+MED-P007,医疗器械-instrument-007,instrument,4,30,6,201
+MED-P008,医疗器械-diagnostic-008,diagnostic,1,40,8,236

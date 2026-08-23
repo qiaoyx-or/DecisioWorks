@@ -1,0 +1,4 @@
+resource_id,resource_type,regular_hours
+PACK_ROBOT_1,packaging_robot,16
+MIXER_3,bulking_mixer,12
+API_LINE_14,api_processing,10

@@ -1,0 +1,72 @@
+recipe_version: "1.0"
+name: "planning_system_automotive_release_scheduling"
+purpose: "Run the automotive_parts_linkage_base scheduling data view after MPS release, then audit sequence/circular changeover feedback."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
+  - "execution_dispatch"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/ScenarioLibrary/planning_linkage_base/automotive_parts_linkage_base/job_scheduling/baseline/data.db"
+      source_type: "sqlite"
+      filter_by_demand: true
+      validate: true
+      property_mappings:
+        product_family: property_1
+        domain: property_2
+        variant: property_3
+    production:
+      engine_type: "circular_sequence"
+      source: "DataSets/ScenarioLibrary/planning_linkage_base/automotive_parts_linkage_base/job_scheduling/baseline/data.db"
+      scheduling:
+        workcenter: 1
+        sequence_length: 24
+        cycle_count: 2
+        constraints:
+          setup_mode: 1
+          enable_capacity_cons: true
+          enable_circular_capacity_cons: false
+          enable_demand_cons: true
+          enable_inventory_cons: false
+          enable_sequence_changeover_cons: true
+          enable_circular_changeover_cons: true
+          CSP: false
+        objective:
+          color: 0.1
+          capacity: 0.5
+        changeover:
+          sequence:
+            property: product_family
+            name: "color"
+          circular:
+            property: domain
+            name: "capacity"
+        iterations: 0
+        solver:
+          threads: 4
+          time_limit: 30
+  metadata:
+    chain_boundary:
+      scene: "automotive_parts_linkage_base"
+      business_scope: "PlanReleasePackage -> automotive scheduling recipe -> changeover feedback"
+      note: "Scheduling consumes released/local-ready tasks and produces runtime feedback; it does not write back to MPS data.db."
+
+expected_outputs:
+  - "ctx.best_solution.type == circular_sequence"
+  - "ctx.derived.production_analysis.changeovers"
+  - "direction audit reports sequence and circular changeover materials"
+  - "scheduling feedback may be converted to PlanBias for MPS/objective_system/marginal_control"
+
+safety:
+  write_database: false
+  note: "The automotive scheduling data view stays read-only; this recipe is a concrete binding for the MPS release interface."

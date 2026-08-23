@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+TAB-A-BLISTER-10,Tablet A blister 10,blister,packaging,pharma
+TAB-B-BLISTER-20,Tablet B blister 20,blister,packaging,pharma
+CAP-C-BOTTLE-60,Capsule C bottle 60,bottle,packaging,pharma
+TAB-D-CARTON-KIT,Tablet D carton kit,carton_kit,packaging,pharma

@@ -1,0 +1,35 @@
+﻿recipe_version: "1.0"
+name: "business_constructed_battery_formation_aging_data_contract"
+purpose: "Load constructed L3 BusinessScenarioDataLibrary sample battery_cell_formation_aging_l3 through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/battery_cell_formation_aging_l3/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "capacity_planning"
+      dataset: "battery_cell_formation_aging_l3"
+      status: "data_contract_only"
+      artifact_type: "constructed_l3_business_sample"
+      note: "Battery formation-aging L3 sample exposes stage-specific resources, chemistry setup, continuous capacity and material readiness."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+  - "products table has rows"
+  - "resources table has rows"
+  - "processing table has rows"
+  - "daily_demand table has rows"
+
+safety:
+  write_database: false
+  note: "Constructed L3 sample data stays read-only; this recipe verifies business data contract access only."

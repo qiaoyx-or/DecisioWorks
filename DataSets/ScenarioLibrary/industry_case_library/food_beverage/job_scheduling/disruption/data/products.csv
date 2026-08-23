@@ -1,0 +1,7 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+FOOD-P001,食品饮料-drink-001,drink,2,20,4,121
+FOOD-P002,食品饮料-sauce-002,sauce,3,30,6,121
+FOOD-P003,食品饮料-snack-003,snack,4,40,8,143
+FOOD-P004,食品饮料-dairy-004,dairy,1,50,10,148
+FOOD-P005,食品饮料-frozen-005,frozen,2,10,2,197
+FOOD-P006,食品饮料-drink-006,drink,3,20,4,220

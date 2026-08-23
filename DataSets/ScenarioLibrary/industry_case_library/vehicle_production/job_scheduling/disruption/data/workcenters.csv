@@ -1,0 +1,6 @@
+workcenter_id,workcenter_name,resource_type,bottleneck_candidate
+VH-BODY-SHOP,焊装车间,body_shop,true
+VH-PAINT-LINE,涂装线,paint,true
+VH-TRIM-LINE,内饰装配线,trim,false
+VH-CHASSIS-LINE,底盘装配线,chassis,false
+VH-FINAL-EOL,终检与下线,eol,true

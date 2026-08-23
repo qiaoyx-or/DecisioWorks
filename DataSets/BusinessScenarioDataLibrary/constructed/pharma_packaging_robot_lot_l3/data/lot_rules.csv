@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+TAB-A-BLISTER-10,600,300,80
+TAB-B-BLISTER-20,600,300,80
+CAP-C-BOTTLE-60,600,300,80
+TAB-D-CARTON-KIT,600,300,80

@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+KIT-IV-ADULT,Adult IV set kit,sterile_kit,sterilization,hospital
+KIT-IV-PED,Pediatric IV set kit,sterile_kit,sterilization,hospital
+TRAY-ORTHO-SMALL,Small orthopedic tray,surgical_tray,sterilization,surgery
+TRAY-ORTHO-LARGE,Large orthopedic tray,surgical_tray,sterilization,surgery

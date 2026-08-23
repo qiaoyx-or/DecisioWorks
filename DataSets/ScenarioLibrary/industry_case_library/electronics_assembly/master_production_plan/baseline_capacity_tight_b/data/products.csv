@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+ELEC-P001,电子装联-controller-001,controller,2,20,4,115
+ELEC-P002,电子装联-gateway-002,gateway,3,30,6,147
+ELEC-P003,电子装联-sensor_board-003,sensor_board,4,40,8,166
+ELEC-P004,电子装联-power_module-004,power_module,1,50,10,155
+ELEC-P005,电子装联-display-005,display,2,10,2,195
+ELEC-P006,电子装联-controller-006,controller,3,20,4,197
+ELEC-P007,电子装联-gateway-007,gateway,4,30,6,229
+ELEC-P008,电子装联-sensor_board-008,sensor_board,1,40,8,216

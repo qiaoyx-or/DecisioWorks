@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+MOLD-P001,注塑成型-housing-001,housing,2,20,4,133
+MOLD-P002,注塑成型-gear-002,gear,3,30,6,134
+MOLD-P003,注塑成型-connector_shell-003,connector_shell,4,40,8,152
+MOLD-P004,注塑成型-medical_part-004,medical_part,1,50,10,151
+MOLD-P005,注塑成型-cover-005,cover,2,10,2,195
+MOLD-P006,注塑成型-housing-006,housing,3,20,4,214
+MOLD-P007,注塑成型-gear-007,gear,4,30,6,218
+MOLD-P008,注塑成型-connector_shell-008,connector_shell,1,40,8,236

@@ -1,0 +1,3 @@
+product_id,holding_cost,backorder_cost
+TUBE_20_BLUE,0.02,0.2
+TUBE_32_RED,0.03,0.3

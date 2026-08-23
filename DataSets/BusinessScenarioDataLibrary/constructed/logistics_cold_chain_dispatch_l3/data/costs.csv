@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+ROUTE-MILK-CITY-A,1.0,9.0,55.0
+ROUTE-YOGURT-CITY-B,1.0,9.0,55.0
+ROUTE-FROZEN-HOSPITAL,1.0,16.0,55.0
+ROUTE-FRESH-EXPRESS,1.0,9.0,55.0

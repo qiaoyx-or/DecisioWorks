@@ -1,0 +1,6 @@
+node_id,period,capacity_qty
+OEM_PLANT,1,40
+OEM_PLANT,2,36
+ENGINE_T1,1,55
+GEAR_T1,1,50
+CASTING_T2,1,120

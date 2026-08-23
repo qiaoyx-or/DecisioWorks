@@ -1,0 +1,4 @@
+material_id,material_name,supplier_id,category,base_inventory,purchase_lot
+STEEL-COIL,Steel coil,SUP-STEEL,raw,3600,1200
+FORGING-BLANK,Forging blank,SUP-FORGING,semi,2200,800
+FASTENER-KIT,Fastener kit,SUP-FASTENER,component,5000,1500

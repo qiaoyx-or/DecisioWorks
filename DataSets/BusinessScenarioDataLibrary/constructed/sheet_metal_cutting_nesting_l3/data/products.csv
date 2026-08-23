@@ -1,0 +1,5 @@
+product_id,product_name,product_family,stage,customer_type
+PANEL-AL-1200,Aluminum panel 1200,aluminum_panel,cutting,cabinet
+PANEL-SS-900,Stainless panel 900,stainless_panel,cutting,medical
+BRACKET-GALV-300,Galvanized bracket 300,galvanized_bracket,cutting,hvac
+DOOR-SKIN-AL,Aluminum door skin,aluminum_panel,cutting,appliance

@@ -1,0 +1,4 @@
+scenario_id,day,item_id,demand_qty
+REAL_D01,1,PART_AL_A,34
+REAL_D01,1,PART_AL_B,22
+STRESS_D01_D02,1,PART_AL_A,61

@@ -1,0 +1,4 @@
+machine_id,cell,machine_type,available_from,available_to
+CELL_M1,SHARED_CELL,printing_cutting,Mon 07:00,Sat 23:00
+CELL_M2,SHARED_CELL,printing_cutting,Mon 07:00,Sat 23:00
+CELL_M3,SHARED_CELL,printing_cutting,Mon 07:00,Sat 23:00

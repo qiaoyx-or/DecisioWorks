@@ -1,0 +1,60 @@
+recipe_version: '1.0'
+name: public_benchmark_orlib_jobshop_sample
+purpose: Run normalized OR-Library job-shop data.db through a bounded circular-sequence
+  smoke chain.
+register:
+- capabilities.data_acquisition.register_business_data_acquisition
+- capabilities.production.register_production_capabilities
+pipeline:
+- data_acquisition
+- constraint_parsing
+- solution_generation
+- solution_selection
+- solution_evaluation
+- execution_dispatch
+context:
+  inputs:
+    data_acquisition:
+      source: DataSets/PublicBenchmarkLibrary/normalized/job_scheduling/orlib_jobshop_smoke_sample/data.db
+      source_type: sqlite
+      filter_by_demand: true
+      validate: true
+    production:
+      engine_type: circular_sequence
+      source: DataSets/PublicBenchmarkLibrary/normalized/job_scheduling/orlib_jobshop_smoke_sample/data.db
+      scheduling:
+        workcenter: 2
+        sequence_length: 100
+        cycle_count: 1
+        constraints:
+          setup_mode: 1
+          enable_capacity_cons: true
+          enable_circular_capacity_cons: false
+          enable_demand_cons: false
+          enable_kitting_cons: false
+          enable_inventory_cons: false
+          enable_sequence_changeover_cons: false
+          enable_circular_changeover_cons: false
+          CSP: false
+        objective: {}
+        iterations: 0
+        solver:
+          threads: 2
+          time_limit: 30
+  metadata:
+    chain_boundary:
+      business_scope: public_benchmark_job_scheduling
+      mapping: public benchmark normalized data.db -> circular_sequence capacity-only
+        smoke chain
+      capability: data_acquisition + production(circular_sequence)
+      orchestration: standard action pipeline
+      note: This recipe verifies data mapping and solver entry, not benchmark-optimal
+        makespan.
+expected_outputs:
+- ctx.best_solution.type == circular_sequence
+- ctx.derived.production_analysis.changeovers
+- runtime enters production_solution_generation -> CircularSequenceEngine.run(...)
+safety:
+  write_database: false
+  note: Generated public benchmark data.db stays read-only; recipe uses bounded constraints
+    and a bounded time limit.

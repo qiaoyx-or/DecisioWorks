@@ -1,0 +1,20 @@
+{
+  "industry_id": "food_beverage",
+  "industry_name": "食品饮料",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "variant_id": "peak_season",
+  "variant_name": "旺季高负荷",
+  "data_type": "synthetic",
+  "row_counts": {
+    "products.csv": 6,
+    "workcenters.csv": 5,
+    "machines.csv": 12,
+    "job_orders.csv": 48,
+    "operations.csv": 240,
+    "process_times.csv": 72,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 300,
+    "schedule_baseline.csv": 240
+  }
+}

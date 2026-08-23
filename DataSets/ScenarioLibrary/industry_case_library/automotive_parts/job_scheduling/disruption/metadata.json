@@ -1,0 +1,20 @@
+{
+  "industry_id": "automotive_parts",
+  "industry_name": "汽车零部件",
+  "business_type_id": "job_scheduling",
+  "business_type_name": "作业计划/生产调度/排程",
+  "variant_id": "disruption",
+  "variant_name": "扰动冲击",
+  "data_type": "synthetic",
+  "row_counts": {
+    "products.csv": 6,
+    "workcenters.csv": 5,
+    "machines.csv": 12,
+    "job_orders.csv": 36,
+    "operations.csv": 180,
+    "process_times.csv": 72,
+    "machine_calendar.csv": 84,
+    "changeover_matrix.csv": 300,
+    "schedule_baseline.csv": 180
+  }
+}

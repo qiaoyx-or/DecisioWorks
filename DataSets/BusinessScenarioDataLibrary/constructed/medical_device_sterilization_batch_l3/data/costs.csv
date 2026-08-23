@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+KIT-IV-ADULT,3.2,45.0,220.0
+KIT-IV-PED,3.2,45.0,220.0
+TRAY-ORTHO-SMALL,3.2,45.0,220.0
+TRAY-ORTHO-LARGE,3.2,45.0,220.0

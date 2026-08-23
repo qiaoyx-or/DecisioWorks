@@ -1,0 +1,4 @@
+parent_product,component_product,quantity
+CAR_A,ENGINE_A,1
+CAR_A,GEARBOX_A,1
+ENGINE_A,CASTING_A,2

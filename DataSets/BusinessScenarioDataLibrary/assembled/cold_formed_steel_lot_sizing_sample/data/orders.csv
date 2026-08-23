@@ -1,0 +1,4 @@
+order_id,profile_id,demand_factor,quantity,due_period
+SO_001,CFS_U_80,1.0,45,5
+SO_002,CFS_C_120,1.1,60,6
+SO_003,CFS_Z_100,0.9,38,4

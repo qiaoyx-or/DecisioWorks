@@ -1,0 +1,4 @@
+period_label,slot_from,slot_to,price_per_kwh
+weekday_peak,96,132,0.22
+weekday_offpeak,0,95,0.11
+saturday,1440,1728,0.13

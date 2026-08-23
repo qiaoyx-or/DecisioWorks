@@ -1,0 +1,5 @@
+product_id,level,make_or_buy,default_node
+CAR_A,finished_good,make,OEM_PLANT
+ENGINE_A,subassembly,make,ENGINE_T1
+GEARBOX_A,subassembly,make,GEAR_T1
+CASTING_A,component,make,CASTING_T2

@@ -1,0 +1,3 @@
+objective,weight
+minimize_lateness,1.0
+minimize_energy_cost,0.4

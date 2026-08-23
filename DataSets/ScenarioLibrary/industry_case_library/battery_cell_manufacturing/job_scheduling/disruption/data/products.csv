@@ -1,0 +1,7 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+BC-P001-LFP-50AH,LFP 50Ah 电芯,lfp_cell,1,120,8,85
+BC-P002-LFP-100AH,LFP 100Ah 电芯,lfp_cell,1,96,9,148
+BC-P003-NCM-72AH,NCM 72Ah 电芯,ncm_cell,1,96,9,162
+BC-P004-NCM-120AH,NCM 120Ah 电芯,ncm_cell,1,72,10,238
+BC-P005-BLADE-110AH,刀片电芯 110Ah,blade_cell,1,72,10,205
+BC-P006-BLADE-140AH,刀片电芯 140Ah,blade_cell,1,60,11,260

@@ -1,0 +1,9 @@
+product_id,product_name,product_family,priority,min_batch_qty,lead_time_days,unit_value
+ST-P001-HINGE-LH,左铰链冲压件,hinge,1,100,2,18
+ST-P002-HINGE-RH,右铰链冲压件,hinge,1,100,2,18
+ST-P003-BRACKET-S,小支架冲压件,bracket,2,120,2,12
+ST-P004-BRACKET-H,高强支架冲压件,bracket,1,80,3,26
+ST-P005-COVER-OUTER,外覆盖冲压件,cover,1,60,3,48
+ST-P006-COVER-INNER,内覆盖冲压件,cover,2,60,3,42
+ST-P007-REINF-FRONT,前加强件,reinforcement,1,80,2,32
+ST-P008-REINF-REAR,后加强件,reinforcement,1,80,2,32

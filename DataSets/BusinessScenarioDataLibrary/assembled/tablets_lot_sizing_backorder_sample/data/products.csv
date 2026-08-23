@@ -1,0 +1,4 @@
+product_id,stage,shelf_life_days
+TABLET_FG,finished_pack,365
+BULK_BLEND,bulk,180
+API_MIX,api,90

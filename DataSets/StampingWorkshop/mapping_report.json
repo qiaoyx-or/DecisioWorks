@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "dataset": "StampingWorkshop",
+  "canonical_format": "sqlite",
+  "sqlite": "data.db",
+  "source_policy": {
+    "status": "frozen_sqlite_reference",
+    "note": "Historical construction scripts are excluded from the runtime contract."
+  },
+  "target_contract": "BusinessDataWrapper",
+  "mappings": {
+    "time_unit": {
+      "source": "timeUnits",
+      "target": "time_unit",
+      "notes": "Uses offset as discrete time position."
+    },
+    "product": {
+      "source": "productionData",
+      "target": "product",
+      "notes": "Maps product name/code plus property_1/property_2."
+    },
+    "workcenter": {
+      "source": "productLine",
+      "target": "workcenter",
+      "notes": "Creates root workshop and leaf production lines."
+    },
+    "material": {
+      "source": "materialData",
+      "target": "material",
+      "notes": "Maps material code/name."
+    },
+    "demand": {
+      "source": "orderInfo + orderItem",
+      "target": "demand",
+      "notes": "Order items carry product, delivery_time, and number."
+    },
+    "kitting": {
+      "source": "kittingInformation",
+      "target": "kitting",
+      "notes": "Material arrival quantities by time unit."
+    },
+    "bom": {
+      "source": "ingredient",
+      "target": "bom",
+      "notes": "Ingredient rows link process and material."
+    },
+    "capacity": {
+      "source": "productLine x timeUnits",
+      "target": "capacity",
+      "notes": "Capacity records are generated per leaf line and time unit."
+    },
+    "process": {
+      "source": "workcenterCraftRoute + processItem",
+      "target": "process",
+      "notes": "Creates ProcessRoute, Process, and ProcessAdaptor."
+    }
+  },
+  "engine_readiness": {
+    "workshop": true,
+    "circular_sequence": false
+  }
+}

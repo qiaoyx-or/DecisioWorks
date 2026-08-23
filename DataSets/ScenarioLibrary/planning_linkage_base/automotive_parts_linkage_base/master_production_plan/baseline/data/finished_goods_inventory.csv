@@ -1,0 +1,5 @@
+product_id,on_hand_qty,max_inventory
+AXLE-LH-A,40,260
+AXLE-RH-A,52,280
+BRACKET-B,64,300
+HOUSING-C,76,320

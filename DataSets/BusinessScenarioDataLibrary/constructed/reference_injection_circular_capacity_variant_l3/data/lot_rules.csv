@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+IM-CAP-32-RED,32,32,30
+IM-CAP-16-BLUE,16,16,30
+IM-BODY-12-WHITE,12,12,30
+IM-BODY-8-BLACK,8,8,30

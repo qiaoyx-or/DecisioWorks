@@ -1,0 +1,5 @@
+product_id,period_id,demand_qty,priority,customer_id,order_type
+IM-CAP-32-RED,S01,96,1,INJECTION-SHIFT,capacity-cycle demand
+IM-CAP-16-BLUE,S01,64,1,INJECTION-SHIFT,capacity-cycle demand
+IM-BODY-12-WHITE,S01,48,1,INJECTION-SHIFT,capacity-cycle demand
+IM-BODY-8-BLACK,S01,32,1,INJECTION-SHIFT,capacity-cycle demand

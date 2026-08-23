@@ -1,0 +1,4 @@
+alloy,tank_id,compatible
+AL7075,TANK_CA_01,true
+AL6061,TANK_CA_01,true
+AL2024,TANK_CA_02,true

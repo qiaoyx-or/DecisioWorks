@@ -1,0 +1,4 @@
+period,product_id,demand_qty
+1,TABLET_FG,5000
+2,TABLET_FG,7000
+3,TABLET_FG,6500

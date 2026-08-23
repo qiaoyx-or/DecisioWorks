@@ -1,0 +1,28 @@
+{
+  "scene_id": "automotive_parts_linkage_base",
+  "scene_name": "汽车零部件 MPS-采购-产能-排程联动基础场景",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "variant_id": "baseline",
+  "variant_name": "联动基础数据",
+  "data_type": "synthetic_business_simulation",
+  "row_counts": {
+    "products.csv": 4,
+    "periods.csv": 10,
+    "materials.csv": 3,
+    "bom.csv": 7,
+    "resources.csv": 4,
+    "workcenter_capacity.csv": 40,
+    "product_routing.csv": 8,
+    "lot_rules.csv": 4,
+    "costs.csv": 4,
+    "material_inventory.csv": 30,
+    "daily_demand.csv": 40,
+    "finished_goods_inventory.csv": 4
+  },
+  "quality_notes": [
+    "同一生产场景内多业务视图共享产品、物料、周期、资源和需求语义。",
+    "数据为业务仿真，不包含企业真实数据，不声明 benchmark 最优性。",
+    "用于 DecisioWorks 计划联动、数据映射、能力编排和 Web 演示扩展前的数据底座。"
+  ]
+}

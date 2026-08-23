@@ -1,0 +1,31 @@
+recipe_version: "1.0"
+name: "business_reference_injection_multicolor_data_contract"
+purpose: "Load InjectionMoldingWorkshop-derived multi-color changeover reference variant through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/reference_injection_multicolor_changeover_variant_l3/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "reference_injection_scheduling_variant"
+      dataset: "reference_injection_multicolor_changeover_variant_l3"
+      status: "data_contract_only"
+      artifact_type: "reference_variant_business_sample"
+      note: "Injection reference variant with color, mold and container-capacity attributes for changeover testing."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+
+safety:
+  write_database: false
+  note: "Reference variant data stays read-only; the frozen InjectionMoldingWorkshop database is not modified."

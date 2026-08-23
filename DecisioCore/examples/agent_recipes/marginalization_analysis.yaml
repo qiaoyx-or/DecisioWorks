@@ -1,0 +1,29 @@
+recipe_version: "1.0"
+name: "marginal_control_boundary_analysis"
+purpose: "Run marginal-control impact analysis from explicit boundary payloads."
+
+register:
+  - "marginal_control.capability.register_marginal_control_capabilities"
+
+pipeline:
+  - "impact_analysis"
+
+context:
+  inputs:
+    marginal_control:
+      method: "boundary_control"
+      boundary:
+        job_1:
+          lower_bound: 0
+          upper_bound: 1
+          variable_indices: [1]
+          disturbance: "urgent_order"
+
+expected_outputs:
+  - "ctx.derived.marginal_control_report.method == boundary_control"
+  - "ctx.derived.marginal_control.boundary.job_1"
+
+notes:
+  - "Matrix embedding decomposition/compression has been removed."
+  - "Use explicit marginal_control boundary payloads for impact analysis."
+

@@ -1,0 +1,66 @@
+recipe_version: '1.0'
+name: industry_multi_electronics_assembly_mps_baseline_demand_mix_a
+purpose: Run industry_multi_electronics_assembly_mps_baseline_demand_mix_a data.db through
+  a full standard action chain.
+register:
+- capabilities.data_acquisition.register_business_data_acquisition
+- capabilities.production.register_production_capabilities
+pipeline:
+- data_acquisition
+- constraint_parsing
+- solution_generation
+- solution_selection
+- solution_evaluation
+- execution_dispatch
+context:
+  inputs:
+    data_acquisition:
+      source: DataSets/ScenarioLibrary/industry_case_library/electronics_assembly/master_production_plan/baseline_demand_mix_a/data.db
+      source_type: sqlite
+      filter_by_demand: true
+      validate: true
+    production:
+      engine_type: workshop
+      source: DataSets/ScenarioLibrary/industry_case_library/electronics_assembly/master_production_plan/baseline_demand_mix_a/data.db
+      planning:
+        constraints:
+          enable_capacity_cons: true
+          capacity_soft: true
+          enable_demand_cons: true
+          demand_cons_mode: 0
+          enable_kitting_cons: false
+          enable_inventory_cons: false
+          CSP: false
+        objective:
+          job_bias: -0.001
+          waittime: 1.0
+        initial_objective_overrides:
+          waittime: 0.0
+        iterations: 0
+        solver:
+          threads: 2
+          time_limit: 10
+        objective_candidate_bridge:
+          enabled: true
+          consumed_by_objective_system:
+          - planning objective waittime
+          material: waittime
+          semantic_term: capacity_wait_time
+          note: Due/makespan pressure is represented as accumulated waittime minimization
+            in workshop planning.
+          semantic_source: due/makespan planning semantics
+  metadata:
+    chain_boundary:
+      business_scope: master_production_plan
+      mapping: standard sqlite data.db -> DecisioCore.data_layer.BusinessDataWrapper
+      capability: data_acquisition + production(workshop)
+      orchestration: standard action pipeline
+      note: multi-instance MPS dataset enters WorkshopEngine full chain
+expected_outputs:
+- ctx.best_solution.type == workshop
+- ctx.derived.production_analysis.planning
+- ctx.metadata.data_contract.business_data
+- due/makespan semantics map to waittime objective material
+safety:
+  write_database: false
+  note: Generated data.db stays read-only; results are not written back.

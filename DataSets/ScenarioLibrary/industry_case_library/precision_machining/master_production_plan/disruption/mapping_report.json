@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "dataset": {
+    "name": "disruption",
+    "scenario_type": "master_production_plan",
+    "domain": "precision_machining"
+  },
+  "canonical_format": "sqlite",
+  "sqlite": "data.db",
+  "source_files": [
+    "data/demand_forecast.csv",
+    "data/family_capacity.csv",
+    "data/finished_goods_inventory.csv",
+    "data/periods.csv",
+    "data/products.csv",
+    "data/sales_orders.csv"
+  ],
+  "table_counts": {
+    "time_unit": 12,
+    "property_1": 6,
+    "property_2": 1,
+    "property_3": 1,
+    "product": 8,
+    "order_info": 128,
+    "order_item": 128,
+    "workcenter": 1,
+    "process_route": 8,
+    "process": 8,
+    "process_adaptor": 8,
+    "material": 9,
+    "ingredient": 8,
+    "kitting_information": 108,
+    "capacity": 12
+  },
+  "synthetic_enrichment": [
+    {
+      "table": "material",
+      "reason": "source dataset has no material master; generated synthetic material for DecisioCore loader contract"
+    },
+    {
+      "table": "process/process_adaptor",
+      "reason": "source dataset has no explicit routing; generated runtime process shell"
+    },
+    {
+      "table": "ingredient",
+      "reason": "source dataset has no process-level BOM; generated one synthetic material per product"
+    },
+    {
+      "table": "kitting_information",
+      "reason": "source dataset has no explicit kitting availability; generated sufficient availability for data-layer validation"
+    }
+  ],
+  "mapping_notes": [
+    {
+      "stage": "canonical_generation",
+      "message": "Generated DecisioCore canonical SQLite tables from scenario CSV/source data.",
+      "scenario_type": "master_production_plan",
+      "domain": "precision_machining"
+    }
+  ],
+  "objective_hints": [],
+  "target_contract": "DataSets/APS标准化数据接口数据合同.yaml",
+  "loader": "DecisioCore.data_layer.repository.load_business_data(..., source_type='sqlite')"
+}

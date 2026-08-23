@@ -1,0 +1,4 @@
+profile_id,min_lot_qty,lot_multiple,setup_minutes
+CFS_U_80,10,5,35
+CFS_C_120,12,6,40
+CFS_Z_100,8,4,30

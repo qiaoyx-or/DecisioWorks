@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+ASSEMBLY-LINE-A,mixed model assembly,two_shift
+ASSEMBLY-LINE-B,mixed model assembly,two_shift
+TEST-LINE-1,final test,two_shift

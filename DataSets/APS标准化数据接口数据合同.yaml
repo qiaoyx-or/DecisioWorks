@@ -1,0 +1,800 @@
+schema_version: "1.0"
+kind: "aps_standardized_data_interface_contract"
+name: "APS 标准化数据接口数据合同"
+project: "DecisioWorks"
+encoding: "UTF-8"
+language: "zh-CN"
+human_readable_document: "DataSets/APS标准化数据接口数据映射说明.md"
+er_diagram: "DataSets/er.drawio"
+source_design_basis: "DataSets/APS标准化数据接口数据映射说明.md"
+
+reading_boundary:
+  focus:
+    - "设计内容"
+    - "具体实施方式"
+    - "数据配置框架"
+    - "表/字段定义"
+    - "产能级生产日历示例"
+    - "er.drawio 的 ER 语义关系"
+  precedence:
+    - "er.drawio ER 语义"
+    - "设计说明与具体实施方式"
+    - "已验证样例数据库"
+    - "工程 loader/schema 实现"
+  note: "数据合同仅以工程语义、ER 关系、已验证样例数据库和 loader/schema 实现作为映射依据。"
+
+validated_reference_databases:
+  stamping_workshop:
+    path: "DataSets/StampingWorkshop/data.db"
+    scenario: "面向库存生产 MTS 的冲压主生产计划"
+    reference_for:
+      - "多时间单元生产计划"
+      - "大量订单条目需求统计"
+      - "工序级 BOM 与齐套约束"
+      - "局部产能日历"
+      - "并行加工/绑定加工"
+      - "滚动计划与负荷分析语义"
+  injection_molding:
+    path: "DataSets/InjectionMoldingWorkshop/data.db"
+    scenario: "注塑/循环产线作业排程"
+    reference_for:
+      - "单时间单元作业排程"
+      - "产品属性扩展"
+      - "循环产线 station_count"
+      - "属性驱动切换/序列规则"
+      - "planning_result.value_1/value_2 序列回写语义"
+
+naming_aliases:
+  product_id: "product"
+  time_unit_id: "time_unit"
+  workcenter_id: "workcenter"
+  process_id: "process"
+  route_id: "route"
+  material_id: "material"
+  order_information: "order_info"
+  order_information_id: "information"
+  property_i_id: "property_i"
+  planning_result_id: "planning_result.id"
+  parent: "parent_id"
+
+business_object_network:
+  time_base:
+    object: "time_unit"
+    connects_to:
+      - "order_item.delivery_time"
+      - "capacity.time_unit"
+      - "kitting_information.time_unit"
+      - "inventory_limit.time_unit"
+      - "planning_result.time_unit"
+  product_center:
+    object: "product"
+    connects_to:
+      - "order_item.product"
+      - "process_route.product"
+      - "product.property_i"
+      - "inventory_limit.product"
+  executable_manufacturing:
+    chain:
+      - "product"
+      - "process_route"
+      - "process"
+      - "process_adaptor"
+      - "workcenter"
+    material_chain:
+      - "process"
+      - "ingredient"
+      - "material"
+      - "kitting_information"
+  result_loop:
+    object: "planning_result"
+    meaning: "求解结果回写标准结果表，支持滚动计划、热启动、人机交互计划和协同计划。"
+
+entities:
+  time_unit:
+    category: "calendar"
+    description: "离散时间单元，是需求、产能、齐套、库存和计划结果的统一时间基准。"
+    table_names:
+      er: "time_unit"
+      sqlite: "time_unit"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+        semantic: "时间单元主键。"
+      offset:
+        type: "integer"
+        required: true
+        semantic: "相对计划起点的顺序偏移。"
+      scale:
+        type: "integer"
+        required: true
+        unit: "second"
+        semantic: "时间单元长度。"
+      status:
+        type: "integer"
+        required: true
+        allowed_values: [0, 1, -1]
+        semantic: "0 不可用，1 正常可用，-1 特殊/可选。"
+    validation_rules:
+      - id: "time_unit.offset_sortable"
+        severity: "error"
+        rule: "offset 应可排序，推荐连续。"
+      - id: "time_unit.scale_consistent_per_solve"
+        severity: "error"
+        rule: "同一求解任务内应使用一致的时间粒度。"
+
+  workcenter:
+    category: "resource"
+    description: "工作中心，可表示设备、产线、班组、车间、工厂、外协单位或共享资源。"
+    table_names:
+      er: "workcenter"
+      sqlite: "workcenter"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      name:
+        type: "string"
+        required: true
+      code:
+        type: "string"
+        required: false
+      type:
+        type: "integer"
+        required: true
+        semantic: "叶子节点为 0，非叶子节点非 0。"
+      parent_id:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "workcenter"
+          field: "id"
+      parallelism:
+        type: "integer"
+        required: true
+        default: 1
+      station_count:
+        type: "integer"
+        required: true
+        default: 1
+      equipping_time:
+        type: "float"
+        required: true
+        default: 0.0
+        unit: "second"
+    validation_rules:
+      - id: "workcenter.executable_leaf"
+        severity: "warning"
+        rule: "可执行工序的工作中心推荐为叶子节点 type=0。"
+
+  property_i:
+    category: "product_attribute"
+    description: "产品属性扩展表，ER 图表达为 property_1/property_i/property_n，当前样例落地为 property_1/property_2/property_3。"
+    table_pattern: "property_[1..n]"
+    current_sqlite_tables:
+      - "property_1"
+      - "property_2"
+      - "property_3"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      name:
+        type: "string"
+        required: true
+      code:
+        type: "string"
+        required: false
+      value:
+        type: "float"
+        required: false
+        semantic: "进入模型侧分类编码和 embedding 的属性值。"
+      is_key:
+        type: "boolean"
+        required: true
+        semantic: "是否进入 property_fields，用于规则约束、切换约束和模型压缩。"
+    validation_rules:
+      - id: "property_i.single_semantic_dimension"
+        severity: "error"
+        rule: "同一 property_i 字段在同一数据集中必须表达同一属性维度。"
+      - id: "property_i.key_for_rules"
+        severity: "warning"
+        rule: "出现在规则约束、切换约束或模型压缩中的属性应 is_key=true。"
+
+  product:
+    category: "product"
+    description: "产品、半成品或零部件，是需求、工艺路径、属性和库存约束的业务中心。"
+    table_names:
+      er: "product"
+      sqlite: "product"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      name:
+        type: "string"
+        required: true
+      code:
+        type: "string"
+        required: true
+      vin:
+        type: "string"
+        required: false
+        semantic: "所属成品或交付品编码。"
+      property_i:
+        type: "integer"
+        required: false
+        repeatable: true
+        foreign_key:
+          entity: "property_i"
+          field: "id"
+    validation_rules:
+      - id: "product.attribute_fk_valid"
+        severity: "error"
+        rule: "product.property_i 必须能映射到对应 property_i.id。"
+
+  order_info:
+    category: "demand"
+    description: "订单头信息，ER 图中为 order_information。"
+    table_names:
+      er: "order_information"
+      sqlite: "order_info"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      description:
+        type: "string"
+        required: true
+      code:
+        type: "string"
+        required: false
+      priority:
+        type: "integer"
+        required: true
+        semantic: "订单级优先级。"
+      created_at:
+        type: "datetime"
+        required: false
+        semantic: "订单创建时间；这是唯一不需要映射为 time_unit 的业务时间。"
+
+  order_item:
+    category: "demand"
+    description: "订单行，按产品、交付时间和数量表达需求。"
+    table_names:
+      er: "order_item"
+      sqlite: "order_item"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      product:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "product"
+          field: "id"
+      information:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "order_info"
+          field: "id"
+      delivery_time:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "time_unit"
+          field: "id"
+      number:
+        type: "integer"
+        required: true
+        min: 0
+    validation_rules:
+      - id: "order_item.product_exists"
+        severity: "error"
+        rule: "每个 order_item.product 必须存在于 product.id。"
+      - id: "order_item.delivery_time_exists"
+        severity: "error"
+        rule: "非空 delivery_time 必须存在于 time_unit.id。"
+
+  inventory_limit:
+    category: "inventory"
+    description: "库存容量/安全库存约束；upper_bound_acc 与 lower_bound_acc 分别表达累计数量上限和下限。"
+    table_names:
+      er: "inventory_limit"
+      sqlite: "inventory_limit"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      product:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "product"
+          field: "id"
+      time_unit:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "time_unit"
+          field: "id"
+      binding:
+        type: "integer"
+        required: false
+        semantic: "库存共用标记。"
+      upper_bound_acc:
+        type: "integer"
+        required: false
+        semantic: "累加入库数量上限。"
+      lower_bound_acc:
+        type: "integer"
+        required: false
+        implementation_status: "implemented_nullable"
+        semantic: "累加入库数量下限/安全库存下限。"
+      urgency:
+        type: "float"
+        required: true
+        semantic: "紧迫性/周转率。"
+
+  process_route:
+    category: "process"
+    description: "产品工艺路径。一个产品可对应一条或多条路径。"
+    table_names:
+      er: "process_route"
+      sqlite: "process_route"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      product:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "product"
+          field: "id"
+      name:
+        type: "string"
+        required: true
+      code:
+        type: "string"
+        required: true
+      priority:
+        type: "integer"
+        required: true
+        default: 0
+      description:
+        type: "string"
+        required: false
+
+  process:
+    category: "process"
+    description: "工序/job 级实体，隶属于 process_route。"
+    table_names:
+      er: "process"
+      sqlite: "process"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      route:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "process_route"
+          field: "id"
+      name:
+        type: "string"
+        required: true
+      code:
+        type: "string"
+        required: false
+      operation_number:
+        type: "integer"
+        required: true
+      seqno:
+        type: "integer"
+        required: true
+        semantic: "工序顺序；seqno 相同表示无强顺序依赖。"
+
+  process_adaptor:
+    category: "process_resource_binding"
+    description: "工序与工作中心的桥接表，承载资源选择、产能消耗、出件率、批量、切换和绑定加工语义。"
+    table_names:
+      er: "process_adaptor"
+      sqlite: "process_adaptor"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      process:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "process"
+          field: "id"
+      workcenter:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "workcenter"
+          field: "id"
+      priority:
+        type: "integer"
+        required: true
+      wip_buffer_size:
+        type: "integer"
+        required: true
+      productivity:
+        type: "integer"
+        required: true
+        semantic: "离散加工中表示单次加工产出数量。"
+      processing_time:
+        type: "float"
+        required: true
+        unit: "second"
+      setup_time:
+        type: "float"
+        required: true
+        unit: "second"
+      batch_size:
+        type: "integer"
+        required: true
+      OEE:
+        type: "integer"
+        required: true
+      binding:
+        type: "integer"
+        required: false
+        semantic: "同步/并行/绑定加工组标识。"
+    validation_rules:
+      - id: "process_adaptor.batch_multiple_productivity"
+        severity: "error"
+        rule: "batch_size 应为 productivity 的整数倍。"
+      - id: "process_adaptor.binding_same_takt"
+        severity: "warning"
+        rule: "启用 binding 时，同组加工节拍应能共同解释计划产出。"
+
+  material:
+    category: "material"
+    description: "物料、供应商、替代关系和依赖关系。"
+    table_names:
+      er: "material"
+      sqlite: "material"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      code:
+        type: "string"
+        required: true
+      name:
+        type: "string"
+        required: true
+      vendor:
+        type: "string"
+        required: true
+      substitute:
+        type: "integer"
+        required: false
+      binding:
+        type: "integer"
+        required: false
+      extend:
+        type: "integer"
+        required: false
+
+  ingredient:
+    category: "bom"
+    description: "工序级 BOM，直接绑定 process 与 material。"
+    table_names:
+      er: "ingredient"
+      sqlite: "ingredient"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      process:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "process"
+          field: "id"
+      material:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "material"
+          field: "id"
+      number:
+        type: "integer"
+        required: true
+      priority:
+        type: "integer"
+        required: true
+
+  kitting_information:
+    category: "kitting"
+    description: "按时间单元表达的物料可用/齐套数量。"
+    table_names:
+      er: "kitting_information"
+      sqlite: "kitting_information"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      time_unit:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "time_unit"
+          field: "id"
+      material:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "material"
+          field: "id"
+      number:
+        type: "integer"
+        required: true
+    optional_by_scenario: true
+    validation_rules:
+      - id: "kitting.material_coverage"
+        severity: "warning"
+        rule: "启用齐套约束时，ingredient.material 与 kitting_information.material 应覆盖同一物料空间。"
+
+  capacity:
+    category: "capacity"
+    description: "工作中心在时间单元上的局部产能占用/可用情况。"
+    table_names:
+      er: "capacity"
+      sqlite: "capacity"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      time_unit:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "time_unit"
+          field: "id"
+      used:
+        type: "float"
+        required: true
+        semantic: "工作中心在指定时间单元上的已占用工时或占用比例。"
+      workcenter:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "workcenter"
+          field: "id"
+
+  shared_resource:
+    category: "shared_resource"
+    description: "共享瓶颈资源绑定关系。共享资源本身可抽象为特殊 workcenter。"
+    table_names:
+      er: "shared_resource"
+      sqlite: "shared_resource"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      binding:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "workcenter"
+          field: "id"
+      to:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "workcenter"
+          field: "id"
+    optional_by_scenario: true
+
+  decision_node:
+    category: "decision_structure"
+    description: "预留的树形决策结构，用于协同规划、多层级计划或策略节点管理。"
+    table_names:
+      er: "decision_node"
+      sqlite: "decision_node"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      name:
+        type: "string"
+        required: true
+      code:
+        type: "string"
+        required: false
+      parent_id:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "decision_node"
+          field: "id"
+    optional_by_scenario: true
+
+  planning_result:
+    category: "result"
+    description: "标准计划结果回写表，精确到工作中心、时间单元和工序/job。"
+    table_names:
+      er: "planning_result"
+      sqlite: "planning_result"
+    primary_key: "id"
+    fields:
+      id:
+        type: "integer"
+        required: true
+        primary_key: true
+      workcenter:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "workcenter"
+          field: "id"
+      time_unit:
+        type: "integer"
+        required: true
+        foreign_key:
+          entity: "time_unit"
+          field: "id"
+      process:
+        type: "integer"
+        required: false
+        foreign_key:
+          entity: "process"
+          field: "id"
+      number:
+        type: "integer"
+        required: true
+        semantic: "计划产出数量，不是加工次数。"
+      value_1:
+        type: "integer"
+        required: true
+        semantic: "保留字段；排程样例中表示循环序号。"
+      value_2:
+        type: "integer"
+        required: true
+        semantic: "保留字段；排程样例中表示序列位置。"
+      value_3:
+        type: "integer"
+        required: true
+        semantic: "保留字段。"
+
+business_data_wrapper_contract:
+  required_datasets:
+    time_unit:
+      from: ["time_unit"]
+    product:
+      from: ["product", "property_i"]
+    workcenter:
+      from: ["workcenter"]
+    material:
+      from: ["material"]
+    demand:
+      from: ["order_item", "order_info", "time_unit", "product"]
+    kitting:
+      from: ["kitting_information", "material", "time_unit"]
+    bom:
+      from: ["ingredient", "material", "process"]
+    capacity:
+      from: ["capacity", "time_unit", "workcenter"]
+    process:
+      from: ["process_adaptor", "process", "process_route", "workcenter", "product"]
+  derived_fields:
+    workcenter_with_process:
+      type: "mapping"
+      semantic: "{workcenter_id: [process_id, ...]}"
+    property_fields:
+      type: "list"
+      semantic: "Property_i.is_key == true 的属性字段列表。"
+    product_field:
+      value: ["product", "id"]
+    number_field:
+      value: ["order_item", "number"]
+    process_field:
+      value: ["process", "id"]
+    job_field:
+      value:
+        - ["process", "route"]
+        - ["process_adaptor", "operation_number"]
+
+processing_baseline:
+  steps:
+    - id: "identify_scene"
+      name: "识别业务场景"
+      rule: "先判断数据服务于主生产计划、作业排程、采购计划、产能规划还是协同规划。"
+    - id: "map_to_standard_objects"
+      name: "对齐标准对象"
+      rule: "将源字段映射到本 YAML entities 中定义的标准对象。"
+    - id: "reference_validated_samples"
+      name: "参考验证样例"
+      rule: "多期主计划参考 StampingWorkshop；单周期排程/循环产线参考 InjectionMoldingWorkshop。"
+    - id: "generate_mapping_report"
+      name: "生成映射报告"
+      rule: "记录源字段、标准字段、转换规则、默认值、缺省能力、扩展字段和无法直接映射的业务差异。"
+    - id: "validate_closure"
+      name: "执行闭环校验"
+      rule: "检查主外键、时间空间、工艺闭环、BOM/齐套闭环、产能闭环和结果回写合同。"
+    - id: "consume_by_model"
+      name: "进入模型消费"
+      rule: "只有通过映射和校验的数据，才能进入 BusinessDataWrapper、engine adapter 或 GOCK DecisionLayer。"
+
+scenario_guidance:
+  master_production_plan:
+    emphasize:
+      - "demand"
+      - "capacity"
+      - "inventory_limit"
+      - "kitting_information"
+      - "planning_result"
+    preferred_reference_database: "DataSets/StampingWorkshop/data.db"
+  job_scheduling:
+    emphasize:
+      - "process"
+      - "process_adaptor"
+      - "workcenter.station_count"
+      - "property_i.is_key"
+      - "planning_result.value_1/value_2"
+    preferred_reference_database: "DataSets/InjectionMoldingWorkshop/data.db"
+  procurement_planning:
+    emphasize:
+      - "material"
+      - "ingredient"
+      - "kitting_information"
+      - "vendor"
+  capacity_planning:
+    emphasize:
+      - "time_unit"
+      - "capacity"
+      - "workcenter"
+      - "process_adaptor.processing_time"
+  collaborative_planning:
+    emphasize:
+      - "shared semantic scenario"
+      - "consistent time_unit"
+      - "consistent product/process/material spaces"
+
+machine_readable_notes:
+  yaml_profile: "YAML 1.2 compatible subset"
+  parser_expectation: "机器读取时应把 entities.*.fields、foreign_key、validation_rules 作为主要结构化入口。"
+  markdown_role: "Markdown 负责解释业务语义、设计逻辑、样例价值和扩展思路。"
+  yaml_role: "YAML 负责字段字典、主外键、必填性、别名、校验规则和自动处理入口。"

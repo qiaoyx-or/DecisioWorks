@@ -1,0 +1,5 @@
+resource_id,resource_type,shift_pattern
+PRESS-LINE-100T,stamping press,single_shift
+PRESS-LINE-200T,stamping press,two_shift
+PRESS-LINE-400T,stamping press,long_short_shift
+DEBURR-CELL-01,deburr cell,single_shift

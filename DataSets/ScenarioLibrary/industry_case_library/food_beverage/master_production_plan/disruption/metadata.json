@@ -1,0 +1,18 @@
+{
+  "industry_id": "food_beverage",
+  "industry_name": "食品饮料",
+  "business_type_id": "master_production_plan",
+  "business_type_name": "主生产计划",
+  "variant_id": "disruption",
+  "variant_name": "扰动冲击",
+  "data_type": "synthetic",
+  "row_counts": {
+    "products.csv": 8,
+    "periods.csv": 12,
+    "sales_orders.csv": 32,
+    "demand_forecast.csv": 96,
+    "finished_goods_inventory.csv": 8,
+    "family_capacity.csv": 60,
+    "mps_plan_baseline.csv": 96
+  }
+}

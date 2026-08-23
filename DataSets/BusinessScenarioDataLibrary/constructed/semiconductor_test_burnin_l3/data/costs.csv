@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+IC-AUTO-Q100,0.2,6.0,60.0
+IC-CONSUMER-HV,0.2,6.0,60.0
+IC-SENSOR-LP,0.2,6.0,60.0
+IC-MCU-SAFETY,0.2,6.0,60.0

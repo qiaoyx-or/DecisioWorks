@@ -1,0 +1,13 @@
+machine_id,workcenter_id,status,parallel_capacity
+BC-COATING-M1,BC-COATING,available,1
+BC-COATING-M2,BC-COATING,available,1
+BC-COATING-M3,BC-COATING,available,1
+BC-WINDING-M1,BC-WINDING,available,1
+BC-WINDING-M2,BC-WINDING,available,1
+BC-WINDING-M3,BC-WINDING,available,1
+BC-FORMATION-M1,BC-FORMATION,available,2
+BC-FORMATION-M2,BC-FORMATION,available,2
+BC-AGING-M1,BC-AGING,available,1
+BC-AGING-M2,BC-AGING,available,1
+BC-MODULE-ASM-M1,BC-MODULE-ASM,available,1
+BC-MODULE-ASM-M2,BC-MODULE-ASM,available,1

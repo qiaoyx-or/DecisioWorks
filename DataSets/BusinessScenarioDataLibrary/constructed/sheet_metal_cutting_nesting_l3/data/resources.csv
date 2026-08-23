@@ -1,0 +1,4 @@
+resource_id,resource_type,shift_pattern
+LASER-CUT-01,laser cutting,two_shift
+PUNCH-01,punching,two_shift
+DEBURR-01,deburring,one_shift

@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+CAP-WHITE-38,1,1,28
+CAP-BLUE-38,1,1,35
+BOX-CLEAR-250,1,1,45
+BOX-BLACK-250,1,1,52

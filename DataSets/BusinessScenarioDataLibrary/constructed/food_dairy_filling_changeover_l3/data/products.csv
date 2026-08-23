@@ -1,0 +1,6 @@
+product_id,product_name,product_family,stage,customer_type
+MILK-1L-WHOLE,Whole milk 1L,milk,filling,retail
+MILK-1L-LOWFAT,Low-fat milk 1L,milk,filling,retail
+YOGURT-500G-PLAIN,Plain yogurt 500g,yogurt,filling,retail
+YOGURT-500G-FRUIT,Fruit yogurt 500g,yogurt,filling,retail
+CREAM-250ML,Cream 250ml,cream,filling,food_service

@@ -1,0 +1,5 @@
+product_id,holding_cost,backorder_cost,setup_cost
+PANEL-AL-1200,1.6,14.0,95.0
+PANEL-SS-900,1.6,14.0,95.0
+BRACKET-GALV-300,1.6,14.0,95.0
+DOOR-SKIN-AL,1.6,14.0,95.0

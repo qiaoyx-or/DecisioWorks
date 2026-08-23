@@ -1,0 +1,5 @@
+product_id,min_lot,lot_multiple,setup_minutes
+KIT-IV-ADULT,60,30,120
+KIT-IV-PED,60,30,120
+TRAY-ORTHO-SMALL,60,30,75
+TRAY-ORTHO-LARGE,60,30,75

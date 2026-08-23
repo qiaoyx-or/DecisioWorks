@@ -1,0 +1,4 @@
+machine_id,machine_type,daily_minutes
+ROLL_FORM_1,roll_forming,480
+ROLL_FORM_2,roll_forming,420
+CUT_LINE_1,cutting,360

@@ -1,0 +1,5 @@
+product_id,product_name,product_family,property_2,property_3,priority,units_per_hour,setup_minutes,resource_family,demand_bias
+CTRL-PCBA-A,Control PCBA A,pcba,smt,high_mix,1,90,25,SMT,18
+SENSOR-PCBA-B,Sensor PCBA B,pcba,smt,fine_pitch,1,75,32,SMT,
+POWER-MODULE-C,Power module C,module,assembly,thermal,2,50,40,ASSY,
+IOT-GATEWAY-D,IoT gateway D,gateway,assembly,box_build,2,45,45,ASSY,

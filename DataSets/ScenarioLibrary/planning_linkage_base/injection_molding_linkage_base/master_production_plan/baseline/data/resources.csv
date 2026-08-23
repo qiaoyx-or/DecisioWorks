@@ -1,0 +1,4 @@
+resource_id,resource_type,base_capacity,station_count
+INJ-CELL-1,injection molding,1280,4
+INJ-CELL-2,injection molding,1180,4
+PACK-LINE-1,packing,900,

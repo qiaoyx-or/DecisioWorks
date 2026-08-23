@@ -1,0 +1,17 @@
+job_id,product_id,due_period,due_time_hour,quantity,priority,customer_id,order_type
+SCH-0001,CTRL-PCBA-A,W01,2,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0002,SENSOR-PCBA-B,W01,4,1,1,CUSTOMER-A,released_local_sequence_job
+SCH-0003,POWER-MODULE-C,W01,6,2,2,CUSTOMER-A,released_local_sequence_job
+SCH-0004,IOT-GATEWAY-D,W01,8,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0005,CTRL-PCBA-A,W02,10,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0006,SENSOR-PCBA-B,W02,12,1,1,CUSTOMER-A,released_local_sequence_job
+SCH-0007,POWER-MODULE-C,W02,14,2,2,CUSTOMER-A,released_local_sequence_job
+SCH-0008,IOT-GATEWAY-D,W02,16,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0009,CTRL-PCBA-A,W03,18,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0010,SENSOR-PCBA-B,W03,20,1,1,CUSTOMER-A,released_local_sequence_job
+SCH-0011,POWER-MODULE-C,W03,22,2,2,CUSTOMER-A,released_local_sequence_job
+SCH-0012,IOT-GATEWAY-D,W03,24,1,2,CUSTOMER-A,released_local_sequence_job
+SCH-0013,CTRL-PCBA-A,W04,26,2,1,CUSTOMER-A,released_local_sequence_job
+SCH-0014,SENSOR-PCBA-B,W04,28,1,1,CUSTOMER-A,released_local_sequence_job
+SCH-0015,POWER-MODULE-C,W04,30,2,2,CUSTOMER-A,released_local_sequence_job
+SCH-0016,IOT-GATEWAY-D,W04,32,1,2,CUSTOMER-A,released_local_sequence_job

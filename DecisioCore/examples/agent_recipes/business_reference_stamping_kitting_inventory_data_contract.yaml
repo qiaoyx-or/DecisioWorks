@@ -1,0 +1,31 @@
+recipe_version: "1.0"
+name: "business_reference_stamping_kitting_inventory_data_contract"
+purpose: "Load StampingWorkshop-derived kitting/inventory pressure reference variant through the data-acquisition contract."
+
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+
+pipeline:
+  - "data_acquisition"
+
+context:
+  inputs:
+    data_acquisition:
+      source: "DataSets/BusinessScenarioDataLibrary/constructed/reference_stamping_kitting_inventory_variant_l3/data"
+      source_type: "csv_folder"
+      validate: contract
+  metadata:
+    capability_boundary:
+      business_type: "reference_stamping_kitting_variant"
+      dataset: "reference_stamping_kitting_inventory_variant_l3"
+      status: "data_contract_only"
+      artifact_type: "reference_variant_business_sample"
+      note: "Stamping reference variant with reduced workcenters, stronger material kitting and inventory pressure."
+
+expected_outputs:
+  - "ctx.derived.business_data"
+  - "runtime enters data_acquisition only; no production engine is created"
+
+safety:
+  write_database: false
+  note: "Reference variant data stays read-only; the frozen StampingWorkshop database is not modified."
