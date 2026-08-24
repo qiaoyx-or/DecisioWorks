@@ -15,7 +15,5 @@ DecisioWorks 是面向制造业生产决策的可运行工具包，覆盖标准�
 - web_cockpit：能力展示与本地运行入口。
 - 受保护计算内核及配套授权运行组件。
 - 数据策略：`solver_ready`；随包数据：共 147 个完整 SolverReady 数据集，详见 Web 场景目录与发行清单。
-- 随包数据仅保留验证报告明确具备建模与求解入口、且交付材料完整的 SolverReady 数据集。
-- 授权签发私钥、发行端签名材料、客户授权和授权申请文件均不进入发行包。
 
 详细步骤见 [QUICK_START.md](QUICK_START.md)，授权边界见 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)，开发扩展见 [docs/README.md](docs/README.md)。
