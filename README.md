@@ -2,6 +2,8 @@
 
 DecisioWorks 是面向制造业生产决策的可运行工具包，覆盖标准化数据接入、业务建模、能力编排、目标治理、受控求解、结果分析与计划联动。商业版以目录形式交付，DecisioCore 与 Web 驾驶舱以源码提供，受保护计算内核以独立运行组件提供。
 
+产品主页：[https://qiaoyx-or.github.io/production-decision-sandbox/](https://qiaoyx-or.github.io/production-decision-sandbox/)
+
 ## 快速入口
 
 1. 准备 Linux x86_64、Python 3.11 或 3.12 环境，并安装 `requirements.txt`。
