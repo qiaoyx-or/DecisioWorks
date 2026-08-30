@@ -1,21 +1,23 @@
-# DecisioWorks 商业版 v1.4.0
+# DecisioWorks Commercial Edition v1.4.0
 
-DecisioWorks 是面向制造业生产决策的可运行工具包，覆盖标准化数据接入、业务建模、能力编排、目标治理、受控求解、结果分析与计划联动。商业版以目录形式交付，DecisioCore 与 Web 驾驶舱以源码提供，受保护计算内核以独立运行组件提供。
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-产品主页：[https://qiaoyx-or.github.io/production-decision-sandbox/](https://qiaoyx-or.github.io/production-decision-sandbox/)
+DecisioWorks is a runnable toolkit for manufacturing production decisions. It covers standardized data integration, business modeling, capability orchestration, objective governance, controlled solving, result analysis, and planning linkage. The commercial edition is delivered as a directory package. DecisioCore and the Web Cockpit are provided as source code, while the protected computational kernel is supplied as an independent runtime component.
 
-## 快速入口
+Product homepage: [https://qiaoyx-or.github.io/production-decision-sandbox/](https://qiaoyx-or.github.io/production-decision-sandbox/)
 
-1. 准备 Linux x86_64、Python 3.11 或 3.12 环境，并安装 `requirements.txt`。
-2. 将合法 `license.rkey` 放到发行目录根部，或按部署说明挂载到该位置。
-3. 运行 `python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765`。
-4. 浏览器访问 `http://127.0.0.1:8765/`。
+## Quick Start
 
-## 发行范围
+1. Prepare a Linux x86_64 environment with Python 3.11 or 3.12, then install `requirements.txt`.
+2. Place a valid `license.rkey` in the release root, or mount it there as described in the deployment guide.
+3. Run `python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765`.
+4. Open `http://127.0.0.1:8765/` in a browser.
 
-- DecisioCore：数据接入、编排、目标、分析与计划联动源码。
-- web_cockpit：能力展示与本地运行入口。
-- 受保护计算内核及配套授权运行组件。
-- 数据策略：`solver_ready`；随包数据：共 147 个完整 SolverReady 数据集，详见 Web 场景目录与发行清单。
+## Release Contents
 
-详细步骤见 [QUICK_START.md](QUICK_START.md)，授权边界见 [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md)，开发扩展见 [docs/README.md](docs/README.md)。
+- DecisioCore source code for data integration, orchestration, objectives, analysis, and planning linkage.
+- `web_cockpit` for capability presentation and local execution.
+- The protected computational kernel and its licensed runtime components.
+- Data policy: `solver_ready`; the package contains 147 complete SolverReady datasets. See the Web scenario catalog and release manifest for details.
+
+See [Quick Start](en/QUICK_START.md) for setup, [Commercial License](en/COMMERCIAL-LICENSE.md) for licensing terms, and [Development Documentation](en/docs/README.md) for extension guidance. The complete English documentation set is available under [`en/`](en/README.md).

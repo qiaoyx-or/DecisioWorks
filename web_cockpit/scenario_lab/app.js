@@ -834,7 +834,7 @@ async function init() {
     $("#evidenceToggle").setAttribute("aria-expanded", "false");
   }
   try {
-    const response = await fetch("data/catalog.json", {cache: "no-store"});
+    const response = await fetch(`${window.DW_ASSET_BASE || ""}data/catalog.json`, {cache: "no-store"});
     state.catalog = await readJson(response, "场景目录");
     render();
     await detectApi();

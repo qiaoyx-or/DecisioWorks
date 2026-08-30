@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Copyright (C) 2024-2026 DecisioWorks (Qiaoyuxuan). All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DecisioWorks capability cockpit for manufacturing production-decision scenarios, data, orchestration, optimization, and feedback.">
+  <title>DecisioWorks Capability Cockpit</title>
+  <link rel="icon" type="image/png" href="../scenario_lab/assets/decisioworks-logo.png">
+  <link rel="stylesheet" href="../styles.css?v=20260829-i18n">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Capability Cockpit · Global View</p>
+      <h1>DecisioWorks Capability Cockpit</h1>
+      <p class="hero-text">Explore capability demos, manufacturing scenarios, data interfaces, governance, optimization, and runtime evidence through the Scene × Business × Model × Solver chain.</p>
+    </div>
+    <div class="hero-card">
+      <span>Current capability chain</span>
+      <strong>Scene → Data → Decision → Solve → Feedback</strong>
+      <small>Move from a business problem to a runnable, explainable, and reviewable production-decision chain.</small>
+    </div>
+  </header>
+
+  <div class="nav-shell">
+    <div class="mode-switcher" aria-label="View mode">
+      <button class="mode-button" id="commercialModeButton" type="button">Capability Demo</button>
+      <button class="mode-button" id="cockpitModeButton" type="button">Engineering Cockpit</button>
+    </div>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary task domains"></nav>
+    <nav class="site-nav" id="siteNav" aria-label="Current task domain"></nav>
+    <a class="scenario-lab-launch" href="/en/scenario_lab/" title="Open the Production Decision Scenario Lab"><span aria-hidden="true">▦</span> Scenario Lab</a>
+    <a class="language-switch" href="/" lang="zh-CN" title="切换到中文" aria-label="切换到中文">中</a>
+    <details class="theme-menu">
+      <summary title="Change display style" aria-label="Change display style">Display</summary>
+      <div class="theme-switcher" aria-label="Display style">
+        <button class="theme-button" data-theme="light" title="Light workbench">Light</button>
+        <button class="theme-button" data-theme="dark" title="Dark cockpit">Dark</button>
+        <button class="theme-button" data-theme="factory" title="Compact industrial style">Industrial</button>
+      </div>
+    </details>
+  </div>
+
+  <main>
+    <section class="summary-grid" id="summaryGrid" aria-label="Capability roadmap"></section>
+    <section id="sectionContent"></section>
+  </main>
+
+  <footer>
+    <span>DecisioWorks · Capability Cockpit</span>
+    <span>Sources: public engineering artifacts from README, Docs, DataSets, DecisioCore, and web_cockpit</span>
+  </footer>
+
+  <script>window.DW_ASSET_BASE = "../";</script>
+  <script src="../i18n-en.js?v=20260829-i18n"></script>
+  <script src="../app.js?v=20260829-i18n"></script>
+</body>
+</html>

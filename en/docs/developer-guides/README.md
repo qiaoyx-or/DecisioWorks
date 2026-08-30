@@ -1,0 +1,75 @@
+# DecisioWorks Developer Guide
+
+This directory is for developers, implementation partners, and AI Agents that integrate, orchestrate, or extend DecisioWorks. The guides follow the current DecisioCore implementation and explain how business data, standard actions, capability nodes, and execution modes form a runnable production-decision chain.
+
+## 1. Reading Path
+
+| Goal | Start with | Continue with |
+|---|---|---|
+| Understand how a decision chain runs | `standard-actions-and-execution.md` | `recipe-authoring-guide.md` |
+| Write or modify a YAML recipe | `recipe-authoring-guide.md` | `standard-actions-and-execution.md` |
+| Add an industry capability or replace an implementation | `capability-extension-guide.md` | `standard-actions-and-execution.md` |
+| Integrate business data | Minimal runnable recipe in `recipe-authoring-guide.md` | `../../DecisioCore/examples/agent_recipes/` |
+| Configure production planning or scheduling | `recipe-authoring-guide.md` | `../../DecisioCore/examples/agent_recipes/` |
+| Understand objectives and operational rules | Objective configuration in `recipe-authoring-guide.md` | `capability-extension-guide.md` |
+
+## 2. Core Guides
+
+### 2.1 Standard Actions and Execution Orchestration
+
+Describes `DecisionContext`, `ActionResult`, standard-action contracts, and Pipeline, DAG, and FSM execution modes.
+
+### 2.2 Capability-Orchestration Recipe Authoring
+
+Describes recipe fields including `register`, `pipeline`, `context`, `expected_outputs`, and `safety`, with acceptance methods for planning, scheduling, and linkage recipes.
+
+### 2.3 Capability Registration and Plug-in Extension
+
+Describes how handlers register to standard actions, how implementations are selected by priority, how structured results are returned, and which catalogs, recipes, contracts, and tests must accompany a capability.
+
+## 3. Development Entry Points
+
+Stable imports:
+
+```python
+from standard_action_api import DecisionContext, StandardActionType
+from toolkit import create_standard_engine
+```
+
+Recipe entry points:
+
+```python
+from examples.recipe_loader import (
+    context_from_recipe,
+    load_recipe,
+    pipeline_from_recipe,
+    register_recipe_capabilities,
+)
+```
+
+Machine-readable catalogs:
+
+- `DecisioCore/action_contracts.yaml`: standard-action inputs, outputs, and failure conditions.
+- `DecisioCore/capabilities.yaml`: registrable capabilities, action mappings, and concepts.
+- `DecisioCore/examples/agent_recipes/`: executable intent templates.
+- Included samples and Web health checks: interface behavior and regression tests.
+
+## 4. Common Boundaries
+
+1. Business orchestration calls standard actions and the capability registry, not underlying solver implementations directly.
+2. Write reusable intermediate data to `ctx.derived`, constraints to `ctx.constraints`, and candidates to `ctx.solutions`.
+3. Capability failures return `ActionResult.failed`; executors produce the unified error record.
+4. Database write-back is disabled by default. Persistence requires an explicitly configured, separate result file.
+5. `disturbance_detection` and `collaborative_reconstruction` remain planned actions and must not be presented as implemented delivery capabilities.
+6. The standardized data interface carries structural constraints. Explicit orchestration carries rule constraints and strategy controls; do not duplicate stable business facts in recipes.
+
+## 5. Minimum Validation
+
+Develop and validate in an independent copy of the commercial release. Confirm that the operating system, CPU architecture, Python version, runtime components, and license match. Do not test directly in a running production deployment.
+
+```bash
+python3 -m compileall -q DecisioCore web_cockpit
+python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765
+```
+
+For recipes that perform real solving, run the target recipe in the deployment environment with a valid commercial license. Check `best_solution`, analysis results, action history, and authorization status before deploying the validated extension.

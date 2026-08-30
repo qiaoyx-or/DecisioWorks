@@ -1631,7 +1631,7 @@ function renderDatasetDetail(dataset) {
 
 async function boot() {
   try {
-    const response = await fetch("data/dataset_bundle.json", { cache: "no-store" });
+    const response = await fetch(`${window.DW_ASSET_BASE || ""}data/dataset_bundle.json`, { cache: "no-store" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     state.bundle = await response.json();
     state.selectedSectionId = availableSectionId(state.bundle, sectionIdFromHash());

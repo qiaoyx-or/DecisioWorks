@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Copyright (C) 2024-2026 DecisioWorks (Qiaoyuxuan). All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DecisioWorks learning-oriented scenario lab for data inspection, baseline solving, re-solving, and planning linkage.">
+  <title>DecisioWorks Production Decision Scenario Lab</title>
+  <link rel="icon" type="image/png" href="../../scenario_lab/assets/decisioworks-logo.png">
+  <link rel="stylesheet" href="../../scenario_lab/styles.css?v=20260829-i18n">
+</head>
+<body class="evidence-collapsed">
+  <header class="lab-header">
+    <a class="brand" href="/en/" aria-label="Back to DecisioWorks Capability Cockpit"><span><strong>DecisioWorks</strong><small>Production Decision Scenario Lab</small></span></a>
+    <div class="scenario-switch" id="scenarioSwitch" aria-label="Select a learning scenario"></div>
+    <div class="header-actions">
+      <span class="api-state" id="apiState"><i></i>Checking solver service</span>
+      <a class="icon-button language-switch" href="/scenario_lab/" lang="zh-CN" title="切换到中文" aria-label="切换到中文">中</a>
+      <button class="icon-button lesson-toggle" id="lessonToggle" type="button" title="Collapse or expand the learning path" aria-label="Collapse or expand the learning path" aria-expanded="true">Path</button>
+      <button class="icon-button" id="evidenceToggle" type="button" title="Expand or collapse run evidence" aria-label="Expand or collapse run evidence" aria-expanded="true">≡</button>
+      <a class="icon-button" href="/en/" title="Back to Capability Cockpit" aria-label="Back to Capability Cockpit">←</a>
+    </div>
+  </header>
+
+  <div class="lab-layout">
+    <aside class="lesson-rail" aria-label="Learning steps">
+      <div class="rail-heading"><span>Learning Path</span><strong id="lessonProgress">1 / 6</strong></div>
+      <nav id="lessonNav"></nav>
+      <div class="rail-note"><strong>Production Path</strong><p>Page data comes from the sample data.db; results are produced by the local DecisioCore orchestration pipeline.</p></div>
+    </aside>
+    <main class="lab-main">
+      <section class="scene-banner" id="sceneBanner"></section>
+      <section class="lesson-content" id="lessonContent" aria-live="polite"></section>
+    </main>
+    <aside class="evidence-panel" id="evidencePanel">
+      <div class="evidence-heading">
+        <div><span>Run Evidence</span><strong id="evidenceTitle">Not run yet</strong></div>
+        <div class="evidence-actions"><span class="evidence-badge" id="evidenceBadge">WAITING</span><button class="evidence-close" id="evidenceClose" type="button" title="Collapse run evidence" aria-label="Collapse run evidence">×</button></div>
+      </div>
+      <div class="evidence-body" id="evidenceBody"><div class="empty-state compact"><strong>Run the baseline first</strong><p>Standard actions, runtime, solve summary, linkage signals, and raw evidence links will appear here.</p></div></div>
+    </aside>
+  </div>
+
+  <div class="field-tooltip" id="fieldTooltip" role="tooltip" aria-hidden="true" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>window.DW_ASSET_BASE = "../../scenario_lab/";</script>
+  <script src="../../i18n-en.js?v=20260829-i18n"></script>
+  <script src="../../scenario_lab/app.js?v=20260829-i18n"></script>
+</body>
+</html>

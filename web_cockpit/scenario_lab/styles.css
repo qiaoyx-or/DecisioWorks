@@ -157,6 +157,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .icon-button:hover { border-color: var(--blue); color: var(--blue); }
 
+.header-actions .language-switch {
+  width: 42px;
+  min-width: 42px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+html[lang="en"] #evidenceToggle::after { content: "Evidence"; }
+
 #evidenceToggle {
   width: auto;
   min-width: 104px;

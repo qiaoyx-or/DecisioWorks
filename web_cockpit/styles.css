@@ -128,10 +128,10 @@ h4 { margin: 1rem 0 0.4rem; }
   top: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto auto minmax(0, 1fr);
   grid-template-areas:
-    "mode lab theme"
-    "nav nav nav";
+    "mode lab language theme"
+    "nav nav nav nav";
   gap: 0.55rem 0.75rem;
   align-items: center;
   padding: 0.65rem min(5vw, 4rem);
@@ -207,6 +207,29 @@ h4 { margin: 1rem 0 0.4rem; }
   background: var(--primary);
   color: #fff;
   outline: 2px solid color-mix(in srgb, var(--primary), #fff 30%);
+  outline-offset: 2px;
+}
+
+.language-switch {
+  grid-area: language;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.7rem;
+  min-height: 2.45rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 900;
+  text-decoration: none;
+}
+
+.language-switch:hover,
+.language-switch:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: 2px solid color-mix(in srgb, var(--primary), #fff 42%);
   outline-offset: 2px;
 }
 
@@ -1473,8 +1496,8 @@ body.commercial-mode .site-nav {
   display: none;
 }
 body.commercial-mode .nav-shell {
-  grid-template-columns: auto auto minmax(0, 1fr);
-  grid-template-areas: "mode lab theme";
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "mode lab language theme";
 }
 body.commercial-mode main {
   padding-top: 0.5rem;
@@ -2080,10 +2103,10 @@ body.commercial-mode main {
 
 /* 2026-08 workbench navigation and runnable evidence layout. */
 .nav-shell {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "mode lab primary theme"
-    "nav nav nav nav";
+    "mode lab language primary theme"
+    "nav nav nav nav nav";
 }
 
 .primary-nav {
@@ -2169,8 +2192,8 @@ body.commercial-mode main {
 .summary-grid[hidden] { display: none !important; }
 
 body.commercial-mode .nav-shell {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  grid-template-areas: "mode lab primary theme";
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "mode lab language theme";
 }
 
 body.commercial-mode .primary-nav,
@@ -2245,12 +2268,15 @@ body.commercial-mode .site-nav { display: none; }
 @media (max-width: 1120px) {
   .nav-shell,
   body.commercial-mode .nav-shell {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "mode primary theme"
-      "lab nav nav";
+      "mode language primary theme"
+      "lab nav nav nav";
   }
-  body.commercial-mode .nav-shell { grid-template-areas: "mode lab theme"; }
+  body.commercial-mode .nav-shell {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "mode lab language theme";
+  }
   .commercial-demo-journey { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .commercial-context-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .commercial-context-bar > div:nth-child(3) { border-right: 0; }
@@ -2260,14 +2286,18 @@ body.commercial-mode .site-nav { display: none; }
 @media (max-width: 720px) {
   .nav-shell,
   body.commercial-mode .nav-shell {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "mode theme"
-      "lab lab"
-      "primary primary"
-      "nav nav";
+      "mode language theme"
+      "lab lab lab"
+      "primary primary primary"
+      "nav nav nav";
   }
-  body.commercial-mode .nav-shell { grid-template-areas: "mode theme" "lab lab"; }
+  body.commercial-mode .nav-shell {
+    grid-template-areas:
+      "mode language theme"
+      "lab lab lab";
+  }
   .primary-nav { justify-content: flex-start; }
   .site-nav { justify-content: flex-start; }
   .site-nav .nav-group { grid-template-columns: 1fr; }
@@ -2292,17 +2322,17 @@ main {
 @media (max-width: 900px) {
   .nav-shell,
   body.commercial-mode .nav-shell {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "mode theme"
-      "lab lab"
-      "primary primary"
-      "nav nav";
+      "mode language theme"
+      "lab lab lab"
+      "primary primary primary"
+      "nav nav nav";
   }
   body.commercial-mode .nav-shell {
     grid-template-areas:
-      "mode theme"
-      "lab lab";
+      "mode language theme"
+      "lab lab lab";
   }
   .scenario-lab-launch { justify-self: start; }
   .site-nav { width: 100%; }
@@ -2317,6 +2347,7 @@ main {
     grid-template-areas:
       "mode"
       "lab"
+      "language"
       "theme"
       "primary"
       "nav";
@@ -2326,6 +2357,7 @@ main {
     grid-template-areas:
       "mode"
       "lab"
+      "language"
       "theme";
   }
   .mode-switcher,
