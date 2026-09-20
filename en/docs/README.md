@@ -3,7 +3,7 @@
 - [Quick Start](../QUICK_START.md)
 - [Commercial License Notice](../COMMERCIAL-LICENSE.md)
 - [Support and Issue Reporting](../SUPPORT.md)
-- [Release Validation](../VALIDATION.md)
+- [Deployment Validation and Acceptance](../VALIDATION.md)
 - [Data Interface and Integration](commercial-edition/data-interface-and-integration.md)
 - [Capability Chain and Standard Actions](commercial-edition/capability-chain-and-standard-actions.md)
 - [Objective System and Operational Rule Control](commercial-edition/objective-and-marginal-control.md)

@@ -9,9 +9,9 @@ Product homepage: [https://qiaoyx-or.github.io/production-decision-sandbox/](htt
 ## Quick Start
 
 1. Prepare a Linux x86_64 environment with Python 3.11 or 3.12, then install `requirements.txt`.
-2. Place a valid `license.rkey` in the release root, or mount it there as described in the deployment guide.
-3. Run `python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765`.
-4. Open `http://127.0.0.1:8765/` in a browser.
+2. From the release root, run `python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765`.
+3. Open `http://127.0.0.1:8765/`. For a first license, generate a request through the Web Cockpit as described in [Quick Start](en/QUICK_START.md).
+4. Place the issued `license.rkey` in the release root, restart the Web service, check the license status and run an included scenario. Docker setup has its own request and mounting steps in Quick Start.
 
 ## Release Contents
 
@@ -20,4 +20,4 @@ Product homepage: [https://qiaoyx-or.github.io/production-decision-sandbox/](htt
 - The protected computational kernel and its licensed runtime components.
 - Data policy: `solver_ready`; the package contains 147 complete SolverReady datasets. See the Web scenario catalog and release manifest for details.
 
-See [Quick Start](en/QUICK_START.md) for setup, [Commercial License](en/COMMERCIAL-LICENSE.md) for licensing terms, and [Development Documentation](en/docs/README.md) for extension guidance. The complete English documentation set is available under [`en/`](en/README.md).
+See [Quick Start](en/QUICK_START.md) for setup, [Commercial License](en/COMMERCIAL-LICENSE.md) for licensing terms, and [Development Documentation](en/docs/README.md) for extension guidance. English documentation is available under [`en/`](en/README.md); the guide index also links to detailed API references and identifies their language.

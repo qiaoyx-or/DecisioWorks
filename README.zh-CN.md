@@ -9,9 +9,9 @@ DecisioWorks 是面向制造业生产决策的可运行工具包，覆盖标准�
 ## 快速入口
 
 1. 准备 Linux x86_64、Python 3.11 或 3.12 环境，并安装 `requirements.txt`。
-2. 将合法 `license.rkey` 放到发行目录根部，或按部署说明挂载到该位置。
-3. 运行 `python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765`。
-4. 浏览器访问 `http://127.0.0.1:8765/`。
+2. 在发行包根目录运行 `python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765`。
+3. 浏览器访问 `http://127.0.0.1:8765/`。首次申请授权时，按[快速使用](QUICK_START.md)通过 Web 驾驶舱生成申请文件。
+4. 将收到的 `license.rkey` 放在发行包根目录，重启 Web 服务，检查授权状态并运行随包场景。Docker 部署的申请与挂载步骤见快速使用文档。
 
 ## 发行范围
 

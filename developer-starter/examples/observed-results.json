@@ -1,0 +1,144 @@
+{
+  "date": "2026-09-20",
+  "environment": "WSL Linux Python 3.12.3 / OR-Tools 9.14.6206",
+  "public_results": [
+    {
+      "scenario": "planning",
+      "label": "Stamping planning baseline",
+      "result_rows": 66,
+      "metrics": {
+        "fulfilment_rate": {
+          "value": 1.0,
+          "unit": "ratio"
+        },
+        "final_shortage_quantity": {
+          "value": 0.0,
+          "unit": "quantity"
+        },
+        "cumulative_shortage_quantity": {
+          "value": 2104.0,
+          "unit": "quantity_period_sum"
+        },
+        "processing_load": {
+          "value": 371588.48041353724,
+          "unit": "dataset_base_time"
+        },
+        "overload_quantity": {
+          "value": 0.0,
+          "unit": "dataset_base_time"
+        },
+        "overloaded_cells": {
+          "value": 0,
+          "unit": "cells"
+        }
+      },
+      "objective_audit_status": "partial_verified",
+      "elapsed_seconds": 9.924
+    },
+    {
+      "scenario": "planning",
+      "label": "Stamping planning with a lower waittime weight",
+      "result_rows": 66,
+      "metrics": {
+        "fulfilment_rate": {
+          "value": 1.0,
+          "unit": "ratio"
+        },
+        "final_shortage_quantity": {
+          "value": 0.0,
+          "unit": "quantity"
+        },
+        "cumulative_shortage_quantity": {
+          "value": 2104.0,
+          "unit": "quantity_period_sum"
+        },
+        "processing_load": {
+          "value": 371588.48041353724,
+          "unit": "dataset_base_time"
+        },
+        "overload_quantity": {
+          "value": 0.0,
+          "unit": "dataset_base_time"
+        },
+        "overloaded_cells": {
+          "value": 0,
+          "unit": "cells"
+        }
+      },
+      "objective_audit_status": "partial_verified",
+      "elapsed_seconds": 15.55
+    },
+    {
+      "scenario": "scheduling",
+      "label": "Injection molding sequence baseline",
+      "result_rows": 120,
+      "metrics": {
+        "sequence_changes": {
+          "value": 43,
+          "unit": "count"
+        },
+        "sequence_product_to_product_changes": {
+          "value": 30,
+          "unit": "count"
+        },
+        "sequence_empty_transitions": {
+          "value": 13,
+          "unit": "count"
+        },
+        "circular_changes": {
+          "value": 8,
+          "unit": "count"
+        },
+        "circular_product_to_product_changes": {
+          "value": 2,
+          "unit": "count"
+        },
+        "circular_empty_transitions": {
+          "value": 6,
+          "unit": "count"
+        }
+      },
+      "objective_audit_status": "passed",
+      "elapsed_seconds": 62.921
+    },
+    {
+      "scenario": "scheduling",
+      "label": "Injection molding with a higher color-change weight",
+      "result_rows": 120,
+      "metrics": {
+        "sequence_changes": {
+          "value": 38,
+          "unit": "count"
+        },
+        "sequence_product_to_product_changes": {
+          "value": 7,
+          "unit": "count"
+        },
+        "sequence_empty_transitions": {
+          "value": 31,
+          "unit": "count"
+        },
+        "circular_changes": {
+          "value": 35,
+          "unit": "count"
+        },
+        "circular_product_to_product_changes": {
+          "value": 14,
+          "unit": "count"
+        },
+        "circular_empty_transitions": {
+          "value": 21,
+          "unit": "count"
+        }
+      },
+      "objective_audit_status": "passed",
+      "elapsed_seconds": 63.323
+    }
+  ],
+  "input_database_sha256": {
+    "StampingWorkshop": "ba953dfdc5b3dada6a5aa59853a07660f16bccd05527991da6391d05368fde44",
+    "InjectionMoldingWorkshop": "c12045995860fde48955f9c7b6b5b3b6689509c7a81918214f420bc395a9201d"
+  },
+  "input_databases_unchanged": true,
+  "interpretation": "Observed sample runs, not guaranteed outcomes. Review audit status and business criteria."
+}

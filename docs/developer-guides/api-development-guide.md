@@ -38,7 +38,7 @@ python -c "from toolkit import create_standard_engine; print('DecisioCore ready'
 
 该检查同时覆盖主要入口与受控运行组件的导入。`toolkit`、内置业务能力、`ai_toolkit` 都可能在导入阶段加载运行组件，错误应按发行包、依赖、Python ABI、授权和工作目录逐项排查。
 
-当前模块使用 `from core...` 等顶层导入，统一将 `DecisioCore` 加入路径，避免混合 `core` 与 `DecisioCore.core` 两套模块身份。仅学习轻量编排时，保留 `standard_action_api` 在 `execution.engine` 之前的导入顺序；此版本反向导入可能触发循环依赖。
+模块使用 `from core...` 等顶层导入，统一将 `DecisioCore` 加入路径，保持模块身份一致。仅使用轻量编排时，按示例先导入 `standard_action_api`，再导入 `execution.engine`。
 
 ## 3. 首次使用：直接运行已有能力
 
@@ -150,7 +150,7 @@ print(ctx.derived["production_analysis"]["planning"]["demand"])
 2. 数据 hash 一致，配置差异正是本轮想比较的项目。
 3. 结果记录与分析存在，实际归一化参数和目标权重符合预期。
 4. 分别检查期末满足、逐期偏差、超载、空闲或切换方向。
-5. 检查审计状态，保留未验证项，不把部分通过显示为全部通过。
+5. 结合审计明细核对目标材料、有效权重与业务计算口径，按应用的验收标准评估结果。
 
 权重变化不保证计划一定变化：可能原计划仍合适，也可能被调整的材料本轮为 0。不同权重下的加权总分不能直接当作同口径收益比较。有限时长也不能自动作为全局最优证明。
 

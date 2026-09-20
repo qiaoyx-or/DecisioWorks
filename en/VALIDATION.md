@@ -1,7 +1,9 @@
-# Release Validation
+# Deployment Validation and Acceptance
 
-This release has passed checks for directory structure, Python compilation, Web static assets and APIs, documentation links, dataset structure and engine readiness, release hygiene, and sensitive-information boundaries.
+After an initial deployment or upgrade, run an included scenario to check the environment and execution flow, then review configuration and results with your own business data. Follow [Quick Start](QUICK_START.md) for setup or use the [Developer Starter](../developer-starter/README.md) for application integration.
 
-Real-solve evidence has two forms. First, the release provider runs representative scenarios in an isolated environment with a valid commercial license to verify authorization, modeling, solving, and result analysis. Second, all other included scenarios are checked through validation reports for data relationships, recipe binding, engine entry points, and delivery completeness. If no validation license is available for a build, sample execution status is explicitly marked `skipped` in the release manifest and is not represented as a completed solve.
+1. **Environment and authorization:** confirm that the platform, Python version, runtime components and license match, then check the entry point and solver settings.
+2. **Input and configuration:** review identifiers, units, data relationships, constraint switches and objective weights; use a separate output directory.
+3. **Results and business criteria:** check action statuses and required outputs, then assess demand fulfilment, period-level deviations, resource load or changeovers against your operational requirements.
 
-At deployment, the customer must configure a valid license on the target machine, run the included samples, and complete a pre-production review with a limited scope of business data.
+Keep input snapshots, configuration, version information and results together for comparisons and upgrade reviews. See [Operations and Validation](docs/commercial-edition/operations-and-validation.md) for operating procedures and [Support](SUPPORT.md) for troubleshooting.

@@ -264,7 +264,7 @@ context:
         - {name: waittime, weight: 1, sense: min}
 ```
 
-Do not enable weight normalization by default. Use it only when the business requires it and sensitivity validation has been completed. Granular objective names must match the capability catalog and real objective materials.
+For initial integration, keep weight normalization disabled. Before enabling it, compare the effective weights and resulting plans with and without normalization. Objective names and scopes should match the capability catalog and the model's objective materials.
 
 ## 8. Planning Linkage
 

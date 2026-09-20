@@ -123,7 +123,7 @@ rows = [
 
 同时检查 `missing_objective_materials`、`unverified_objective_materials`、`material_presence_complete`、`business_reconstruction_complete`、`verified_materials_passed`、`objective_audit_status` 和 `objective_audit_passed`。
 
-冲压案例的状态为 `partial_verified`：需求偏差可以重建核对，负荷、空闲和等待的模型计算项与展示层业务指标则采用不同口径。读取结果时同时显示已核对项与未核对项，具体案例见[实际运行示例](api-worked-examples.md)。
+按材料名称读取模型计算值、权重和加权贡献，再结合业务重建指标核对计算口径。需求偏差、负荷、空闲与等待应分别解释，具体读取方法见[实际运行示例](api-worked-examples.md)。
 
 ## 4. 循环序列排程分析
 

@@ -6,6 +6,7 @@
 
 | 目标 | 建议先读 | 继续阅读 |
 |---|---|---|
+| 从完整应用示例开始接入 | [开发者接入包](../../developer-starter/README.zh-CN.md) | [配置、结果与比较](../../developer-starter/docs/reference.zh-CN.md) |
 | 从自己的程序调用 DecisioCore | [API 开发手册](api-development-guide.md) | [API 参数与返回值参考](api-reference.md) |
 | 查询入口、参数、输出与异常 | [API 参数与返回值参考](api-reference.md) | [业务参数详解](api-business-parameters.md)、[结果与错误详解](api-results-and-errors.md) |
 | 从目标、规则到反馈联动 | [模块调用示例](api-module-recipes.md) | [可执行场景示例](examples/api_walkthrough.py) |

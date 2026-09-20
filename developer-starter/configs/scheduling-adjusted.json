@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "scenario": "scheduling",
+  "label": "Injection molding with a higher color-change weight",
+  "source": "DataSets/InjectionMoldingWorkshop/data.db",
+  "time_unit_label": "dataset_base_time",
+  "solver": {"threads": 16, "time_limit": 60},
+  "objective": {"color": 1.0, "capacity": 0.1},
+  "constraints": {
+    "enable_capacity_cons": true, "enable_demand_cons": true,
+    "enable_sequence_changeover_cons": true, "enable_circular_changeover_cons": true
+  },
+  "data": {"property_mappings": {
+    "color": "property_1", "cap_type": "property_2", "container_capacity": "property_3"
+  }},
+  "scheduling": {"workcenter": 2, "sequence_length": 40, "cycle_count": 3, "apply_inventory_cons": false}
+}
