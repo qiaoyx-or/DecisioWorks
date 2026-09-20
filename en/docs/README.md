@@ -9,3 +9,6 @@
 - [Objective System and Operational Rule Control](commercial-edition/objective-and-marginal-control.md)
 - [Operations and Validation](commercial-edition/operations-and-validation.md)
 - [Developer Guides](developer-guides/README.md)
+- [Python API Manual (Chinese)](../../docs/developer-guides/api-development-guide.md)
+- [API Reference (Chinese)](../../docs/developer-guides/api-reference.md)
+- [Planning, Scheduling and Feedback Examples (Chinese)](../../docs/developer-guides/api-worked-examples.md)

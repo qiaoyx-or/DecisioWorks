@@ -1,0 +1,3067 @@
+{
+  "schema": "DecisioCore.documentation.observed_results.v1",
+  "observed_on": "2026-09-20",
+  "python": "3.12.3",
+  "dependencies": {
+    "absl-py": "2.1.0",
+    "numpy": "2.3.4",
+    "ortools": "9.14.6206",
+    "pandas": "2.2.3",
+    "pytest": "8.2.2",
+    "PyYAML": "6.0.1",
+    "setuptools": "70.0.0",
+    "SQLAlchemy": "2.0.50",
+    "treelib": "1.7.0",
+    "cryptography": "50.0.1"
+  },
+  "note": "Actual results from the supplied sample datasets. Repeated solves may produce different feasible plans.",
+  "runs": [
+    {
+      "case": "planning-adjusted",
+      "configuration": {
+        "scenario": "planning",
+        "variant": "adjusted",
+        "source": "DataSets/StampingWorkshop/data.db",
+        "constraints": {
+          "enable_capacity_cons": true,
+          "capacity_soft": true,
+          "enable_demand_cons": true,
+          "demand_cons_mode": 3,
+          "enable_kitting_cons": true,
+          "enable_inventory_cons": false,
+          "CSP": false
+        },
+        "objective": {
+          "job_bias": -0.001,
+          "waittime": 0.1
+        },
+        "solver": {
+          "threads": 16,
+          "time_limit": 60
+        },
+        "iterations": 0
+      },
+      "summary": {
+        "execution_status": "ok",
+        "scenario": "planning",
+        "variant": "adjusted",
+        "elapsed_seconds": 10.156,
+        "result_rows": 66,
+        "input_database_unchanged": true,
+        "objective_audit_status": "partial_verified",
+        "business_acceptance": "review_required",
+        "data_validation": {
+          "business_data": {
+            "mode": "engine_ready",
+            "status": "ok"
+          }
+        },
+        "action_statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "audit_record_count": 6
+      },
+      "result_example_rows": [
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 10,
+          "number": 4680.0,
+          "value_1": 0,
+          "value_2": 0,
+          "value_3": 0
+        },
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 11,
+          "number": 4680.0,
+          "value_1": 0,
+          "value_2": 0,
+          "value_3": 0
+        }
+      ],
+      "data_sha256": "ba953dfdc5b3dada6a5aa59853a07660f16bccd05527991da6391d05368fde44",
+      "analysis_excerpt": {
+        "demand": {
+          "time_unit_count": 25,
+          "product_count": 32,
+          "total_demand": 680500.0,
+          "total_output": 680500.0,
+          "fulfilled_quantity": 680500.0,
+          "fulfilment_rate": 1.0,
+          "final_shortage_quantity": 0.0,
+          "final_surplus_quantity": 0.0,
+          "final_exact_product_count": 32,
+          "period_product_shortage_cells": 5,
+          "period_product_surplus_cells": 633,
+          "cumulative_shortage_quantity": 2104.0,
+          "cumulative_surplus_quantity": 7856782.0,
+          "absolute_cumulative_bias": 7858886.0,
+          "objective_units": 7854678.0
+        },
+        "capacity": {
+          "workcenter_count": 2,
+          "time_unit_count": 25,
+          "available_capacity": 1188000.0,
+          "signed_available_capacity": 1188000.0,
+          "processing_load": 371588.48041353724,
+          "planned_load_with_setup_wait": 377080.4242420664,
+          "setup_wait_load_increment": 5491.943828529194,
+          "idle_capacity": 810919.5757579337,
+          "overload_quantity": 0.0,
+          "overloaded_cells": 0,
+          "minimum_idle_capacity": 1.0195845344569534,
+          "utilization": 0.3174077645135239,
+          "active_time_unit_count": 8,
+          "first_active_time_unit": 1,
+          "last_active_time_unit": 8,
+          "makespan_time_units": 8
+        },
+        "objective_material_audit": {
+          "job_bias": {
+            "gock_material_value": 7854678.0,
+            "weight": -0.001,
+            "weighted_contribution": -7854.678,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "observed_objective_units": 7854678.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "workload": {
+            "gock_material_value": 388300.5277158285,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "display_processing_load": 371588.48041353724,
+            "display_delta": 16712.047302291263,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK workload is an internal capacity material built from model-side process expressions. Display-layer processing_load is reconstructed from restored results and may use a different business explanation 口径。"
+          },
+          "idletime": {
+            "gock_material_value": 799699.4722841718,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "display_idle_after_solver_waittime": 816411.5195864628,
+            "display_delta": -16712.047302290914,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK idletime is an internal capacity material. Display-layer idle capacity remains an explanatory metric and is not used as strict objective-material reconstruction."
+          },
+          "waittime": {
+            "gock_material_value": 0.0,
+            "weight": 0.1,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": null,
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "idletime.by_workcenter.2": {
+            "gock_material_value": 381813.3974655138,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "workcenter": "2",
+            "display_idle_after_solver_waittime": 396192.1114344717,
+            "display_delta": -14378.71396895789,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+          },
+          "idletime.by_workcenter.3": {
+            "gock_material_value": 417886.0748186577,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "workcenter": "3",
+            "display_idle_after_solver_waittime": 420219.40815199114,
+            "display_delta": -2333.3333333334303,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+          },
+          "job_bias.by_product.1": {
+            "gock_material_value": 334410.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "1",
+            "observed_objective_units": 334410.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.10": {
+            "gock_material_value": 365820.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "10",
+            "observed_objective_units": 365820.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.11": {
+            "gock_material_value": 365820.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "11",
+            "observed_objective_units": 365820.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.12": {
+            "gock_material_value": 358232.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "12",
+            "observed_objective_units": 358232.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.13": {
+            "gock_material_value": 358232.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "13",
+            "observed_objective_units": 358232.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.14": {
+            "gock_material_value": 382984.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "14",
+            "observed_objective_units": 382984.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.15": {
+            "gock_material_value": 382984.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "15",
+            "observed_objective_units": 382984.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.16": {
+            "gock_material_value": 269864.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "16",
+            "observed_objective_units": 269864.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.17": {
+            "gock_material_value": 144416.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "17",
+            "observed_objective_units": 144416.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.18": {
+            "gock_material_value": 149680.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "18",
+            "observed_objective_units": 149680.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.19": {
+            "gock_material_value": 158340.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "19",
+            "observed_objective_units": 158340.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.2": {
+            "gock_material_value": 334410.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "2",
+            "observed_objective_units": 334410.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.20": {
+            "gock_material_value": 76440.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "20",
+            "observed_objective_units": 76440.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.21": {
+            "gock_material_value": 396480.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "21",
+            "observed_objective_units": 396480.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.22": {
+            "gock_material_value": 354240.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "22",
+            "observed_objective_units": 354240.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.23": {
+            "gock_material_value": 48100.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "23",
+            "observed_objective_units": 48100.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.24": {
+            "gock_material_value": 48100.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "24",
+            "observed_objective_units": 48100.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.25": {
+            "gock_material_value": 72500.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "25",
+            "observed_objective_units": 72500.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.26": {
+            "gock_material_value": 72500.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "26",
+            "observed_objective_units": 72500.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.27": {
+            "gock_material_value": 171800.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "27",
+            "observed_objective_units": 171800.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.28": {
+            "gock_material_value": 171800.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "28",
+            "observed_objective_units": 171800.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.29": {
+            "gock_material_value": 228200.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "29",
+            "observed_objective_units": 228200.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.3": {
+            "gock_material_value": 223230.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "3",
+            "observed_objective_units": 223230.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.30": {
+            "gock_material_value": 60872.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "30",
+            "observed_objective_units": 60872.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.31": {
+            "gock_material_value": 98940.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "31",
+            "observed_objective_units": 98940.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.32": {
+            "gock_material_value": 160830.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "32",
+            "observed_objective_units": 160830.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.4": {
+            "gock_material_value": 223230.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "4",
+            "observed_objective_units": 223230.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.5": {
+            "gock_material_value": 284480.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "5",
+            "observed_objective_units": 284480.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.6": {
+            "gock_material_value": 395712.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "6",
+            "observed_objective_units": 395712.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.7": {
+            "gock_material_value": 395712.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "7",
+            "observed_objective_units": 395712.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.8": {
+            "gock_material_value": 383160.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "8",
+            "observed_objective_units": 383160.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.9": {
+            "gock_material_value": 383160.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "9",
+            "observed_objective_units": 383160.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "waittime.by_workcenter.2": {
+            "gock_material_value": 0.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": "2",
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "waittime.by_workcenter.3": {
+            "gock_material_value": 0.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": "3",
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "workload.by_workcenter.2": {
+            "gock_material_value": 186122.6025344862,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "workcenter": "2",
+            "display_processing_load": 171743.88856552835,
+            "display_delta": 14378.713968957862,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+          },
+          "workload.by_workcenter.3": {
+            "gock_material_value": 202177.92518134217,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "workcenter": "3",
+            "display_processing_load": 199844.59184800886,
+            "display_delta": 2333.333333333314,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+          }
+        },
+        "objective_audit_status": "partial_verified",
+        "missing_objective_materials": [],
+        "unverified_objective_materials": [
+          "idletime",
+          "idletime.by_workcenter.2",
+          "idletime.by_workcenter.3",
+          "waittime",
+          "waittime.by_workcenter.2",
+          "waittime.by_workcenter.3",
+          "workload",
+          "workload.by_workcenter.2",
+          "workload.by_workcenter.3"
+        ]
+      }
+    },
+    {
+      "case": "planning-baseline",
+      "configuration": {
+        "scenario": "planning",
+        "variant": "baseline",
+        "source": "DataSets/StampingWorkshop/data.db",
+        "constraints": {
+          "enable_capacity_cons": true,
+          "capacity_soft": true,
+          "enable_demand_cons": true,
+          "demand_cons_mode": 3,
+          "enable_kitting_cons": true,
+          "enable_inventory_cons": false,
+          "CSP": false
+        },
+        "objective": {
+          "job_bias": -0.001,
+          "waittime": 1.0
+        },
+        "solver": {
+          "threads": 16,
+          "time_limit": 60
+        },
+        "iterations": 0
+      },
+      "summary": {
+        "execution_status": "ok",
+        "scenario": "planning",
+        "variant": "baseline",
+        "elapsed_seconds": 10.953,
+        "result_rows": 66,
+        "input_database_unchanged": true,
+        "objective_audit_status": "partial_verified",
+        "business_acceptance": "review_required",
+        "data_validation": {
+          "business_data": {
+            "mode": "engine_ready",
+            "status": "ok"
+          }
+        },
+        "action_statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "audit_record_count": 6
+      },
+      "result_example_rows": [
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 10,
+          "number": 4680.0,
+          "value_1": 0,
+          "value_2": 0,
+          "value_3": 0
+        },
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 11,
+          "number": 4680.0,
+          "value_1": 0,
+          "value_2": 0,
+          "value_3": 0
+        }
+      ],
+      "data_sha256": "ba953dfdc5b3dada6a5aa59853a07660f16bccd05527991da6391d05368fde44",
+      "analysis_excerpt": {
+        "demand": {
+          "time_unit_count": 25,
+          "product_count": 32,
+          "total_demand": 680500.0,
+          "total_output": 680500.0,
+          "fulfilled_quantity": 680500.0,
+          "fulfilment_rate": 1.0,
+          "final_shortage_quantity": 0.0,
+          "final_surplus_quantity": 0.0,
+          "final_exact_product_count": 32,
+          "period_product_shortage_cells": 5,
+          "period_product_surplus_cells": 633,
+          "cumulative_shortage_quantity": 2104.0,
+          "cumulative_surplus_quantity": 7856782.0,
+          "absolute_cumulative_bias": 7858886.0,
+          "objective_units": 7854678.0
+        },
+        "capacity": {
+          "workcenter_count": 2,
+          "time_unit_count": 25,
+          "available_capacity": 1188000.0,
+          "signed_available_capacity": 1188000.0,
+          "processing_load": 371588.48041353724,
+          "planned_load_with_setup_wait": 377080.4242420664,
+          "setup_wait_load_increment": 5491.943828529194,
+          "idle_capacity": 810919.5757579337,
+          "overload_quantity": 0.0,
+          "overloaded_cells": 0,
+          "minimum_idle_capacity": 1.0195845344569534,
+          "utilization": 0.3174077645135239,
+          "active_time_unit_count": 8,
+          "first_active_time_unit": 1,
+          "last_active_time_unit": 8,
+          "makespan_time_units": 8
+        },
+        "objective_material_audit": {
+          "job_bias": {
+            "gock_material_value": 7854678.0,
+            "weight": -0.001,
+            "weighted_contribution": -7854.678,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "observed_objective_units": 7854678.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "workload": {
+            "gock_material_value": 388300.5277158285,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "display_processing_load": 371588.48041353724,
+            "display_delta": 16712.047302291263,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK workload is an internal capacity material built from model-side process expressions. Display-layer processing_load is reconstructed from restored results and may use a different business explanation 口径。"
+          },
+          "idletime": {
+            "gock_material_value": 799699.4722841718,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "display_idle_after_solver_waittime": 816411.5195864628,
+            "display_delta": -16712.047302290914,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK idletime is an internal capacity material. Display-layer idle capacity remains an explanatory metric and is not used as strict objective-material reconstruction."
+          },
+          "waittime": {
+            "gock_material_value": 0.0,
+            "weight": 1.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": null,
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "idletime.by_workcenter.2": {
+            "gock_material_value": 381813.3974655138,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "workcenter": "2",
+            "display_idle_after_solver_waittime": 396192.1114344717,
+            "display_delta": -14378.71396895789,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+          },
+          "idletime.by_workcenter.3": {
+            "gock_material_value": 417886.0748186577,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "workcenter": "3",
+            "display_idle_after_solver_waittime": 420219.40815199114,
+            "display_delta": -2333.3333333334303,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+          },
+          "job_bias.by_product.1": {
+            "gock_material_value": 334410.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "1",
+            "observed_objective_units": 334410.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.10": {
+            "gock_material_value": 365820.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "10",
+            "observed_objective_units": 365820.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.11": {
+            "gock_material_value": 365820.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "11",
+            "observed_objective_units": 365820.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.12": {
+            "gock_material_value": 358232.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "12",
+            "observed_objective_units": 358232.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.13": {
+            "gock_material_value": 358232.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "13",
+            "observed_objective_units": 358232.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.14": {
+            "gock_material_value": 382984.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "14",
+            "observed_objective_units": 382984.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.15": {
+            "gock_material_value": 382984.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "15",
+            "observed_objective_units": 382984.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.16": {
+            "gock_material_value": 269864.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "16",
+            "observed_objective_units": 269864.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.17": {
+            "gock_material_value": 144416.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "17",
+            "observed_objective_units": 144416.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.18": {
+            "gock_material_value": 149680.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "18",
+            "observed_objective_units": 149680.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.19": {
+            "gock_material_value": 158340.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "19",
+            "observed_objective_units": 158340.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.2": {
+            "gock_material_value": 334410.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "2",
+            "observed_objective_units": 334410.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.20": {
+            "gock_material_value": 76440.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "20",
+            "observed_objective_units": 76440.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.21": {
+            "gock_material_value": 396480.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "21",
+            "observed_objective_units": 396480.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.22": {
+            "gock_material_value": 354240.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "22",
+            "observed_objective_units": 354240.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.23": {
+            "gock_material_value": 48100.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "23",
+            "observed_objective_units": 48100.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.24": {
+            "gock_material_value": 48100.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "24",
+            "observed_objective_units": 48100.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.25": {
+            "gock_material_value": 72500.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "25",
+            "observed_objective_units": 72500.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.26": {
+            "gock_material_value": 72500.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "26",
+            "observed_objective_units": 72500.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.27": {
+            "gock_material_value": 171800.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "27",
+            "observed_objective_units": 171800.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.28": {
+            "gock_material_value": 171800.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "28",
+            "observed_objective_units": 171800.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.29": {
+            "gock_material_value": 228200.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "29",
+            "observed_objective_units": 228200.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.3": {
+            "gock_material_value": 223230.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "3",
+            "observed_objective_units": 223230.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.30": {
+            "gock_material_value": 60872.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "30",
+            "observed_objective_units": 60872.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.31": {
+            "gock_material_value": 98940.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "31",
+            "observed_objective_units": 98940.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.32": {
+            "gock_material_value": 160830.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "32",
+            "observed_objective_units": 160830.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.4": {
+            "gock_material_value": 223230.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "4",
+            "observed_objective_units": 223230.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.5": {
+            "gock_material_value": 284480.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "5",
+            "observed_objective_units": 284480.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.6": {
+            "gock_material_value": 395712.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "6",
+            "observed_objective_units": 395712.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.7": {
+            "gock_material_value": 395712.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "7",
+            "observed_objective_units": 395712.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.8": {
+            "gock_material_value": 383160.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "8",
+            "observed_objective_units": 383160.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.9": {
+            "gock_material_value": 383160.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "9",
+            "observed_objective_units": 383160.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "waittime.by_workcenter.2": {
+            "gock_material_value": 0.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": "2",
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "waittime.by_workcenter.3": {
+            "gock_material_value": 0.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": "3",
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "workload.by_workcenter.2": {
+            "gock_material_value": 186122.6025344862,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "workcenter": "2",
+            "display_processing_load": 171743.88856552835,
+            "display_delta": 14378.713968957862,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+          },
+          "workload.by_workcenter.3": {
+            "gock_material_value": 202177.92518134217,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "workcenter": "3",
+            "display_processing_load": 199844.59184800886,
+            "display_delta": 2333.333333333314,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+          }
+        },
+        "objective_audit_status": "partial_verified",
+        "missing_objective_materials": [],
+        "unverified_objective_materials": [
+          "idletime",
+          "idletime.by_workcenter.2",
+          "idletime.by_workcenter.3",
+          "waittime",
+          "waittime.by_workcenter.2",
+          "waittime.by_workcenter.3",
+          "workload",
+          "workload.by_workcenter.2",
+          "workload.by_workcenter.3"
+        ]
+      }
+    },
+    {
+      "case": "planning-linkage",
+      "configuration": {
+        "scenario": "planning",
+        "variant": "baseline",
+        "source": "DataSets/StampingWorkshop/data.db",
+        "constraints": {
+          "enable_capacity_cons": true,
+          "capacity_soft": true,
+          "enable_demand_cons": true,
+          "demand_cons_mode": 3,
+          "enable_kitting_cons": true,
+          "enable_inventory_cons": false,
+          "CSP": false
+        },
+        "objective": {
+          "job_bias": -0.001,
+          "waittime": 1.0
+        },
+        "solver": {
+          "threads": 16,
+          "time_limit": 60
+        },
+        "iterations": 0
+      },
+      "summary": {
+        "execution_status": "ok",
+        "scenario": "planning",
+        "variant": "baseline",
+        "elapsed_seconds": 13.315,
+        "result_rows": 66,
+        "input_database_unchanged": true,
+        "objective_audit_status": "partial_verified",
+        "business_acceptance": "review_required",
+        "data_validation": {
+          "business_data": {
+            "mode": "engine_ready",
+            "status": "ok"
+          }
+        },
+        "action_statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "audit_record_count": 7,
+        "plan_bias_count": 6,
+        "plan_signal_count": 14,
+        "release_package_requested": false
+      },
+      "result_example_rows": [
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 10,
+          "number": 4680.0,
+          "value_1": 0,
+          "value_2": 0,
+          "value_3": 0
+        },
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 11,
+          "number": 4680.0,
+          "value_1": 0,
+          "value_2": 0,
+          "value_3": 0
+        }
+      ],
+      "data_sha256": "ba953dfdc5b3dada6a5aa59853a07660f16bccd05527991da6391d05368fde44",
+      "analysis_excerpt": {
+        "demand": {
+          "time_unit_count": 25,
+          "product_count": 32,
+          "total_demand": 680500.0,
+          "total_output": 680500.0,
+          "fulfilled_quantity": 680500.0,
+          "fulfilment_rate": 1.0,
+          "final_shortage_quantity": 0.0,
+          "final_surplus_quantity": 0.0,
+          "final_exact_product_count": 32,
+          "period_product_shortage_cells": 5,
+          "period_product_surplus_cells": 633,
+          "cumulative_shortage_quantity": 2104.0,
+          "cumulative_surplus_quantity": 7856782.0,
+          "absolute_cumulative_bias": 7858886.0,
+          "objective_units": 7854678.0
+        },
+        "capacity": {
+          "workcenter_count": 2,
+          "time_unit_count": 25,
+          "available_capacity": 1188000.0,
+          "signed_available_capacity": 1188000.0,
+          "processing_load": 371588.48041353724,
+          "planned_load_with_setup_wait": 377080.4242420664,
+          "setup_wait_load_increment": 5491.943828529194,
+          "idle_capacity": 810919.5757579337,
+          "overload_quantity": 0.0,
+          "overloaded_cells": 0,
+          "minimum_idle_capacity": 1.0195845344569534,
+          "utilization": 0.3174077645135239,
+          "active_time_unit_count": 8,
+          "first_active_time_unit": 1,
+          "last_active_time_unit": 8,
+          "makespan_time_units": 8
+        },
+        "objective_material_audit": {
+          "job_bias": {
+            "gock_material_value": 7854678.0,
+            "weight": -0.001,
+            "weighted_contribution": -7854.678,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "observed_objective_units": 7854678.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "workload": {
+            "gock_material_value": 388300.5277158285,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "display_processing_load": 371588.48041353724,
+            "display_delta": 16712.047302291263,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK workload is an internal capacity material built from model-side process expressions. Display-layer processing_load is reconstructed from restored results and may use a different business explanation 口径。"
+          },
+          "idletime": {
+            "gock_material_value": 799699.4722841718,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "display_idle_after_solver_waittime": 816411.5195864628,
+            "display_delta": -16712.047302290914,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK idletime is an internal capacity material. Display-layer idle capacity remains an explanatory metric and is not used as strict objective-material reconstruction."
+          },
+          "waittime": {
+            "gock_material_value": 0.0,
+            "weight": 1.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": null,
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "idletime.by_workcenter.2": {
+            "gock_material_value": 381813.3974655138,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "workcenter": "2",
+            "display_idle_after_solver_waittime": 396192.1114344717,
+            "display_delta": -14378.71396895789,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+          },
+          "idletime.by_workcenter.3": {
+            "gock_material_value": 417886.0748186577,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_idletime",
+            "workcenter": "3",
+            "display_idle_after_solver_waittime": 420219.40815199114,
+            "display_delta": -2333.3333333334303,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+          },
+          "job_bias.by_product.1": {
+            "gock_material_value": 334410.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "1",
+            "observed_objective_units": 334410.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.10": {
+            "gock_material_value": 365820.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "10",
+            "observed_objective_units": 365820.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.11": {
+            "gock_material_value": 365820.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "11",
+            "observed_objective_units": 365820.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.12": {
+            "gock_material_value": 358232.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "12",
+            "observed_objective_units": 358232.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.13": {
+            "gock_material_value": 358232.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "13",
+            "observed_objective_units": 358232.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.14": {
+            "gock_material_value": 382984.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "14",
+            "observed_objective_units": 382984.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.15": {
+            "gock_material_value": 382984.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "15",
+            "observed_objective_units": 382984.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.16": {
+            "gock_material_value": 269864.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "16",
+            "observed_objective_units": 269864.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.17": {
+            "gock_material_value": 144416.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "17",
+            "observed_objective_units": 144416.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.18": {
+            "gock_material_value": 149680.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "18",
+            "observed_objective_units": 149680.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.19": {
+            "gock_material_value": 158340.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "19",
+            "observed_objective_units": 158340.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.2": {
+            "gock_material_value": 334410.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "2",
+            "observed_objective_units": 334410.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.20": {
+            "gock_material_value": 76440.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "20",
+            "observed_objective_units": 76440.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.21": {
+            "gock_material_value": 396480.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "21",
+            "observed_objective_units": 396480.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.22": {
+            "gock_material_value": 354240.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "22",
+            "observed_objective_units": 354240.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.23": {
+            "gock_material_value": 48100.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "23",
+            "observed_objective_units": 48100.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.24": {
+            "gock_material_value": 48100.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "24",
+            "observed_objective_units": 48100.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.25": {
+            "gock_material_value": 72500.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "25",
+            "observed_objective_units": 72500.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.26": {
+            "gock_material_value": 72500.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "26",
+            "observed_objective_units": 72500.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.27": {
+            "gock_material_value": 171800.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "27",
+            "observed_objective_units": 171800.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.28": {
+            "gock_material_value": 171800.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "28",
+            "observed_objective_units": 171800.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.29": {
+            "gock_material_value": 228200.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "29",
+            "observed_objective_units": 228200.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.3": {
+            "gock_material_value": 223230.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "3",
+            "observed_objective_units": 223230.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.30": {
+            "gock_material_value": 60872.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "30",
+            "observed_objective_units": 60872.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.31": {
+            "gock_material_value": 98940.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "31",
+            "observed_objective_units": 98940.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.32": {
+            "gock_material_value": 160830.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "32",
+            "observed_objective_units": 160830.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.4": {
+            "gock_material_value": 223230.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "4",
+            "observed_objective_units": 223230.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.5": {
+            "gock_material_value": 284480.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "5",
+            "observed_objective_units": 284480.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.6": {
+            "gock_material_value": 395712.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "6",
+            "observed_objective_units": 395712.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.7": {
+            "gock_material_value": 395712.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "7",
+            "observed_objective_units": 395712.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.8": {
+            "gock_material_value": 383160.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "8",
+            "observed_objective_units": 383160.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "job_bias.by_product.9": {
+            "gock_material_value": 383160.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "signed_cumulative_delivery_bias",
+            "product": "9",
+            "observed_objective_units": 383160.0,
+            "reconstructable": true,
+            "matches": true
+          },
+          "waittime.by_workcenter.2": {
+            "gock_material_value": 0.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": "2",
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "waittime.by_workcenter.3": {
+            "gock_material_value": 0.0,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_wait_time",
+            "workcenter": "3",
+            "observed_setup_wait_load_increment": 5491.943828529194,
+            "reconstructable": false,
+            "matches": null,
+            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+          },
+          "workload.by_workcenter.2": {
+            "gock_material_value": 186122.6025344862,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "workcenter": "2",
+            "display_processing_load": 171743.88856552835,
+            "display_delta": 14378.713968957862,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+          },
+          "workload.by_workcenter.3": {
+            "gock_material_value": 202177.92518134217,
+            "weight": 0.0,
+            "weighted_contribution": 0.0,
+            "business_metric": "solver_internal_capacity_workload",
+            "workcenter": "3",
+            "display_processing_load": 199844.59184800886,
+            "display_delta": 2333.333333333314,
+            "display_matches_solver_material": false,
+            "reconstructable": false,
+            "matches": null,
+            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+          }
+        },
+        "objective_audit_status": "partial_verified",
+        "missing_objective_materials": [],
+        "unverified_objective_materials": [
+          "idletime",
+          "idletime.by_workcenter.2",
+          "idletime.by_workcenter.3",
+          "waittime",
+          "waittime.by_workcenter.2",
+          "waittime.by_workcenter.3",
+          "workload",
+          "workload.by_workcenter.2",
+          "workload.by_workcenter.3"
+        ]
+      },
+      "linkage_top_level_keys": [
+        "bridge_payload",
+        "consumption",
+        "feedback",
+        "impact",
+        "linkage_report",
+        "plan_biases",
+        "plan_signals",
+        "planning_report_source",
+        "release_package",
+        "scheduling_input_view",
+        "scheduling_recipe_binding",
+        "schema"
+      ]
+    },
+    {
+      "case": "scheduling-adjusted",
+      "configuration": {
+        "scenario": "scheduling",
+        "variant": "adjusted",
+        "source": "DataSets/InjectionMoldingWorkshop/data.db",
+        "constraints": {
+          "setup_mode": 1,
+          "enable_capacity_cons": true,
+          "enable_circular_capacity_cons": false,
+          "enable_demand_cons": true,
+          "enable_inventory_cons": true,
+          "enable_sequence_changeover_cons": true,
+          "enable_circular_changeover_cons": true,
+          "CSP": false
+        },
+        "objective": {
+          "color": 1.0,
+          "capacity": 0.1
+        },
+        "solver": {
+          "threads": 16,
+          "time_limit": 60
+        },
+        "iterations": 0
+      },
+      "summary": {
+        "execution_status": "ok",
+        "scenario": "scheduling",
+        "variant": "adjusted",
+        "elapsed_seconds": 62.579,
+        "result_rows": 120,
+        "input_database_unchanged": true,
+        "objective_audit_status": "passed",
+        "business_acceptance": "review_required",
+        "data_validation": {
+          "business_data": {
+            "mode": "engine_ready",
+            "status": "ok"
+          }
+        },
+        "action_statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "audit_record_count": 6
+      },
+      "result_example_rows": [
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 10000000,
+          "number": 1.0,
+          "value_1": 1,
+          "value_2": 1,
+          "value_3": 0
+        },
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 10000000,
+          "number": 1.0,
+          "value_1": 1,
+          "value_2": 2,
+          "value_3": 0
+        }
+      ],
+      "data_sha256": "c12045995860fde48955f9c7b6b5b3b6689509c7a81918214f420bc395a9201d",
+      "analysis_excerpt": {
+        "grid": {
+          "records": 120,
+          "workcenters": [
+            2
+          ],
+          "time_units": [
+            1
+          ],
+          "cycles": [
+            1,
+            2,
+            3
+          ],
+          "positions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40
+          ]
+        },
+        "configured": {
+          "sequence": {
+            "enabled": true,
+            "property": "color",
+            "material": "color",
+            "mode": 2,
+            "field_values": null,
+            "transition_policy": {
+              "directed": true,
+              "default_weight": 1.0,
+              "same_weight": 0.0,
+              "empty_weight": 1.0,
+              "weights": [],
+              "forbidden": [],
+              "has_policy": false,
+              "solver_status": "native_material_units"
+            },
+            "all_states": {
+              "property": "color",
+              "direction": "sequence",
+              "include_empty": true,
+              "field_values": null,
+              "candidate_pairs": 120,
+              "comparable_pairs": 120,
+              "changes": 34,
+              "same": 86,
+              "ignored": 0,
+              "empty_transitions": 27,
+              "product_to_product_changes": 7,
+              "objective_units": 41,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": [
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 12,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 13,
+                    "process": 310,
+                    "property_value": 8.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 23,
+                    "process": 32,
+                    "property_value": 8.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 24,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 26,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 27,
+                    "process": 197,
+                    "property_value": 32.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 27,
+                    "process": 197,
+                    "property_value": 32.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 28,
+                    "process": 352,
+                    "property_value": 3.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 29,
+                    "process": 362,
+                    "property_value": 3.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 30,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                }
+              ]
+            },
+            "product_only": {
+              "property": "color",
+              "direction": "sequence",
+              "include_empty": false,
+              "field_values": null,
+              "candidate_pairs": 120,
+              "comparable_pairs": 54,
+              "changes": 7,
+              "same": 47,
+              "ignored": 66,
+              "empty_transitions": 0,
+              "product_to_product_changes": 7,
+              "objective_units": 14,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": [
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 27,
+                    "process": 197,
+                    "property_value": 32.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 28,
+                    "process": 352,
+                    "property_value": 3.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 37,
+                    "process": 43,
+                    "property_value": 16.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 38,
+                    "process": 52,
+                    "property_value": 9.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 3,
+                    "process": 141,
+                    "property_value": 9.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 4,
+                    "process": 362,
+                    "property_value": 3.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 27,
+                    "process": 55,
+                    "property_value": 20.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 28,
+                    "process": 52,
+                    "property_value": 9.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 28,
+                    "process": 52,
+                    "property_value": 9.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 29,
+                    "process": 204,
+                    "property_value": 17.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                }
+              ]
+            }
+          },
+          "circular": {
+            "enabled": true,
+            "property": "container_capacity",
+            "material": "capacity",
+            "mode": 1,
+            "field_values": null,
+            "transition_policy": {
+              "directed": true,
+              "default_weight": 1.0,
+              "same_weight": 0.0,
+              "empty_weight": 1.0,
+              "weights": [],
+              "forbidden": [],
+              "has_policy": false,
+              "solver_status": "native_material_units"
+            },
+            "all_states": {
+              "property": "container_capacity",
+              "direction": "circular",
+              "include_empty": true,
+              "field_values": null,
+              "candidate_pairs": 80,
+              "comparable_pairs": 80,
+              "changes": 42,
+              "same": 38,
+              "ignored": 0,
+              "empty_transitions": 33,
+              "product_to_product_changes": 9,
+              "objective_units": 51,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": [
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 1,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 1,
+                    "process": 166,
+                    "property_value": 3.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 2,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 2,
+                    "process": 203,
+                    "property_value": 30.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 3,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 3,
+                    "process": 141,
+                    "property_value": 2.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 4,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 4,
+                    "process": 362,
+                    "property_value": 20.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 5,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 5,
+                    "process": 20,
+                    "property_value": 45.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                }
+              ]
+            },
+            "product_only": {
+              "property": "container_capacity",
+              "direction": "circular",
+              "include_empty": false,
+              "field_values": null,
+              "candidate_pairs": 80,
+              "comparable_pairs": 27,
+              "changes": 9,
+              "same": 18,
+              "ignored": 53,
+              "empty_transitions": 0,
+              "product_to_product_changes": 9,
+              "objective_units": 18,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": [
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 19,
+                    "process": 32,
+                    "property_value": 45.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 19,
+                    "process": 57,
+                    "property_value": 32.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 27,
+                    "process": 197,
+                    "property_value": 30.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 27,
+                    "process": 55,
+                    "property_value": 32.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 28,
+                    "process": 352,
+                    "property_value": 20.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 28,
+                    "process": 52,
+                    "property_value": 32.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 29,
+                    "process": 362,
+                    "property_value": 20.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 29,
+                    "process": 204,
+                    "property_value": 30.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 36,
+                    "process": 43,
+                    "property_value": 45.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 36,
+                    "process": 190,
+                    "property_value": 15.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                }
+              ]
+            }
+          }
+        },
+        "objective_material_audit": {
+          "color": {
+            "direction": "sequence",
+            "property": "color",
+            "observed_changes_including_empty": 34,
+            "observed_objective_units": 41.0,
+            "gock_material_value": 41.0,
+            "observed_delta": 0.0,
+            "matches": true,
+            "weight": 1.0,
+            "weight_source": "objective_material_values",
+            "config_weight": 1.0,
+            "weighted_contribution": 41.0,
+            "weighted_delta": 0.0,
+            "transition_policy_status": "native_material_units"
+          },
+          "capacity": {
+            "direction": "circular",
+            "property": "container_capacity",
+            "observed_changes_including_empty": 42,
+            "observed_objective_units": 51.0,
+            "gock_material_value": 51.0,
+            "observed_delta": 0.0,
+            "matches": true,
+            "weight": 0.1,
+            "weight_source": "objective_material_values",
+            "config_weight": 0.1,
+            "weighted_contribution": 5.1000000000000005,
+            "weighted_delta": 0.0,
+            "transition_policy_status": "native_material_units"
+          }
+        },
+        "direction_audit_status": "passed",
+        "direction_audit_passed": true,
+        "effective_objective": {
+          "color": 1.0,
+          "capacity": 0.1
+        }
+      }
+    },
+    {
+      "case": "scheduling-baseline",
+      "configuration": {
+        "scenario": "scheduling",
+        "variant": "baseline",
+        "source": "DataSets/InjectionMoldingWorkshop/data.db",
+        "constraints": {
+          "setup_mode": 1,
+          "enable_capacity_cons": true,
+          "enable_circular_capacity_cons": false,
+          "enable_demand_cons": true,
+          "enable_inventory_cons": true,
+          "enable_sequence_changeover_cons": true,
+          "enable_circular_changeover_cons": true,
+          "CSP": false
+        },
+        "objective": {
+          "color": 0.1,
+          "capacity": 1
+        },
+        "solver": {
+          "threads": 16,
+          "time_limit": 60
+        },
+        "iterations": 0
+      },
+      "summary": {
+        "execution_status": "ok",
+        "scenario": "scheduling",
+        "variant": "baseline",
+        "elapsed_seconds": 62.54,
+        "result_rows": 120,
+        "input_database_unchanged": true,
+        "objective_audit_status": "passed",
+        "business_acceptance": "review_required",
+        "data_validation": {
+          "business_data": {
+            "mode": "engine_ready",
+            "status": "ok"
+          }
+        },
+        "action_statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        "audit_record_count": 6
+      },
+      "result_example_rows": [
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 56,
+          "number": 4.0,
+          "value_1": 1,
+          "value_2": 1,
+          "value_3": 0
+        },
+        {
+          "workcenter": 2,
+          "time_unit": 1,
+          "process": 32,
+          "number": 30.0,
+          "value_1": 1,
+          "value_2": 2,
+          "value_3": 0
+        }
+      ],
+      "data_sha256": "c12045995860fde48955f9c7b6b5b3b6689509c7a81918214f420bc395a9201d",
+      "analysis_excerpt": {
+        "grid": {
+          "records": 120,
+          "workcenters": [
+            2
+          ],
+          "time_units": [
+            1
+          ],
+          "cycles": [
+            1,
+            2,
+            3
+          ],
+          "positions": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40
+          ]
+        },
+        "configured": {
+          "sequence": {
+            "enabled": true,
+            "property": "color",
+            "material": "color",
+            "mode": 2,
+            "field_values": null,
+            "transition_policy": {
+              "directed": true,
+              "default_weight": 1.0,
+              "same_weight": 0.0,
+              "empty_weight": 1.0,
+              "weights": [],
+              "forbidden": [],
+              "has_policy": false,
+              "solver_status": "native_material_units"
+            },
+            "all_states": {
+              "property": "color",
+              "direction": "sequence",
+              "include_empty": true,
+              "field_values": null,
+              "candidate_pairs": 120,
+              "comparable_pairs": 120,
+              "changes": 54,
+              "same": 66,
+              "ignored": 0,
+              "empty_transitions": 17,
+              "product_to_product_changes": 37,
+              "objective_units": 91,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": [
+                {
+                  "from": {
+                    "workcenter": null,
+                    "time_unit": null,
+                    "cycle": null,
+                    "position": null,
+                    "process": null,
+                    "property_value": "<EMPTY>",
+                    "state": "initial_empty"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 1,
+                    "process": 56,
+                    "property_value": 8.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 2,
+                    "process": 32,
+                    "property_value": 8.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 3,
+                    "process": 57,
+                    "property_value": 21.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 3,
+                    "process": 57,
+                    "property_value": 21.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 4,
+                    "process": 125,
+                    "property_value": 9.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 4,
+                    "process": 125,
+                    "property_value": 9.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 5,
+                    "process": 362,
+                    "property_value": 3.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 5,
+                    "process": 362,
+                    "property_value": 3.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 6,
+                    "process": 32,
+                    "property_value": 8.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                }
+              ]
+            },
+            "product_only": {
+              "property": "color",
+              "direction": "sequence",
+              "include_empty": false,
+              "field_values": null,
+              "candidate_pairs": 120,
+              "comparable_pairs": 94,
+              "changes": 37,
+              "same": 57,
+              "ignored": 26,
+              "empty_transitions": 0,
+              "product_to_product_changes": 37,
+              "objective_units": 74,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": [
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 2,
+                    "process": 32,
+                    "property_value": 8.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 3,
+                    "process": 57,
+                    "property_value": 21.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 3,
+                    "process": 57,
+                    "property_value": 21.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 4,
+                    "process": 125,
+                    "property_value": 9.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 4,
+                    "process": 125,
+                    "property_value": 9.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 5,
+                    "process": 362,
+                    "property_value": 3.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 5,
+                    "process": 362,
+                    "property_value": 3.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 6,
+                    "process": 32,
+                    "property_value": 8.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 10,
+                    "process": 201,
+                    "property_value": 8.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 11,
+                    "process": 350,
+                    "property_value": 13.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                }
+              ]
+            }
+          },
+          "circular": {
+            "enabled": true,
+            "property": "container_capacity",
+            "material": "capacity",
+            "mode": 1,
+            "field_values": null,
+            "transition_policy": {
+              "directed": true,
+              "default_weight": 1.0,
+              "same_weight": 0.0,
+              "empty_weight": 1.0,
+              "weights": [],
+              "forbidden": [],
+              "has_policy": false,
+              "solver_status": "native_material_units"
+            },
+            "all_states": {
+              "property": "container_capacity",
+              "direction": "circular",
+              "include_empty": true,
+              "field_values": null,
+              "candidate_pairs": 80,
+              "comparable_pairs": 80,
+              "changes": 7,
+              "same": 73,
+              "ignored": 0,
+              "empty_transitions": 7,
+              "product_to_product_changes": 0,
+              "objective_units": 7,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": [
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 3,
+                    "process": 57,
+                    "property_value": 32.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 3,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 4,
+                    "process": 125,
+                    "property_value": 6.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 4,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 1,
+                    "position": 11,
+                    "process": 350,
+                    "property_value": 3.0
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 11,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 4,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 3,
+                    "position": 4,
+                    "process": 130,
+                    "property_value": 2.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                },
+                {
+                  "from": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 2,
+                    "position": 11,
+                    "process": 10000000,
+                    "property_value": "<EMPTY>"
+                  },
+                  "to": {
+                    "workcenter": 2,
+                    "time_unit": 1,
+                    "cycle": 3,
+                    "position": 11,
+                    "process": 93,
+                    "property_value": 28.0
+                  },
+                  "forbidden": false,
+                  "policy_weight": null
+                }
+              ]
+            },
+            "product_only": {
+              "property": "container_capacity",
+              "direction": "circular",
+              "include_empty": false,
+              "field_values": null,
+              "candidate_pairs": 80,
+              "comparable_pairs": 64,
+              "changes": 0,
+              "same": 64,
+              "ignored": 16,
+              "empty_transitions": 0,
+              "product_to_product_changes": 0,
+              "objective_units": 0,
+              "transition_policy": {
+                "directed": true,
+                "default_weight": 1.0,
+                "same_weight": 0.0,
+                "empty_weight": 1.0,
+                "weights": [],
+                "forbidden": [],
+                "has_policy": false,
+                "solver_status": "native_material_units"
+              },
+              "policy_weighted_cost": null,
+              "forbidden_violation_count": 0,
+              "forbidden_status": "not_configured",
+              "examples": []
+            }
+          }
+        },
+        "objective_material_audit": {
+          "color": {
+            "direction": "sequence",
+            "property": "color",
+            "observed_changes_including_empty": 54,
+            "observed_objective_units": 91.0,
+            "gock_material_value": 91.0,
+            "observed_delta": 0.0,
+            "matches": true,
+            "weight": 0.1,
+            "weight_source": "objective_material_values",
+            "config_weight": 0.1,
+            "weighted_contribution": 9.1,
+            "weighted_delta": 0.0,
+            "transition_policy_status": "native_material_units"
+          },
+          "capacity": {
+            "direction": "circular",
+            "property": "container_capacity",
+            "observed_changes_including_empty": 7,
+            "observed_objective_units": 7.0,
+            "gock_material_value": 7.0,
+            "observed_delta": 0.0,
+            "matches": true,
+            "weight": 1.0,
+            "weight_source": "objective_material_values",
+            "config_weight": 1.0,
+            "weighted_contribution": 7.0,
+            "weighted_delta": 0.0,
+            "transition_policy_status": "native_material_units"
+          }
+        },
+        "direction_audit_status": "passed",
+        "direction_audit_passed": true,
+        "effective_objective": {
+          "color": 0.1,
+          "capacity": 1.0
+        }
+      }
+    }
+  ],
+  "product_version": "1.4.0"
+}

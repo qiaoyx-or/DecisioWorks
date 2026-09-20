@@ -52,7 +52,8 @@ def register_quality_risk_capability(cap_reg) -> None:
         ctx: DecisionContext,
         params=None,
     ) -> DecisionContext:
-        config = dict(params or {})
+        config = dict(ctx.inputs.get("quality") or {})
+        config.update(params or {})
         threshold = float(config.get("threshold", 0.8))
         records = ctx.derived.get("business_data")
         if records is None:
@@ -73,7 +74,7 @@ def register_quality_risk_capability(cap_reg) -> None:
     )
 ```
 
-注册函数本身应保持轻量，只负责安装能力；不要在导入模块时加载客户数据、创建求解器或访问外部服务。
+这个示例演示注册、配置读取和结果保存，`candidates` 的筛选逻辑需由应用实现。注册函数只负责注册处理器；业务数据读取和外部调用在执行阶段完成。
 
 ## 4. 参数从哪里来
 
@@ -118,7 +119,7 @@ entry.enabled = False
 
 1. 基础实现使用稳定的中等优先级。
 2. 行业实现只有在适用条件明确时才提高优先级。
-3. 测试替身在测试作用域内注册，不能进入发行初始化代码。
+3. 测试替身只注册到测试专用的执行器，实际业务请求使用正式处理器。
 4. 禁用旧实现时保留版本和迁移说明，避免静默切换。
 
 需要自定义选择时，可以使用 `resolve(name, selector=...)`，但业务流程应优先依靠明确注册策略，不把复杂业务判断藏进选择器。
@@ -149,11 +150,7 @@ if "business_data" not in ctx.derived:
     return ActionResult.failed(ctx, "business_data is required")
 ```
 
-框架会把受保护运行时的授权错误转换为统一错误信息。扩展能力不应：
-
-- 捕获授权异常后返回伪造结果。
-- 添加调试绕过或兼容回退路径。
-- 在日志中输出原始硬件指纹、私钥或完整授权材料。
+动作执行阶段识别出的授权错误会进入结构化错误记录；导入阶段的异常还需要在应用启动处处理。遇到授权错误时停止后续求解，并提示用户检查授权、运行组件和工作目录。对外错误响应可保留错误码与处理建议，详细诊断放在访问受控的日志中；共享日志前移除授权文件内容、原始硬件标识和客户敏感数据。
 
 ## 8. 将能力接入配方
 
@@ -184,13 +181,13 @@ context:
 
 ## 9. 同步更新机器可读目录
 
-新增正式能力不能只增加 Python 文件。至少同步：
+让自己的扩展可被程序和 Agent 发现时，一并提供以下内容：
 
 1. `DecisioCore/capabilities.yaml`：注册函数、动作、输入、输出和概念。
 2. `DecisioCore/action_contracts.yaml`：只有新增或改变标准动作契约时更新。
 3. `DecisioCore/examples/agent_recipes/`：提供最小可运行配方。
-4. `随包样例与 Web 健康检查/`：注册、优先级、返回值、失败和真实链路测试。
-5. 本开发手册或对应领域手册：说明业务语义和边界。
+4. 扩展项目的测试目录：注册、优先级、返回值、失败和真实链路测试。
+5. 扩展使用说明：输入输出、配置方法、业务语义和适用条件。
 
 机器可读目录应描述当前可用能力。尚未开放的能力必须显式标注状态，不能进入默认可运行配方。
 
@@ -251,9 +248,9 @@ def test_quality_risk_capability_contract():
 - recipe 注册和执行。
 - 授权异常保持统一错误语义。
 
-## 12. 完成定义
+## 12. 扩展验收清单
 
-一项能力只有同时满足以下条件才算完成：
+将扩展接入实际业务前，逐项确认：
 
 - 业务语义明确，输入输出可解释。
 - 已注册到合适的标准动作。
@@ -262,4 +259,4 @@ def test_quality_risk_capability_contract():
 - 有最小 recipe 和正反例测试。
 - 目标商业部署环境中可运行。
 - 不绕开授权、数据只读和派发边界。
-- 文档没有把尚未开放的能力写成当前可用功能。
+- 使用说明中的参数、返回值和适用条件与实际行为一致。

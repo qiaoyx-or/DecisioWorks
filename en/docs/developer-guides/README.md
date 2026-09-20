@@ -6,6 +6,8 @@ This directory is for developers, implementation partners, and AI Agents that in
 
 | Goal | Start with | Continue with |
 |---|---|---|
+| Call DecisioCore from a Python application | [API Development Guide (Chinese)](../../../docs/developer-guides/api-development-guide.md) | [Parameters and Return Values (Chinese)](../../../docs/developer-guides/api-reference.md) |
+| Run and compare complete business examples | [Planning and Scheduling Examples (Chinese)](../../../docs/developer-guides/api-worked-examples.md) | [Runnable Python Script](../../../docs/developer-guides/examples/api_walkthrough.py) |
 | Understand how a decision chain runs | `standard-actions-and-execution.md` | `recipe-authoring-guide.md` |
 | Write or modify a YAML recipe | `recipe-authoring-guide.md` | `standard-actions-and-execution.md` |
 | Add an industry capability or replace an implementation | `capability-extension-guide.md` | `standard-actions-and-execution.md` |
@@ -29,7 +31,7 @@ Describes how handlers register to standard actions, how implementations are sel
 
 ## 3. Development Entry Points
 
-Stable imports:
+Common imports:
 
 ```python
 from standard_action_api import DecisionContext, StandardActionType
@@ -52,7 +54,7 @@ Machine-readable catalogs:
 - `DecisioCore/action_contracts.yaml`: standard-action inputs, outputs, and failure conditions.
 - `DecisioCore/capabilities.yaml`: registrable capabilities, action mappings, and concepts.
 - `DecisioCore/examples/agent_recipes/`: executable intent templates.
-- Included samples and Web health checks: interface behavior and regression tests.
+- [Runnable API example](../../../docs/developer-guides/examples/api_walkthrough.py): execute a scenario, export results, and check that input data remains unchanged.
 
 ## 4. Common Boundaries
 
@@ -60,7 +62,7 @@ Machine-readable catalogs:
 2. Write reusable intermediate data to `ctx.derived`, constraints to `ctx.constraints`, and candidates to `ctx.solutions`.
 3. Capability failures return `ActionResult.failed`; executors produce the unified error record.
 4. Database write-back is disabled by default. Persistence requires an explicitly configured, separate result file.
-5. `disturbance_detection` and `collaborative_reconstruction` remain planned actions and must not be presented as implemented delivery capabilities.
+5. `disturbance_detection` and `collaborative_reconstruction` have no callable implementation in this release. Use an available capability or register your own handler.
 6. The standardized data interface carries structural constraints. Explicit orchestration carries rule constraints and strategy controls; do not duplicate stable business facts in recipes.
 
 ## 5. Minimum Validation

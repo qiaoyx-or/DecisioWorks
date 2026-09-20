@@ -59,7 +59,7 @@ This is the recipe-schema version, not the DecisioWorks product version. The cur
 
 ### 3.2 `name` and `purpose`
 
-Use a stable, searchable English identifier for `name`. Write `purpose` as one sentence that states the business intent rather than the internal development history.
+Use a stable, searchable English identifier for `name`. Write `purpose` as one sentence describing the business task.
 
 ### 3.3 `register`
 
@@ -124,7 +124,7 @@ safety:
   write_database: false
 ```
 
-This validates standardized business objects without solving, separating ContractReady from SolverReady acceptance.
+This checks data loading and required business-object collections without solving. `validate: true` selects the call-layer `engine_ready` check; it does not assign SolverReady status to a dataset. ContractReady refers to data-interface readiness, while SolverReady requires the relevant model integration and actual solving to be validated.
 
 ## 5. Production Planning Recipe
 
@@ -236,7 +236,7 @@ context:
       extra_biases: []
 ```
 
-Provide a real planning analysis or use `derived.production_analysis.planning` from an upstream action. Do not fabricate unrelated empty deviations merely to make a process run.
+The empty object above indicates where configuration belongs. At runtime, provide a planning analysis or use `derived.production_analysis.planning` from an upstream action. See the [complete linkage example (Chinese)](../../../docs/developer-guides/api-module-recipes.md) for the full call sequence.
 
 ## 9. Run a Recipe
 
@@ -252,6 +252,10 @@ engine, cap_reg, _action_reg, _auditor = create_standard_engine(max_workers=4)
 register_recipe_capabilities(cap_reg, recipe)
 ctx = context_from_recipe(recipe)
 result = engine.execute_pipeline(pipeline_from_recipe(recipe), ctx)
+if result.metadata.get("errors"):
+    raise RuntimeError(result.metadata["errors"])
+if result.best_solution is None:
+    raise RuntimeError("No selected production result")
 ```
 
 AI Agents should read `capabilities.yaml` and existing recipes first, then modify only scenario data, property mappings, rule switches, and controlled parameters.
@@ -273,12 +277,12 @@ AI Agents should read `capabilities.yaml` and existing recipes first, then modif
 - Write results only to an explicit output target; never overwrite `data.db`.
 - Verify that failure and skipped states produce structured diagnostics.
 
-### 10.3 Release
+### 10.3 Sharing a Recipe
 
 - Convert every critical `expected_outputs` statement into executable validation.
 - Cover the recipe with contract tests and a production-equivalent real-chain run.
 - Confirm that unavailable capabilities are excluded from default runnable recipes.
-- Review the recipe for customer data, license files, hardware identifiers, private keys, and host-specific absolute paths before publication.
+- Before sharing, remove sensitive customer data, license contents, raw hardware identifiers, and host-specific absolute paths.
 
 ## 11. Testing
 

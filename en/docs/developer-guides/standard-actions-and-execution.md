@@ -41,7 +41,7 @@ Handlers return `DecisionContext` or `ActionResult`; a context is normalized to 
 | `skipped` | condition absent but not a failure | no result file, so dispatch is skipped |
 | `failed` | failed | contract error, solve failure, authorization error |
 
-Expected failures should not escape as unhandled exceptions:
+Return a structured failure for an expected business error. Place the following statement inside a handler function:
 
 ```python
 from standard_action_api import ActionResult
@@ -87,73 +87,130 @@ Action classes must invoke implementations through `CapabilityRegistry.invoke` r
 Pipeline is suitable for planning, scheduling, and data acceptance with a clear sequence.
 
 ```python
-from standard_action_api import DecisionContext, StandardActionType
+# api-example: orchestration-pipeline
 from toolkit import create_standard_engine
-from capabilities.data_acquisition import register_business_data_acquisition
-from capabilities.production import register_production_capabilities
+from examples.recipe_loader import (
+    load_recipe, context_from_recipe, pipeline_from_recipe,
+    register_recipe_capabilities,
+)
 
+recipe = load_recipe("production_planning")
+config = recipe["context"]["inputs"]["production"]["planning"]
+config["solver"].update(threads=16, time_limit=60)
+config["iterations"] = 0
+config.pop("initial_objective_overrides", None)
 engine, cap_reg, _action_reg, _auditor = create_standard_engine()
-register_business_data_acquisition(cap_reg)
-register_production_capabilities(cap_reg)
-
-ctx = DecisionContext()
-ctx.inputs["data_acquisition"] = {
-    "source": "DataSets/InjectionMoldingWorkshop/data.db",
-    "source_type": "sqlite", "validate": True,
-}
-ctx.inputs["production"] = {
-    "engine_type": "circular_sequence",
-    "scheduling": {
-        "constraints": {"enable_capacity_cons": True, "enable_demand_cons": True},
-        "objective": {"color": 0.1, "capacity": 1},
-        "solver": {"threads": 2, "time_limit": 60},
-    },
-}
-result = engine.execute_pipeline([
-    StandardActionType.DATA_ACQUISITION,
-    StandardActionType.CONSTRAINT_PARSING,
-    StandardActionType.SOLUTION_GENERATION,
-    StandardActionType.SOLUTION_SELECTION,
-    StandardActionType.SOLUTION_EVALUATION,
-], ctx)
+register_recipe_capabilities(cap_reg, recipe)
+ctx = context_from_recipe(recipe)
+result = engine.execute_pipeline(pipeline_from_recipe(recipe), ctx)
+if result.metadata.get("errors"):
+    raise RuntimeError(result.metadata["errors"])
+if result.best_solution is None or "production_analysis" not in result.derived:
+    raise RuntimeError("Required production output is missing")
 ```
 
-At minimum, verify the data, selected solution, analysis, and error state:
-
-```python
-assert result.derived.get("business_data") is not None
-assert result.best_solution is not None
-assert result.derived.get("production_analysis") is not None
-assert not result.metadata.get("errors")
-```
+This uses the complete planning recipe so that data, constraints, objectives, and analysis remain consistent. Adjust threads and time limits to your license. Then check business metrics and audit status; successful execution alone does not complete business acceptance.
 
 ## 6. DAG
 
-A directed acyclic graph supports parallel branches with explicit downstream dependencies.
+A directed acyclic graph supports independent analysis branches. This example calculates available time and required time separately, then reports the difference. Times are in minutes, and `used_ratio` is the occupied proportion of capacity.
 
 ```python
+# api-example: orchestration-dag
+from standard_action_api import DecisionContext, StandardActionType
+from toolkit import create_standard_engine
+
+def load_capacity(ctx, params):
+    ctx.derived["capacity_input"] = dict(ctx.inputs["capacity"])
+    return ctx
+
+def calculate_available(ctx, params):
+    data = ctx.derived["capacity_input"]
+    ctx.derived["available_minutes"] = data["duration_minutes"] * (1 - data["used_ratio"])
+    return ctx
+
+def calculate_required(ctx, params):
+    ctx.derived["required_minutes"] = sum(ctx.derived["capacity_input"]["task_minutes"])
+    return ctx
+
+def evaluate_capacity(ctx, params):
+    ctx.derived["capacity_report"] = {
+        "available_minutes": ctx.derived["available_minutes"],
+        "required_minutes": ctx.derived["required_minutes"],
+        "shortfall_minutes": max(0, ctx.derived["required_minutes"] - ctx.derived["available_minutes"]),
+    }
+    return ctx
+
+engine, cap_reg, _action_reg, _auditor = create_standard_engine()
+for action, handler in (
+    (StandardActionType.DATA_ACQUISITION, load_capacity),
+    (StandardActionType.CONSTRAINT_PARSING, calculate_available),
+    (StandardActionType.IMPACT_ANALYSIS, calculate_required),
+    (StandardActionType.SOLUTION_EVALUATION, evaluate_capacity),
+):
+    cap_reg.register_handler(action, handler)
+ctx = DecisionContext(inputs={"capacity": {
+    "duration_minutes": 480, "used_ratio": 0.25, "task_minutes": [190, 210],
+}})
 dag_spec = {
-    "load": {"action": "data_acquisition", "depends_on": []},
-    "constraints": {"action": "constraint_parsing", "depends_on": ["load"]},
-    "objectives": {"action": "objective_construction", "depends_on": ["load"]},
-    "solve": {"action": "solution_generation", "depends_on": ["constraints", "objectives"]},
+    "load": {
+        "action": "data_acquisition",
+        "depends_on": [],
+    },
+    "available": {
+        "action": "constraint_parsing",
+        "depends_on": ["load"],
+    },
+    "required": {
+        "action": "impact_analysis",
+        "depends_on": ["load"],
+    },
+    "report": {
+        "action": "solution_evaluation",
+        "depends_on": ["available", "required"],
+    },
 }
+
 result = engine.execute_dag(dag_spec, ctx)
+if result.metadata.get("errors"):
+    raise RuntimeError(result.metadata["errors"])
+print(result.derived["capacity_report"])
 ```
 
-The executor rejects missing dependencies, actions, and cycles, and records mode and merge sources in metadata. Parallel branches should write distinct context keys.
+The output is 360 available minutes, 400 required minutes, and a 40-minute shortfall. This demonstrates dependencies and result merging; it performs no production solve and does not model shared resources or other advanced capacity relationships.
+
+The current DAG executor deep-copies branch contexts. Use copyable values such as dictionaries, lists, and numbers. Solver instances can contain native objects that cannot be copied; use Pipeline for production engine preparation and solving. Parallel branches should write distinct keys, and a reporting node should declare all the dependencies it reads.
 
 ## 7. FSM
 
-A finite state machine supports event-driven transitions and bounded loops. It can orchestrate available impact-analysis and local-adjustment capabilities. Do not assume the planned standard disturbance-detection action is available.
+A finite state machine supports event-driven transitions and bounded loops. Here the caller supplies an urgent-order event and registers rule-control handlers before running impact analysis and local adjustment. Replace the teaching identifier `job_1` with a real business object in your application. Standard disturbance detection has no shop-floor detection implementation in this release.
 
 ```python
+# api-example: orchestration-fsm
+from standard_action_api import DecisionContext, StandardActionType
+from toolkit import create_standard_engine
+from marginal_control.capability import register_marginal_control_capabilities
+
+engine, cap_reg, _action_reg, _auditor = create_standard_engine()
+register_marginal_control_capabilities(cap_reg)
+ctx = DecisionContext(
+    inputs={"marginal_control": {
+        "method": "boundary_control",
+        "boundary": {"job_1": {"lower_bound": 0, "upper_bound": 1,
+                               "variable_indices": [1]}},
+    }},
+    disturbances=[{"type": "urgent_order"}],
+)
+
 fsm_spec = {
     "monitoring": [(lambda c: bool(c.disturbances), "analyzing", [StandardActionType.IMPACT_ANALYSIS])],
     "analyzing": [(lambda c: bool(c.derived.get("marginal_control")), "adjusting", [StandardActionType.LOCAL_ADJUSTMENT])],
     "adjusting": [(lambda _c: True, "closed", None)],
 }
 result = engine.execute_fsm(fsm_spec, "monitoring", ctx, max_steps=10)
+if result.metadata.get("errors"):
+    raise RuntimeError(result.metadata["errors"])
+print(result.derived["marginal_control"])
 ```
 
 Predicate errors enter `metadata.errors`; `max_steps` bounds self-loops.
@@ -184,7 +241,7 @@ production:
     result_file: "run_artifacts/selected_plan.json"
 ```
 
-Reject configurations that write to `data.db`, handlers that modify input databases directly, and recipes containing issuer keys, customer license files, or local hardware identifiers.
+Keep input databases read-only and write exports to separate files. Before sharing a recipe, remove license contents, raw hardware identifiers, and sensitive customer data. In the supplied production capability, `execution_dispatch` exports results; it does not send shop-floor tasks to an external system.
 
 ## 10. Regression Checks
 

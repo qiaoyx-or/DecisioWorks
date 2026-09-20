@@ -62,7 +62,7 @@ safety:
 ### 3.2 name 与 purpose
 
 - `name` 使用稳定、可搜索的英文标识。
-- `purpose` 用一句话描述业务意图，不写内部开发过程。
+- `purpose` 用一句话说明该配方处理的业务任务。
 
 ### 3.3 register
 
@@ -117,7 +117,7 @@ pipeline:
 ```yaml
 recipe_version: "1.0"
 name: "data_contract_check"
-purpose: "加载标准业务数据并检查数据合同。"
+purpose: "加载业务数据并校验标准接口对象。"
 
 register:
   - "capabilities.data_acquisition.register_business_data_acquisition"
@@ -141,7 +141,7 @@ safety:
   write_database: false
 ```
 
-该配方只验证数据进入标准业务对象，不进入求解。它适合把 ContractReady（数据合同就绪）与 SolverReady（求解链路就绪）分开验收。
+该配方检查业务数据读取与必要集合，不执行求解。ContractReady 表示数据接口就绪，SolverReady 表示数据已通过相应求解链路验证；这里的 `validate: true` 只启用调用层的 `engine_ready` 检查，数据集是否达到 SolverReady 还需结合模型适配和实际求解验证。
 
 ## 5. 生产计划配方
 
@@ -219,7 +219,7 @@ context:
 
 ## 7. 目标系统与现场规则控制
 
-系统预置目标优先进入 `objective_system`；客户按场景定义的边界、瓶颈、共识和平衡信号进入 `marginal_control`。
+系统预置目标优先进入 `objective_system`；按场景定义的规则、调整范围、瓶颈与协同要求进入 `marginal_control`。
 
 ```yaml
 register:
@@ -247,11 +247,11 @@ context:
           sense: min
 ```
 
-默认不要启用权重治理归一化；只有业务明确要求并经过敏感性验证后才配置相应策略。颗粒度目标名应与能力目录和实际目标材料一致。
+初次接入可保留不启用权重归一化的默认设置；启用前比较归一化前后的有效权重和结果变化。目标项名称及作用粒度应与能力目录和实际目标材料一致。
 
 ## 8. 计划联动配方
 
-计划联动以 MPS 分析结果为输入，将偏差转换为计划信号、目标调整、边缘控制和释放包。
+计划联动以主生产计划（MPS）分析结果为输入，将偏差转换为计划信号、目标调整、现场规则控制配置，并按配置生成释放包。
 
 ```yaml
 register:
@@ -267,7 +267,7 @@ context:
       extra_biases: []
 ```
 
-实际配方应提供真实的计划分析结果或由上游生产计划动作写入 `derived.production_analysis.planning`。不要为了让流程“能跑”而构造与业务无关的空偏差。
+上面的空对象仅表示配置位置。运行时提供计划分析结果，或让上游生产计划动作写入 `derived.production_analysis.planning`。完整调用见[计划联动示例](api-module-recipes.md)。
 
 ## 9. 运行配方
 
@@ -286,6 +286,10 @@ register_recipe_capabilities(cap_reg, recipe)
 
 ctx = context_from_recipe(recipe)
 result = engine.execute_pipeline(pipeline_from_recipe(recipe), ctx)
+if result.metadata.get("errors"):
+    raise RuntimeError(result.metadata["errors"])
+if result.best_solution is None:
+    raise RuntimeError("No selected production result")
 ```
 
 AI Agent 可优先读取 `capabilities.yaml` 和配方目录，选择已有模板后只修改场景数据、属性映射、规则开关和受控参数。
@@ -304,24 +308,23 @@ AI Agent 可优先读取 `capabilities.yaml` 和配方目录，选择已有模�
 
 - 每个 pipeline 动作是否有已注册处理器？
 - 数据源路径是否为发行目录相对路径？
-- 线程数和时间限制是否符合授权 profile？
+- 线程数和求解时限是否符合所持授权的配置限制？
 - 未配置独立结果文件时，派发动作是否允许 `skipped`？
 - `expected_outputs` 是否有真实测试断言？
 
-### 10.3 发布
+### 10.3 配方共享
 
 - 是否包含部署主机绝对路径、原始硬件标识或授权文件内容？
 - 是否把尚未开放的动作写成当前可用功能？
-- 是否暴露受保护组件的实现细节？
+- 配方使用的能力是否在接收方环境中可用？
 - 是否保持 `write_database: false` 或显式独立结果文件？
 
 ## 11. 测试
 
-以下测试应在商业版发行目录的独立副本中执行；运行环境需具备匹配平台、CPU 架构和 Python 版本的运行组件，并配置有效商业授权：
+新增配方至少检查四件事：加载成功、能力注册成功、输入结构正确、关键输出符合预期。可以先在独立产品副本中运行标准样例，再执行自己的配方并比较差异：
 
 ```bash
-python3 -m compileall -q DecisioCore web_cockpit
-python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765
+python docs/developer-guides/examples/api_walkthrough.py --scenario planning --threads 16 --time-limit 60 --output-dir outputs/recipe-check/planning
 ```
 
-新增配方至少增加四类测试：加载成功、能力注册成功、输入结构正确、关键输出可验证。求解型配方还应在目标商业环境中执行一次真实链路，并保留结果摘要。
+运行前根据授权调整线程与时限，并选用新的输出目录。为自己的配方建立正常输入、缺失字段、错误规则和导出失败的测试，保留数据摘要、配置、结果及业务验收记录。

@@ -49,7 +49,8 @@ from standard_action_api import DecisionContext, StandardActionType
 
 def register_quality_risk_capability(cap_reg) -> None:
     def analyze_quality_risk(ctx: DecisionContext, params=None) -> DecisionContext:
-        config = dict(params or {})
+        config = dict(ctx.inputs.get("quality") or {})
+        config.update(params or {})
         threshold = float(config.get("threshold", 0.8))
         records = ctx.derived.get("business_data")
         if records is None:
@@ -70,7 +71,7 @@ def register_quality_risk_capability(cap_reg) -> None:
     )
 ```
 
-Keep registration functions lightweight. Do not load customer data, create solvers, or access external services during module import.
+This example demonstrates registration, configuration, and result storage. Implement the candidate-selection logic in your application. Registration only installs the handler; data loading and external calls belong in its execution step.
 
 ## 4. Parameter Sources
 
@@ -116,7 +117,7 @@ if "business_data" not in ctx.derived:
     return ActionResult.failed(ctx, "business_data is required")
 ```
 
-The framework normalizes protected-runtime authorization errors. Extensions must not fabricate results after authorization failure, add debug bypasses or compatibility fallbacks, or log raw hardware fingerprints, private keys, or complete license material.
+Recognized authorization errors during action execution are included in structured error records. Handle import-time exceptions at application startup as well. Stop subsequent solving on an authorization failure and prompt the user to check the license, runtime components, and working directory. Keep detailed diagnostics in access-controlled logs; remove license contents, raw hardware identifiers, and sensitive customer data before sharing logs.
 
 ## 8. Connect a Capability to a Recipe
 
@@ -150,8 +151,8 @@ A production capability requires more than a Python file. Update at least:
 1. `DecisioCore/capabilities.yaml` for registration, action, inputs, outputs, and concepts.
 2. `DecisioCore/action_contracts.yaml` only when a standard-action contract changes.
 3. `DecisioCore/examples/agent_recipes/` with a minimal runnable recipe.
-4. Included samples and Web health checks for registration, priority, return values, failures, and real-chain tests.
-5. This guide or the relevant domain guide for business semantics and operating rules.
+4. Your extension's test directory, covering registration, priority, return values, failures, and real-chain execution.
+5. Your extension's usage guide, covering inputs, outputs, configuration, and supported business conditions.
 
 Catalogs describe currently available capabilities. Mark unavailable capabilities explicitly and exclude them from default runnable recipes.
 
@@ -197,6 +198,6 @@ def test_quality_risk_capability_contract():
 
 Cover normal input, missing required input, `skipped`, invalid return values, priority and disabled state, concurrency or singleton behavior, recipe registration and execution, and consistent authorization-error semantics.
 
-## 12. Definition of Done
+## 12. Extension Acceptance
 
 A capability is complete only when its business semantics and I/O are explainable; it is registered to the correct standard action; it follows `ActionResult`; it appears in `capabilities.yaml`; it has a minimal recipe and positive/negative tests; it runs in the target commercial environment; it does not bypass authorization, read-only data, or dispatch rules; and documentation does not represent unavailable functionality as available.
