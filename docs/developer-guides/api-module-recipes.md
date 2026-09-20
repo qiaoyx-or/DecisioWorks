@@ -46,6 +46,8 @@ print(ctx.metadata["objective_system"]["enabled_factor_count"])
 
 初次使用保留 `enable_governance=False` 的默认设置，即按配置权重编译。开启权重治理时，检查 `objective_raw_weights` 与 `objective_weights` 的差异，并配置归一化上下界或零权重策略。同名简化目标会映射到同一个因子标识，不应把多个同名对象误认为可以自动累加；需要区分多个来源时，使用正式 `factors` 配置与不同的 `id`，详见目标系统文档和类型定义。
 
+`strategy` 控制目标因子的组合方式，默认 `weighted_sum`；`enable_governance` 控制是否对权重进行治理。这两个选项分别设置。按原配置权重求解时，使用 `strategy: weighted_sum` 和 `enable_governance: false`。
+
 ### 输入和返回
 
 | 位置 | 类型与用途 |

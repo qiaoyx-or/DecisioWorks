@@ -1,10 +1,12 @@
 # Capability-Orchestration Recipe Authoring Guide
 
+Applies to version 1.4.0. Follow the environment setup in the [Developer Guide](README.md), run from the product root, and configure `PYTHONPATH`. Sections 4-7 contain complete recipes. Section 3 illustrates the schema; section 8 shows where an upstream analysis is supplied.
+
 ## 1. Role of a Recipe
 
 A recipe is an executable business-intent template. It records which capabilities to register, execution order, scenario configuration, and expected results in an auditable YAML file.
 
-A recipe is neither an algorithm script nor a data copy:
+The responsibilities are divided as follows:
 
 - datasets and the standardized data interface carry business facts;
 - standard actions express stable decision steps;
@@ -32,6 +34,8 @@ Path fields such as `source`, `database`, `target`, `result_target`, and `data_l
 
 ## 3. Top-Level Structure
 
+This is a schema illustration. Fill in `register` and `pipeline` for your task; complete recipes follow below.
+
 ```yaml
 recipe_version: "1.0"
 name: "production_scheduling"
@@ -55,7 +59,7 @@ safety:
 
 ### 3.1 `recipe_version`
 
-This is the recipe-schema version, not the DecisioWorks product version. The current value is `1.0`; increase it only when the schema changes incompatibly.
+This is the recipe-schema version, separate from the product version. The examples use `1.0`, corresponding to the current loader. Keep this value when changing business configuration.
 
 ### 3.2 `name` and `purpose`
 
@@ -94,7 +98,7 @@ Each action must resolve through `StandardActionType`, and its implementation mu
 
 ### 3.6 `expected_outputs`
 
-`expected_outputs` records acceptance expectations for developers, operators, and AI Agents. The loader does not execute these natural-language statements, so every critical expectation must also be checked by a test or release-validation script.
+`expected_outputs` records acceptance expectations for developers, operators, and AI Agents. The loader does not execute these natural-language statements, so check each required output with an explicit assertion in your application or tests.
 
 ### 3.7 `safety`
 
@@ -128,28 +132,44 @@ This checks data loading and required business-object collections without solvin
 
 ## 5. Production Planning Recipe
 
-Planning uses the `workshop` engine. Place business parameters under `production.planning` rather than mixing them with scheduling parameters.
+Planning uses the `workshop` engine. Place the complete example below in `planning_example.yaml` in the product root, then run it as shown in section 9. Business parameters belong under `production.planning`.
 
 ```yaml
+recipe_version: "1.0"
+name: "planning_example"
+purpose: "Run a production plan with explicit constraints and objective weights."
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
 context:
   inputs:
     data_acquisition:
       source: "DataSets/StampingWorkshop/data.db"
       source_type: "sqlite"
-      validate: true
+      read_only: true
+      filter_by_demand: true
+      validation_mode: "engine_ready"
     production:
       engine_type: "workshop"
       source: "DataSets/StampingWorkshop/data.db"
       planning:
         constraints:
-          demand_mode: 3
-          use_kitting: true
-          soft_capacity: true
+          enable_demand_cons: true
+          demand_cons_mode: 3
+          enable_kitting_cons: true
+          enable_capacity_cons: true
+          capacity_soft: true
           CSP: false
         objective:
           job_bias: -0.001
           waittime: 1
-        iterations: 1
+        iterations: 0
         solver:
           threads: 4
           time_limit: 60
@@ -159,22 +179,44 @@ Capacity, process, calendars, shifts, materials, kitting, inventory, and lot-siz
 
 ## 6. Scheduling Recipe
 
-Scheduling uses `circular_sequence` for exact sequencing of released tasks in a local production unit.
+Scheduling uses `circular_sequence` to sequence tasks whose material availability has been confirmed upstream. Place this complete example in `scheduling_example.yaml`. Its preprocessing configuration is specific to the supplied injection-molding data; review it when using another dataset.
 
 ```yaml
+recipe_version: "1.0"
+name: "scheduling_example"
+purpose: "Run circular-sequence scheduling for the supplied injection-molding data."
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
 context:
   inputs:
     data_acquisition:
       source: "DataSets/InjectionMoldingWorkshop/data.db"
       source_type: "sqlite"
-      validate: true
+      read_only: true
+      filter_by_demand: true
+      validation_mode: "engine_ready"
       property_mappings:
         color: property_1
         cap_type: property_2
         container_capacity: property_3
     production:
       engine_type: "circular_sequence"
+      source: "DataSets/InjectionMoldingWorkshop/data.db"
       scheduling:
+        preprocess:
+          enabled: true
+          handlers:
+            - normalize_capacity_integer_fields
+            - validate_batch_productivity_multiple
+            - validate_demand_batch_multiple
+          failure_policy: error
         workcenter: 2
         sequence_length: 40
         cycle_count: 3
@@ -196,9 +238,12 @@ context:
 
 ## 7. Objectives and Operational Rules
 
-Use `objective_system` for built-in objectives and `marginal_control` for customer-defined limits, bottlenecks, consensus, and balancing signals.
+Use `objective_system` for objective configuration and `marginal_control` for operational rules, adjustment limits, bottlenecks, and coordination requirements. The following recipe prepares a rule report and objective weights only. `workcenter_A` is a teaching identifier; map it to a real business object when integrating with a model.
 
 ```yaml
+recipe_version: "1.0"
+name: "objective_rule_example"
+purpose: "Prepare an operational-rule report and objective weights."
 register:
   - "capabilities.objective_system.register_objective_system_capability"
   - "marginal_control.capability.register_marginal_control_capabilities"
@@ -213,7 +258,8 @@ context:
       boundary:
         workcenter_A: {lower_bound: 0, upper_bound: 12}
     objective_system:
-      strategy: raw
+      strategy: weighted_sum
+      enable_governance: false
       terms:
         - {name: waittime, weight: 1, sense: min}
 ```
@@ -240,6 +286,8 @@ The empty object above indicates where configuration belongs. At runtime, provid
 
 ## 9. Run a Recipe
 
+This code runs the complete planning recipe from section 5. Use `scheduling_example.yaml` for section 6. Both require a valid license; adjust resource settings to its limits. Sections 4 and 7 do not produce `best_solution`: check the loaded business data or prepared objective and rule reports instead.
+
 ```python
 from toolkit import create_standard_engine
 from examples.recipe_loader import (
@@ -247,7 +295,7 @@ from examples.recipe_loader import (
     register_recipe_capabilities,
 )
 
-recipe = load_recipe("production_scheduling")
+recipe = load_recipe("planning_example.yaml")
 engine, cap_reg, _action_reg, _auditor = create_standard_engine(max_workers=4)
 register_recipe_capabilities(cap_reg, recipe)
 ctx = context_from_recipe(recipe)
@@ -280,17 +328,16 @@ AI Agents should read `capabilities.yaml` and existing recipes first, then modif
 ### 10.3 Sharing a Recipe
 
 - Convert every critical `expected_outputs` statement into executable validation.
-- Cover the recipe with contract tests and a production-equivalent real-chain run.
+- Test the recipe's input and output requirements, then run it end to end in an environment matching the intended deployment.
 - Confirm that unavailable capabilities are excluded from default runnable recipes.
 - Before sharing, remove sensitive customer data, license contents, raw hardware identifiers, and host-specific absolute paths.
 
 ## 11. Testing
 
-Run tests in an independent copy of the commercial release with matching platform, CPU architecture, Python version, runtime components, and a valid license:
+Use an independent product copy with matching runtime components and a valid license. The following command runs the documented planning example and checks its required outputs:
 
 ```bash
-python3 -m compileall -q DecisioCore web_cockpit
-python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765
+python docs/developer-guides/examples/api_walkthrough.py --scenario planning --threads 16 --time-limit 60 --output-dir outputs/recipe-check/planning
 ```
 
-Every new recipe needs tests for loading, registration, input structure, and verifiable key outputs. A solving recipe also requires one real-chain run in the target commercial environment with a retained result summary.
+Adjust solver settings to your license and choose a new output directory. Test each new recipe for loading, registration, valid inputs, required outputs, missing fields, invalid rules, and export failures. Keep the data digest, configuration, results, and business acceptance criteria together.

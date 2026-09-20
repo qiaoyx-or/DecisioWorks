@@ -1,5 +1,7 @@
 # Capability Registration and Plug-in Extension Guide
 
+Applies to version 1.4.0. Start with the environment setup in the [Developer Guide](README.md): use the product root, configure `PYTHONPATH`, and prepare matching dependencies, runtime components, and a valid license. The following application-defined module is created by the reader.
+
 ## 1. Extension Model
 
 DecisioCore uses the capability registry to decouple standard actions from concrete implementations. Add an industry capability by registering a handler instead of modifying standard-action classes or calling algorithms directly from a process.
@@ -19,14 +21,14 @@ Multiple implementations may serve the same action, such as general data loading
 
 A handler accepts either signature:
 
-```python
+```text
 handler(ctx)
 handler(ctx, params)
 ```
 
 It must return one of the following types:
 
-```python
+```text
 DecisionContext
 ActionResult
 ```
@@ -42,6 +44,8 @@ Invalid values become `CapabilityInvokeError`. Respect context partitions:
 - audit summaries and rule information: `ctx.metadata`
 
 ## 3. Register a Minimal Capability
+
+Place the complete code below in `quality_extension.py` at the root of an independent product copy. The module belongs to your application; it does not require changes to `DecisioCore/capabilities`.
 
 ```python
 from standard_action_api import DecisionContext, StandardActionType
@@ -78,11 +82,22 @@ This example demonstrates registration, configuration, and result storage. Imple
 `CapabilityAction` passes action `params` to the handler. Recipe-based business configuration should usually live under `ctx.inputs.<domain>`, while `params` remains a small execution override or test-injection surface.
 
 ```python
+from standard_action_api import DecisionContext, StandardActionType
+from toolkit import create_standard_engine
+from quality_extension import register_quality_risk_capability
+
+engine, cap_reg, action_reg, auditor = create_standard_engine()
+register_quality_risk_capability(cap_reg)
+ctx = DecisionContext(inputs={"quality": {"threshold": 0.8}})
+ctx.derived["business_data"] = {"orders": []}
 action = action_reg.create(
     StandardActionType.IMPACT_ANALYSIS,
     {"params": {"threshold": 0.75}},
 )
 result = action.execute(ctx)
+if result.status.value != "ok":
+    raise RuntimeError(result.error)
+assert result.context.derived["quality_risk"]["threshold"] == 0.75
 ```
 
 Do not maintain the same parameter in `params`, `ctx.inputs`, and module constants. Prefer context for business configuration.
@@ -91,7 +106,9 @@ Do not maintain the same parameter in `params`, `ctx.inputs`, and module constan
 
 Each entry has `name`, `version`, `priority`, `tags`, `singleton`, `enabled`, and `id`. Resolution considers only enabled entries and selects the highest priority.
 
-```python
+The following fragment disables an entry returned when registering an existing handler:
+
+```text
 entry = cap_reg.register_handler(
     "impact_analysis", handler, version="2.1", priority=50,
 )
@@ -106,55 +123,78 @@ With `singleton=True`, a capability factory is lazily cached in a thread-safe wa
 
 ## 7. Failure, Skip, and Authorization
 
-Return structured expected outcomes:
+Return structured expected outcomes. This pre-check treats the business domain as optional; section 3 instead uses default parameters. Choose the behavior that fits your application:
 
 ```python
 from standard_action_api import ActionResult
 
-if not ctx.inputs.get("quality"):
-    return ActionResult.skipped(ctx, "quality input is not configured")
-if "business_data" not in ctx.derived:
-    return ActionResult.failed(ctx, "business_data is required")
+def check_quality_input(ctx):
+    if not ctx.inputs.get("quality"):
+        return ActionResult.skipped(ctx, "quality input is not configured")
+    if "business_data" not in ctx.derived:
+        return ActionResult.failed(ctx, "business_data is required")
+    return ActionResult.ok(ctx)
 ```
 
 Recognized authorization errors during action execution are included in structured error records. Handle import-time exceptions at application startup as well. Stop subsequent solving on an authorization failure and prompt the user to check the license, runtime components, and working directory. Keep detailed diagnostics in access-controlled logs; remove license contents, raw hardware identifiers, and sensitive customer data before sharing logs.
 
 ## 8. Connect a Capability to a Recipe
 
-First, expose a public registration function:
-
-```python
-def register_quality_risk_capability(cap_reg) -> None:
-    ...
-```
-
-Then reference it in the recipe:
+With `quality_extension.py` from section 3 in the product root, place this complete recipe in `quality_check.yaml` in the same directory. It registers both data loading and the extension, with an explicit data source.
 
 ```yaml
+recipe_version: "1.0"
+name: "quality_check"
+purpose: "Demonstrate data loading and an application-defined analysis handler."
 register:
-  - "capabilities.quality_risk.register_quality_risk_capability"
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "quality_extension.register_quality_risk_capability"
 pipeline:
   - "data_acquisition"
   - "impact_analysis"
 context:
   inputs:
+    data_acquisition:
+      source: "DataSets/StampingWorkshop/data.db"
+      source_type: "sqlite"
+      read_only: true
+      filter_by_demand: true
+      validation_mode: "engine_ready"
     quality:
       threshold: 0.8
 ```
 
-Finally, read configuration from `ctx.inputs.quality` in the handler and write the result to `ctx.derived.quality_risk`.
+Run the recipe and check the template output:
+
+```python
+from toolkit import create_standard_engine
+from examples.recipe_loader import (
+    load_recipe, context_from_recipe, pipeline_from_recipe,
+    register_recipe_capabilities,
+)
+
+recipe = load_recipe("quality_check.yaml")
+engine, cap_reg, _, _ = create_standard_engine()
+register_recipe_capabilities(cap_reg, recipe)
+ctx = engine.execute_pipeline(pipeline_from_recipe(recipe), context_from_recipe(recipe))
+if ctx.metadata.get("errors"):
+    raise RuntimeError(ctx.metadata["errors"])
+assert ctx.derived["quality_risk"] == {"threshold": 0.8, "candidates": []}
+```
+
+This verifies data loading, registration, and configuration. Implement quality-risk selection in your application. The general recipe loader imports the declared modules, so use trusted recipes. `ai_toolkit.run_recipe` has a separate registration allowlist and cannot execute arbitrary custom registration paths directly.
 
 ## 9. Update Machine-Readable Catalogs
 
-A production capability requires more than a Python file. Update at least:
+Direct Python calls only require handler registration. To also make an extension discoverable through your application's capability catalog, maintain the following in your integration copy:
 
 1. `DecisioCore/capabilities.yaml` for registration, action, inputs, outputs, and concepts.
 2. `DecisioCore/action_contracts.yaml` only when a standard-action contract changes.
 3. `DecisioCore/examples/agent_recipes/` with a minimal runnable recipe.
-4. Your extension's test directory, covering registration, priority, return values, failures, and real-chain execution.
+4. Your extension's test directory, covering registration, priority, return values, failures, and end-to-end execution.
 5. Your extension's usage guide, covering inputs, outputs, configuration, and supported business conditions.
 
-Catalogs describe currently available capabilities. Mark unavailable capabilities explicitly and exclude them from default runnable recipes.
+The catalog describes discoverable capabilities; the registry selects the implementation that runs. Configure both deliberately. Adding a catalog entry does not update the Agent registration allowlist. Confirm discovery, loading, and execution permissions together in your application.
 
 ## 10. Choose the Extension Layer
 
@@ -168,7 +208,7 @@ Use this layer for explicitly enabled industry rules, local limits, and strategy
 
 ### 10.3 Objective extensions
 
-First confirm that the protected kernel exposes real objective material. Then add the business-language mapping and governance metadata in `objective_system`. A label without a real solving target is not a usable objective capability.
+First confirm that the model provides the corresponding objective term. Then map its business name, direction, and weight in `objective_system`, and verify the effect in a real solve.
 
 ### 10.4 Analysis extensions
 
@@ -183,6 +223,7 @@ Enter `engine_adapters` only when connecting a new model or solving capability. 
 ```python
 from standard_action_api import DecisionContext, StandardActionType
 from toolkit import create_standard_engine
+from quality_extension import register_quality_risk_capability
 
 
 def test_quality_risk_capability_contract():
@@ -200,4 +241,4 @@ Cover normal input, missing required input, `skipped`, invalid return values, pr
 
 ## 12. Extension Acceptance
 
-A capability is complete only when its business semantics and I/O are explainable; it is registered to the correct standard action; it follows `ActionResult`; it appears in `capabilities.yaml`; it has a minimal recipe and positive/negative tests; it runs in the target commercial environment; it does not bypass authorization, read-only data, or dispatch rules; and documentation does not represent unavailable functionality as available.
+Before deployment, confirm that the extension has clear business semantics and I/O, uses the appropriate standard action, follows `ActionResult`, and includes a minimal recipe with positive and negative tests. Configure a capability catalog when discovery is needed, and confirm the registration policy when using an Agent. Verify the extension in its target environment, preserve license and input-protection controls, and keep its usage guide consistent with actual behavior.

@@ -14,7 +14,7 @@
     "treelib": "1.7.0",
     "cryptography": "50.0.1"
   },
-  "note": "Actual results from the supplied sample datasets. Repeated solves may produce different feasible plans.",
+  "note": "Selected fields from actual sample-data runs. Diagnostic note text is omitted; numeric values, identifiers, and statuses are unchanged. Repeated solves may differ.",
   "runs": [
     {
       "case": "planning-adjusted",
@@ -142,8 +142,7 @@
             "display_delta": 16712.047302291263,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK workload is an internal capacity material built from model-side process expressions. Display-layer processing_load is reconstructed from restored results and may use a different business explanation 口径。"
+            "matches": null
           },
           "idletime": {
             "gock_material_value": 799699.4722841718,
@@ -154,8 +153,7 @@
             "display_delta": -16712.047302290914,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK idletime is an internal capacity material. Display-layer idle capacity remains an explanatory metric and is not used as strict objective-material reconstruction."
+            "matches": null
           },
           "waittime": {
             "gock_material_value": 0.0,
@@ -165,8 +163,7 @@
             "workcenter": null,
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "idletime.by_workcenter.2": {
             "gock_material_value": 381813.3974655138,
@@ -178,8 +175,7 @@
             "display_delta": -14378.71396895789,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+            "matches": null
           },
           "idletime.by_workcenter.3": {
             "gock_material_value": 417886.0748186577,
@@ -191,8 +187,7 @@
             "display_delta": -2333.3333333334303,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+            "matches": null
           },
           "job_bias.by_product.1": {
             "gock_material_value": 334410.0,
@@ -522,8 +517,7 @@
             "workcenter": "2",
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "waittime.by_workcenter.3": {
             "gock_material_value": 0.0,
@@ -533,8 +527,7 @@
             "workcenter": "3",
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "workload.by_workcenter.2": {
             "gock_material_value": 186122.6025344862,
@@ -546,8 +539,7 @@
             "display_delta": 14378.713968957862,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+            "matches": null
           },
           "workload.by_workcenter.3": {
             "gock_material_value": 202177.92518134217,
@@ -559,8 +551,7 @@
             "display_delta": 2333.333333333314,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+            "matches": null
           }
         },
         "objective_audit_status": "partial_verified",
@@ -704,8 +695,7 @@
             "display_delta": 16712.047302291263,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK workload is an internal capacity material built from model-side process expressions. Display-layer processing_load is reconstructed from restored results and may use a different business explanation 口径。"
+            "matches": null
           },
           "idletime": {
             "gock_material_value": 799699.4722841718,
@@ -716,8 +706,7 @@
             "display_delta": -16712.047302290914,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK idletime is an internal capacity material. Display-layer idle capacity remains an explanatory metric and is not used as strict objective-material reconstruction."
+            "matches": null
           },
           "waittime": {
             "gock_material_value": 0.0,
@@ -727,8 +716,7 @@
             "workcenter": null,
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "idletime.by_workcenter.2": {
             "gock_material_value": 381813.3974655138,
@@ -740,8 +728,7 @@
             "display_delta": -14378.71396895789,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+            "matches": null
           },
           "idletime.by_workcenter.3": {
             "gock_material_value": 417886.0748186577,
@@ -753,8 +740,7 @@
             "display_delta": -2333.3333333334303,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+            "matches": null
           },
           "job_bias.by_product.1": {
             "gock_material_value": 334410.0,
@@ -1084,8 +1070,7 @@
             "workcenter": "2",
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "waittime.by_workcenter.3": {
             "gock_material_value": 0.0,
@@ -1095,8 +1080,7 @@
             "workcenter": "3",
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "workload.by_workcenter.2": {
             "gock_material_value": 186122.6025344862,
@@ -1108,8 +1092,7 @@
             "display_delta": 14378.713968957862,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+            "matches": null
           },
           "workload.by_workcenter.3": {
             "gock_material_value": 202177.92518134217,
@@ -1121,8 +1104,7 @@
             "display_delta": 2333.333333333314,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+            "matches": null
           }
         },
         "objective_audit_status": "partial_verified",
@@ -1270,8 +1252,7 @@
             "display_delta": 16712.047302291263,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK workload is an internal capacity material built from model-side process expressions. Display-layer processing_load is reconstructed from restored results and may use a different business explanation 口径。"
+            "matches": null
           },
           "idletime": {
             "gock_material_value": 799699.4722841718,
@@ -1282,8 +1263,7 @@
             "display_delta": -16712.047302290914,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK idletime is an internal capacity material. Display-layer idle capacity remains an explanatory metric and is not used as strict objective-material reconstruction."
+            "matches": null
           },
           "waittime": {
             "gock_material_value": 0.0,
@@ -1293,8 +1273,7 @@
             "workcenter": null,
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "idletime.by_workcenter.2": {
             "gock_material_value": 381813.3974655138,
@@ -1306,8 +1285,7 @@
             "display_delta": -14378.71396895789,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+            "matches": null
           },
           "idletime.by_workcenter.3": {
             "gock_material_value": 417886.0748186577,
@@ -1319,8 +1297,7 @@
             "display_delta": -2333.3333333334303,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level idletime material is solver-side; display idle capacity is an explanatory metric."
+            "matches": null
           },
           "job_bias.by_product.1": {
             "gock_material_value": 334410.0,
@@ -1650,8 +1627,7 @@
             "workcenter": "2",
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "waittime.by_workcenter.3": {
             "gock_material_value": 0.0,
@@ -1661,8 +1637,7 @@
             "workcenter": "3",
             "observed_setup_wait_load_increment": 5491.943828529194,
             "reconstructable": false,
-            "matches": null,
-            "note": "GOCK waittime is an internal soft-capacity material; it is not equivalent to the display-layer setup/wait load increment reconstructed from restored results."
+            "matches": null
           },
           "workload.by_workcenter.2": {
             "gock_material_value": 186122.6025344862,
@@ -1674,8 +1649,7 @@
             "display_delta": 14378.713968957862,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+            "matches": null
           },
           "workload.by_workcenter.3": {
             "gock_material_value": 202177.92518134217,
@@ -1687,8 +1661,7 @@
             "display_delta": 2333.333333333314,
             "display_matches_solver_material": false,
             "reconstructable": false,
-            "matches": null,
-            "note": "Workcenter-level workload material is solver-side; display processing load is an explanatory metric."
+            "matches": null
           }
         },
         "objective_audit_status": "partial_verified",
@@ -3063,5 +3036,12 @@
       }
     }
   ],
-  "product_version": "1.4.0"
+  "product_version": "1.4.0",
+  "projection": {
+    "kind": "documentation_excerpt",
+    "omitted_fields": [
+      "runs[*]..note"
+    ],
+    "diagnostic_notes_omitted": 27
+  }
 }

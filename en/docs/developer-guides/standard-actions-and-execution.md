@@ -1,5 +1,7 @@
 # Standard Actions and Execution Orchestration
 
+Applies to version 1.4.0. Follow the environment setup in the [Developer Guide](README.md), run from the product root, and configure `PYTHONPATH`. The examples import `toolkit`, which requires matching runtime components and a valid license.
+
 ## 1. Purpose
 
 DecisioCore divides production decisions into stable standard actions. The capability registry selects a concrete implementation for each action, allowing business processes, data integration, model capabilities, and solving implementations to evolve separately.
@@ -7,7 +9,7 @@ DecisioCore divides production decisions into stable standard actions. The capab
 ```text
 Business input -> standardized data acquisition -> constraint parsing
 -> objective construction -> candidate generation -> selection
--> result evaluation -> dispatch
+-> result evaluation -> result export
 ```
 
 Standard actions define what to do; capability handlers define how. Orchestration does not bind directly to business algorithms.
@@ -20,7 +22,7 @@ Standard actions define what to do; capability handlers define how. Orchestratio
 |---|---|---|
 | `request_id` | request trace ID | generated or provided at creation |
 | `inputs` | raw input and runtime configuration | input area; avoid arbitrary mutation |
-| `derived` | reusable intermediate results | contracts, engines, and analysis reports |
+| `derived` | reusable intermediate results | business objects, engines, and analysis reports |
 | `constraints` | parsed constraints | structural and operational rule constraints |
 | `objective` | current objective expression | written by objective or production capability |
 | `solutions` | candidate list | appended by generation actions |
@@ -29,7 +31,9 @@ Standard actions define what to do; capability handlers define how. Orchestratio
 | `metadata` | audit, rules, and runtime metadata | do not store large business results |
 | `history` | human-readable action history | appended automatically |
 
-The executor clones context. Enable `deep_clone` when nested objects require isolation; normal processes use a lightweight clone.
+Standard actions clone the context. The default shallow copy creates new top-level containers, but nested dictionaries, lists, and business objects can still share references. For example, changing a value in `ctx.inputs["production"]["planning"]` can also change the original context's configuration. Create each independent comparison run from its own copy of the configuration.
+
+Use `deep_clone` only with data that supports deep copying. Keep the default shallow copy when passing solver instances, and avoid mutating shared objects in place. DAG branch-copying requirements are described in section 6.
 
 ### 2.2 ActionResult
 
@@ -38,19 +42,19 @@ Handlers return `DecisionContext` or `ActionResult`; a context is normalized to 
 | Status | Meaning | Example |
 |---|---|---|
 | `ok` | completed | data loaded, solution generated |
-| `skipped` | condition absent but not a failure | no result file, so dispatch is skipped |
+| `skipped` | condition absent but not a failure | no result file, so export is skipped |
 | `failed` | failed | contract error, solve failure, authorization error |
 
-Return a structured failure for an expected business error. Place the following statement inside a handler function:
+Return a structured failure for an expected business error. The following function-body fragment belongs inside the corresponding validation branch:
 
-```python
+```text
 from standard_action_api import ActionResult
 return ActionResult.failed(ctx, "delivery-date field is missing")
 ```
 
 ## 3. Standard-Action Contracts
 
-The machine-readable form is `DecisioCore/action_contracts.yaml`.
+The machine-readable form is `DecisioCore/action_contracts.yaml`. Here, "available" refers to registrable handlers; supported inputs, outputs, and model behavior depend on the relevant business configuration.
 
 | Action | Purpose | Main input | Main output | Status |
 |---|---|---|---|---|
@@ -60,10 +64,10 @@ The machine-readable form is `DecisioCore/action_contracts.yaml`.
 | `solution_generation` | generate candidates | prepared production engine and solver settings | plan result and candidates | available |
 | `solution_selection` | select a candidate | candidate list | `best_solution` | available |
 | `solution_evaluation` | evaluate business results | plan result and business data | production analysis | available |
-| `execution_dispatch` | dispatch results | optional separate result file | dispatch metadata | available; skipped when unconfigured |
+| `execution_dispatch` | export results | optional separate result file | export metadata | available; skipped when unconfigured |
 | `disturbance_detection` | detect disturbances | events or business-state changes | disturbance list | not yet available |
 | `impact_analysis` | analyze impacts | rule, consensus, or planning reports | operational or planning-linkage analysis | available |
-| `local_adjustment` | apply local adjustments | local rules, consensus, and business adjustments | solver-independent local constraints | available |
+| `local_adjustment` | apply local adjustments | local rules, consensus, and business adjustments | solver-independent rule-control results; further model integration is required | available |
 | `collaborative_reconstruction` | reconstruct a coordinated candidate | local decisions or reconstruction input | coordinated candidates | not yet available |
 
 Structural constraints such as capacity, calendars, shifts, processes, materials, kitting, and inventory should enter through standardized business data. Explicit configuration is for changeover strategies, local limits, and other operational rules.
@@ -85,6 +89,8 @@ Action classes must invoke implementations through `CapabilityRegistry.invoke` r
 ## 5. Pipeline
 
 Pipeline is suitable for planning, scheduling, and data acceptance with a clear sequence.
+
+The executor stops after the first `failed` action and records the error in `metadata.errors`. A `skipped` action allows later actions to run. Return `failed` when required data, configuration, or acceptance checks cannot be completed. After execution, check required outputs as well as the error list.
 
 ```python
 # api-example: orchestration-pipeline
@@ -181,6 +187,8 @@ The output is 360 available minutes, 400 required minutes, and a 40-minute short
 
 The current DAG executor deep-copies branch contexts. Use copyable values such as dictionaries, lists, and numbers. Solver instances can contain native objects that cannot be copied; use Pipeline for production engine preparation and solving. Parallel branches should write distinct keys, and a reporting node should declare all the dependencies it reads.
 
+A `skipped` DAG node counts as completed, so its dependent nodes can still run. When a failure is detected, the executor returns a context with errors, but other submitted branches may still finish. File writes and external calls are not rolled back. Prefer branches that calculate intermediate results, then export or write to external systems only after the caller has checked all required outputs. Context merging does not provide database transaction isolation.
+
 ## 7. FSM
 
 A finite state machine supports event-driven transitions and bounded loops. Here the caller supplies an urgent-order event and registers rule-control handlers before running impact analysis and local adjustment. Replace the teaching identifier `job_1` with a real business object in your application. Standard disturbance detection has no shop-floor detection implementation in this release.
@@ -203,17 +211,37 @@ ctx = DecisionContext(
 )
 
 fsm_spec = {
-    "monitoring": [(lambda c: bool(c.disturbances), "analyzing", [StandardActionType.IMPACT_ANALYSIS])],
-    "analyzing": [(lambda c: bool(c.derived.get("marginal_control")), "adjusting", [StandardActionType.LOCAL_ADJUSTMENT])],
-    "adjusting": [(lambda _c: True, "closed", None)],
+    "monitoring": [(lambda c: not c.metadata.get("errors") and bool(c.disturbances), "analyzing", [StandardActionType.IMPACT_ANALYSIS])],
+    "analyzing": [(lambda c: not c.metadata.get("errors") and bool(c.derived.get("marginal_control")), "adjusting", [StandardActionType.LOCAL_ADJUSTMENT])],
+    "adjusting": [(lambda c: not c.metadata.get("errors"), "closed", None)],
 }
 result = engine.execute_fsm(fsm_spec, "monitoring", ctx, max_steps=10)
 if result.metadata.get("errors"):
     raise RuntimeError(result.metadata["errors"])
+if result.metadata.get("fsm_final_state") != "closed":
+    raise RuntimeError("Response workflow did not reach its completion state")
+required_actions = {"impact_analysis", "local_adjustment"}
+completed_actions = {
+    item["action"] for item in result.metadata.get("action_history", [])
+    if item["status"] == "ok"
+}
+if not required_actions.issubset(completed_actions):
+    raise RuntimeError("A required action did not complete successfully")
+if "marginal_control" not in result.derived:
+    raise RuntimeError("Required rule-control output is missing")
 print(result.derived["marginal_control"])
 ```
 
-Predicate errors enter `metadata.errors`; `max_steps` bounds self-loops.
+The example checks errors in two places: each condition blocks further transitions after failure, and the caller checks errors, the final state, and required outputs. In a production application, rule-control results must also be connected to the model. Here, `closed` means the rule-analysis and adjustment workflow has ended; it does not mean rescheduling or shop-floor execution has completed.
+
+| Condition | Current behavior | Caller responsibility |
+|---|---|---|
+| A condition raises an exception | Records the error and tries other conditions for that state | Check existing errors in conditions before allowing further business actions |
+| An action in a transition's Pipeline fails | Stops that Pipeline, but the FSM can still evaluate the next state | Add error checks to subsequent transition conditions, as in the example |
+| No condition matches | Returns the current state | Distinguish waiting for an event from completion |
+| `max_steps` is reached | Returns the state at that point without adding a step-limit error | Use a positive integer and check the expected completion state |
+
+`metadata.fsm_trace` records selected transitions; `metadata.fsm_final_state` records the final state. A transition is recorded before its actions execute, so reaching a state does not prove its actions succeeded. Read these fields together with `metadata.errors`, `metadata.action_history`, and required outputs. A nested Pipeline writes `pipeline` to `metadata.execution_mode`; use the dedicated FSM trace and state fields to identify the FSM workflow.
 
 ## 8. Observability and Audit
 
@@ -231,15 +259,20 @@ After every standard action, the framework writes:
 
 These records support process review, implementation verification, and audit evidence respectively. Keep full business results out of audit records.
 
-## 9. Dispatch and Safety
+## 9. Result Export and Input Protection
 
 `execution_dispatch` persists only to an explicitly configured separate result file; it does not write back to the standardized business database by default.
 
+This is a configuration fragment under `context.inputs` in an existing planning recipe. For scheduling, replace `planning` with `scheduling`.
+
 ```yaml
 production:
-  dispatch:
-    result_file: "run_artifacts/selected_plan.json"
+  planning:
+    dispatch:
+      result_file: "run_artifacts/selected_plan.json"
 ```
+
+Relative `result_file` paths use the process working directory. In scripts, use `Path(...).resolve()` for an absolute path and a separate output file for each run.
 
 Keep input databases read-only and write exports to separate files. Before sharing a recipe, remove license contents, raw hardware identifiers, and sensitive customer data. In the supplied production capability, `execution_dispatch` exports results; it does not send shop-floor tasks to an external system.
 
@@ -248,8 +281,7 @@ Keep input databases read-only and write exports to separate files. Before shari
 Validate changes in an independent commercial-release copy with matching platform, Python, runtime components, and authorization:
 
 ```bash
-python3 -m compileall -q DecisioCore web_cockpit
-python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765
+python docs/developer-guides/examples/api_walkthrough.py --scenario planning --threads 16 --time-limit 60 --output-dir outputs/orchestration-check/planning
 ```
 
-When production-action mappings change, run the related planning and scheduling recipes and compare action history, candidates, selected solution, and analysis semantics before deploying to the target commercial environment.
+Adjust solver settings to your license and use a new output directory. When action mappings change, compare action history, candidates, the selected solution, and analysis results against business expectations. `best_solution` is the selected candidate, not proof of global optimality.

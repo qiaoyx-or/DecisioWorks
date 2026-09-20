@@ -29,13 +29,15 @@ engine.execute_fsm(fsm_spec, start_state, initial_context=None, max_steps=20)
 | 接口 | 输入 | 返回 | 使用注意 |
 |---|---|---|---|
 | `create_standard_engine` | `max_workers`：DAG 并发工作线程配置 | 四元组 `(engine, cap_reg, action_reg, auditor)` | 注册标准动作，但不自动注册全部业务能力 |
-| `execute_pipeline` | 枚举或动作值字符串组成的序列、上下文 | `DecisionContext` | 首个失败动作后停止；字符串必须是动作值，例如 `data_acquisition` |
-| `execute_dag` | DAG 节点、依赖与上下文 | `DecisionContext` | 分支上下文会深复制，要求对象可复制；求解器实例使用 Pipeline 传递 |
-| `execute_fsm` | 状态配置、起点、上下文、最大步数 | `DecisionContext` | 有状态机不代表所有扰动能力均已实现 |
+| `execute_pipeline` | 枚举或动作值字符串组成的序列、上下文 | `DecisionContext` | 首个 `failed` 后停止；`skipped` 继续；字符串使用动作值，例如 `data_acquisition` |
+| `execute_dag` | DAG 节点、依赖与上下文 | `DecisionContext` | 分支上下文会深复制；`skipped` 仍满足依赖；失败不回滚外部操作；求解器实例使用 Pipeline 传递 |
+| `execute_fsm` | 状态配置、起点、上下文、最大步数 | `DecisionContext` | 以状态条件控制失败后的流转；`max_steps` 到达上限不自动报错，需核对终态和必需输出 |
 
 `execute_pipeline("production_planning", ctx)` 无效；配方名先由 `load_recipe` 加载，再通过 `pipeline_from_recipe` 转成动作序列。
 
 回调接口：`on_action_start(action_type, ctx)`、`on_action_end(action_type, result)`、`on_action_error(action_type, result)`。流水线中失败动作调用 error 回调，不调用 end 回调。回调内异常、动作名转换错误等仍可能向调用者抛出；业务处理器失败通常记录到上下文。
+
+FSM 使用 `metadata.fsm_trace` 和 `metadata.fsm_final_state` 表达转换过程；状态转换先记录、动作随后执行。返回某个状态或空错误列表都不能单独证明流程完成。完整示例及各类停止条件见[标准动作与执行编排](standard-actions-and-execution.md#7-fsm状态驱动的响应流程)。
 
 ## 3. DecisionContext
 
@@ -61,7 +63,7 @@ DecisionContext(
 | `metadata` | `dict` / 含创建时间 | 错误、动作记录、输出元信息 |
 | `history` | `list[str]` / `[]` | 文本执行历史 |
 
-`clone(*, deep=False)` 默认浅复制；`lightweight_clone()` 同样浅复制。`inputs` 只读是开发约定，不是冻结字典；不要依赖它阻止错误写入。独立方案比较应创建新上下文。
+`clone(*, deep=False)` 默认浅复制；`lightweight_clone()` 同样浅复制。顶层容器被复制，嵌套配置和业务对象仍可能共享引用。`inputs` 只读是开发约定，不是冻结字典；不要依赖它阻止错误写入。独立方案比较应使用独立配置创建新上下文，而不只是浅复制已有上下文。
 
 ## 4. ActionResult 与单动作调用
 

@@ -20,6 +20,8 @@ ctx.inputs.planning_system        计划反馈与释放
 
 生产配置解析也接受 `metadata` 和单动作 `params`。同名来源的处理总体上是 `inputs` 后 `metadata` 后 `params`；此外，顶层场景别名可覆盖 `production` 中的场景配置。嵌套字典按整体替换处理，并非递归合并。应用只使用上面的推荐位置，可以避免难以追踪的覆盖关系。改权重时先复制完整的 `objective`，不要无意删除其他目标项。
 
+使用嵌套的 `planning` 或 `scheduling` 后，`solver`、`objective`、`dispatch` 等场景字段均放在该子配置中。例如计划结果导出使用 `production.planning.dispatch.result_file`。同处于 `production` 下的平层场景字段不会自动补入已选定的子配置。
+
 ## 2. 数据读取
 
 | 字段 | 类型 | 必填 / 默认 | 使用说明 |
@@ -67,7 +69,7 @@ ctx.inputs.planning_system        计划反馈与释放
 | `initial_objective_overrides` | `dict[str, float]` / 空映射 | 只覆盖首次求解权重；后续迭代恢复正式权重。`iterations=0` 时必须特别核对此项 |
 | `filter_zero_values` | `bool` / `True` | 恢复结果时是否过滤零值；有记录不等于每行都是实际生产任务 |
 | `preprocess` | `dict` / 默认不启用 | 场景预处理；示例注塑配方启用批量和出件率检查，新数据不要盲目照搬 |
-| `dispatch.result_file` | `str` / 未配置 | 推荐独立 `.json` 绝对路径；不配置时派发动作返回 `SKIPPED` |
+| `dispatch.result_file` | `str` / 未配置 | 推荐独立 `.json` 绝对路径；不配置时结果导出动作返回 `SKIPPED` |
 
 `solver` 中未列出的键会继续交给适配层处理，使用前需确认对应模型支持。线程数和时限上限以当前授权为准，示例值仅用于演示配置。`max_workers` 是 DAG 动作并发数，与求解线程数不同。
 
@@ -143,7 +145,7 @@ FineTune 的参考来自输入中的既有计划，不会因为上一轮运行�
 ## 6. 修改配置后的检查顺序
 
 1. 校验数据来源、对象编码、比例和单位。
-2. 检查目标模型是否消费该参数，不以 JSON 中“有字段”为依据。
+2. 核对参数在当前模型中的作用及运行记录，确认配置已经生效。
 3. 使用全新配方、执行器和上下文运行。
 4. 核对 `action_history`、实际归一化参数、有效权重和目标审计。
 5. 按同口径比较数量、时段偏差、负荷或切换，而不是只比较加权总分。

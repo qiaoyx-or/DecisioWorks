@@ -2,7 +2,7 @@
 
 [开发手册](api-development-guide.md) · [业务参数](api-business-parameters.md) · [接口索引](api-reference.md)
 
-适用版本：1.4.0。本页区分 Python 原始结果、文件导出和 Agent 摘要，并说明读取字段后怎样判断业务含义。真实调用示例见 [api_walkthrough.py](examples/api_walkthrough.py)，字段取值可对照[实际返回样本](examples/observed-api-results.json)。
+适用版本：1.4.0。本页区分 Python 原始结果、文件导出和 Agent 摘要，并说明读取字段后怎样判断业务含义。真实调用示例见 [api_walkthrough.py](examples/api_walkthrough.py)，字段取值可对照[实际运行数据摘录](examples/observed-api-results.json)。摘录省略诊断性 `note` 文本，数值、标识和状态保持原值；实际导出可能包含更多字段。
 
 ## 1. 先区分三种返回对象
 
@@ -10,11 +10,21 @@
 |---|---|---|---|
 | `action.execute(ctx)` | `ActionResult` | `status`：`ok`、`failed`、`skipped` | `result.context.derived`；`output` 是该动作自定义输出 |
 | `engine.execute_pipeline(...)` | `DecisionContext` | `metadata.get("errors", [])` 和动作状态 | `derived`、`solutions`、`best_solution` |
+| `engine.execute_dag(...)` | `DecisionContext` | 错误、必需输出；跳过节点仍满足依赖 | 合并后的 `derived` 等上下文字段 |
+| `engine.execute_fsm(...)` | `DecisionContext` | 错误、预期终态、动作状态和必需输出 | `metadata.fsm_trace`、`metadata.fsm_final_state` 及业务结果 |
 | `ai_toolkit.run_recipe(...)` | `dict` | `status`：`ok` 或 `error`，然后检查必需输出 | `outputs` 是摘要；完整明细另行获取 |
 
 `ActionResult.output` 没有被执行器自动收集成统一业务表。需要下游复用的数据应由处理器写入上下文，执行完成后检查返回的 `result.context`，不要继续使用旧引用。
 
 失败、跳过和正常返回都可能带有部分中间对象。应用按“执行状态 → 必需输出 → 业务验收”顺序判断。
+
+### 判断编排是否完成
+
+Pipeline 遇到 `failed` 停止，遇到 `skipped` 继续；DAG 的跳过节点也会解除下游依赖。因此，必需步骤无法完成时应返回失败，而可选导出未配置等情况才适合跳过。`metadata.action_history` 中的 `action`、`status`、`error` 可用于核对实际执行状态。
+
+FSM 还需要检查 `metadata.fsm_final_state` 是否达到应用约定的终态。没有匹配条件或达到 `max_steps` 都会结束调用，后者不自动写入错误；转换轨迹也不等于动作成功记录。完整的失败阻断和终态检查示例见[执行编排手册](standard-actions-and-execution.md#7-fsm状态驱动的响应流程)。
+
+使用新的上下文进行独立运行，避免旧结果被当作本次输出。执行器调用外层仍应捕获异常，例如上下文复制、回调或配置解析失败，未必会变成 `metadata.errors`。
 
 ## 2. 生产结果记录
 
@@ -151,6 +161,8 @@ objective_units = 2 * product_to_product_changes + empty_transitions
 
 `production-result.json` 的 schema 为 `DecisioCore.production_result.v1`，包含 `engine_type`、`database_writeback`、`result`、`best_solution`、`analysis`、`metadata`。
 
+`database_writeback` 在此格式中为字符串 `"disabled"`，表示未执行数据库回写；它不是布尔值。读取时按字段值判断，不要使用 `bool(value)`，因为非空字符串会被转换为 `True`。
+
 **读取前先确认序列化形式。** DataFrame 转成 records 时不会保留未显式复位的索引；没有 `to_dict()` 的结果对象会回退为字符串。在配套样例中，内置导出的 `result` 行是 `ResultData(...)` 字符串。需要按字段读取时，请使用结构化投影，不使用 `eval` 解析字符串。
 
 需要供另一系统读取的结构化表，请使用示例脚本生成的 `solution-rows.json` 和保留时间索引的 CSV；`analysis.json` 选择纯业务报告，不导出 `analyzer`。应用还应自行约定 schema 版本、单位与主键。此做法不改变内置导出格式，避免影响已有使用者。
@@ -182,8 +194,10 @@ objective_units = 2 * product_to_product_changes + empty_transitions
 
 授权相关错误还可能提供 `error_code`、`error_title`、`error_action`、`raw_error`。应用选择面向用户的说明，调试信息保留在自己的受控日志中。
 
+下面将不同形状的错误整理为开发诊断消息。它保留原错误文本，适合受控日志；应用界面应另行选择错误码、用户说明与处理建议。
+
 ```python
-def error_messages(summary):
+def diagnostic_messages(summary):
     messages = []
     for item in summary.get("errors", []):
         if isinstance(item, dict):

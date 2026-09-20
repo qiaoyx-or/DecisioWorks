@@ -1,5 +1,7 @@
 # 能力注册与插件式扩展手册
 
+适用版本：1.4.0。先按 [API 开发手册](api-development-guide.md)配置产品根目录、`PYTHONPATH`、依赖和授权。下例是应用自定义扩展，用于演示注册与调用；示例模块由使用者创建。
+
 ## 1. 扩展模型
 
 DecisioCore 通过能力注册表把标准动作与具体实现解耦。新增行业能力时，优先注册处理器，而不是修改标准动作类或在流程中直接调用算法。
@@ -15,18 +17,18 @@ DecisioCore 通过能力注册表把标准动作与具体实现解耦。新增�
 
 这种结构允许同一标准动作存在多个实现，例如基础数据读取、行业数据读取或受控测试实现，并通过优先级、启用状态或选择器决定实际调用项。
 
-## 2. 能力处理器契约
+## 2. 能力处理器输入输出约定
 
 处理器必须接受以下任一签名：
 
-```python
+```text
 handler(ctx)
 handler(ctx, params)
 ```
 
 返回值必须是：
 
-```python
+```text
 DecisionContext
 ActionResult
 ```
@@ -39,9 +41,11 @@ ActionResult
 - 目标放在 `ctx.objective`。
 - 候选方案追加到 `ctx.solutions`。
 - 选中方案放在 `ctx.best_solution`。
-- 审计摘要和边界信息放在 `ctx.metadata`。
+- 审计摘要和规则信息放在 `ctx.metadata`。
 
 ## 3. 注册一个最小能力
+
+将下面的完整代码放入独立产品副本根目录下的 `quality_extension.py`。它保留在应用侧，无需新增或修改 `DecisioCore/capabilities` 中的模块。
 
 ```python
 from standard_action_api import DecisionContext, StandardActionType
@@ -78,14 +82,25 @@ def register_quality_risk_capability(cap_reg) -> None:
 
 ## 4. 参数从哪里来
 
-标准动作的 `CapabilityAction` 会把动作配置中的 `params` 传给能力处理器。对于基于 recipe 的业务能力，更常见的做法是让处理器从 `ctx.inputs.<domain>` 读取业务配置，而把 `params` 用于执行层覆盖或测试注入。
+标准动作的 `CapabilityAction` 会把动作配置中的 `params` 传给能力处理器。对于基于 recipe 的业务能力，更常见的做法是让处理器从 `ctx.inputs.<domain>` 读取业务配置，而把 `params` 用于执行层覆盖。以下示例在第 3 节文件已存在的产品根目录运行：
 
 ```python
+from standard_action_api import DecisionContext, StandardActionType
+from toolkit import create_standard_engine
+from quality_extension import register_quality_risk_capability
+
+engine, cap_reg, action_reg, auditor = create_standard_engine()
+register_quality_risk_capability(cap_reg)
+ctx = DecisionContext(inputs={"quality": {"threshold": 0.8}})
+ctx.derived["business_data"] = {"orders": []}
 action = action_reg.create(
     StandardActionType.IMPACT_ANALYSIS,
     {"params": {"threshold": 0.75}},
 )
 result = action.execute(ctx)
+if result.status.value != "ok":
+    raise RuntimeError(result.error)
+assert result.context.derived["quality_risk"]["threshold"] == 0.75
 ```
 
 同一参数不要同时在 `params`、`ctx.inputs` 和模块常量中维护三份来源。业务配置优先进入上下文，执行器参数保持小而明确。
@@ -104,7 +119,9 @@ result = action.execute(ctx)
 
 默认解析规则是：只考虑 `enabled=True` 的条目，并选择优先级最高者。
 
-```python
+下面的片段演示已有处理器如何禁用返回的注册项：
+
+```text
 entry = cap_reg.register_handler(
     "impact_analysis",
     handler,
@@ -138,34 +155,33 @@ entry.enabled = False
 
 ## 7. 失败、跳过与授权异常
 
-业务可预期失败应返回结构化结果：
+业务可预期失败应返回结构化结果。以下函数演示将该业务域设为可选输入时的前置检查；它与第 3 节采用默认参数的模板是两种不同策略，按应用需求选择：
 
 ```python
 from standard_action_api import ActionResult
 
-if not ctx.inputs.get("quality"):
-    return ActionResult.skipped(ctx, "quality input is not configured")
+def check_quality_input(ctx):
+    if not ctx.inputs.get("quality"):
+        return ActionResult.skipped(ctx, "quality input is not configured")
 
-if "business_data" not in ctx.derived:
-    return ActionResult.failed(ctx, "business_data is required")
+    if "business_data" not in ctx.derived:
+        return ActionResult.failed(ctx, "business_data is required")
+    return ActionResult.ok(ctx)
 ```
 
 动作执行阶段识别出的授权错误会进入结构化错误记录；导入阶段的异常还需要在应用启动处处理。遇到授权错误时停止后续求解，并提示用户检查授权、运行组件和工作目录。对外错误响应可保留错误码与处理建议，详细诊断放在访问受控的日志中；共享日志前移除授权文件内容、原始硬件标识和客户敏感数据。
 
 ## 8. 将能力接入配方
 
-首先提供公开注册函数：
-
-```python
-def register_quality_risk_capability(cap_reg) -> None:
-    ...
-```
-
-然后在 recipe 中声明：
+在产品根目录提供第 3 节的 `quality_extension.py` 后，将下面的完整配方写入同目录的 `quality_check.yaml`。数据读取和扩展处理分别注册，并显式提供数据源。
 
 ```yaml
+recipe_version: "1.0"
+name: "quality_check"
+purpose: "Demonstrate data loading and an application-defined analysis handler."
 register:
-  - "capabilities.quality_risk.register_quality_risk_capability"
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "quality_extension.register_quality_risk_capability"
 
 pipeline:
   - "data_acquisition"
@@ -173,23 +189,47 @@ pipeline:
 
 context:
   inputs:
+    data_acquisition:
+      source: "DataSets/StampingWorkshop/data.db"
+      source_type: "sqlite"
+      read_only: true
+      filter_by_demand: true
+      validation_mode: "engine_ready"
     quality:
       threshold: 0.8
 ```
 
-最后在处理器中从 `ctx.inputs.quality` 读取配置，并将结果写入 `ctx.derived.quality_risk`。
+运行配方并核对模板输出：
+
+```python
+from toolkit import create_standard_engine
+from examples.recipe_loader import (
+    load_recipe, context_from_recipe, pipeline_from_recipe,
+    register_recipe_capabilities,
+)
+
+recipe = load_recipe("quality_check.yaml")
+engine, cap_reg, _, _ = create_standard_engine()
+register_recipe_capabilities(cap_reg, recipe)
+ctx = engine.execute_pipeline(pipeline_from_recipe(recipe), context_from_recipe(recipe))
+if ctx.metadata.get("errors"):
+    raise RuntimeError(ctx.metadata["errors"])
+assert ctx.derived["quality_risk"] == {"threshold": 0.8, "candidates": []}
+```
+
+这里验证的是数据读取、扩展注册和配置传递；质量风险筛选逻辑仍由应用实现。此例使用通用配方加载器，它会导入配方中声明的模块，因此只运行可信配方。`ai_toolkit.run_recipe` 另有注册函数白名单，不能直接用它执行任意自定义注册路径。
 
 ## 9. 同步更新机器可读目录
 
-让自己的扩展可被程序和 Agent 发现时，一并提供以下内容：
+直接 Python 调用只需注册处理器。希望扩展也能通过应用的能力目录被发现时，再在自己的集成副本中维护以下内容：
 
 1. `DecisioCore/capabilities.yaml`：注册函数、动作、输入、输出和概念。
-2. `DecisioCore/action_contracts.yaml`：只有新增或改变标准动作契约时更新。
+2. `DecisioCore/action_contracts.yaml`：只有新增或改变标准动作输入输出约定时更新。
 3. `DecisioCore/examples/agent_recipes/`：提供最小可运行配方。
 4. 扩展项目的测试目录：注册、优先级、返回值、失败和真实链路测试。
 5. 扩展使用说明：输入输出、配置方法、业务语义和适用条件。
 
-机器可读目录应描述当前可用能力。尚未开放的能力必须显式标注状态，不能进入默认可运行配方。
+机器可读目录描述可发现的能力，注册表决定实际调用的实现；两者需要分别配置。`capabilities.yaml` 中增加条目不会自动修改 Agent 的注册白名单。扩展的目录、加载方式和执行权限应在集成应用中一起确认。
 
 ## 10. 扩展层级选择
 
@@ -203,7 +243,7 @@ context:
 
 ### 10.3 目标能力扩展
 
-先确认底层已存在真实目标材料，再在 `objective_system` 中增加语义映射。不能只增加名称而没有实际求解落点。
+先确认模型已有对应目标计算项，再在 `objective_system` 中增加业务名称、方向和权重映射，并通过实际求解核对生效情况。
 
 ### 10.4 分析能力扩展
 
@@ -218,6 +258,7 @@ context:
 ```python
 from standard_action_api import DecisionContext, StandardActionType
 from toolkit import create_standard_engine
+from quality_extension import register_quality_risk_capability
 
 
 def test_quality_risk_capability_contract():
@@ -254,9 +295,9 @@ def test_quality_risk_capability_contract():
 
 - 业务语义明确，输入输出可解释。
 - 已注册到合适的标准动作。
-- 返回值符合 `ActionResult` 契约。
-- 已进入 `capabilities.yaml`。
+- 返回值符合 `ActionResult` 约定。
+- 若需要目录发现，已配置能力目录；若需要 Agent 调用，已确认其注册策略。
 - 有最小 recipe 和正反例测试。
 - 目标商业部署环境中可运行。
-- 不绕开授权、数据只读和派发边界。
+- 遵循授权、输入只读和独立结果导出设置。
 - 使用说明中的参数、返回值和适用条件与实际行为一致。

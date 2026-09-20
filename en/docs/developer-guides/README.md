@@ -8,12 +8,12 @@ This directory is for developers, implementation partners, and AI Agents that in
 |---|---|---|
 | Call DecisioCore from a Python application | [API Development Guide (Chinese)](../../../docs/developer-guides/api-development-guide.md) | [Parameters and Return Values (Chinese)](../../../docs/developer-guides/api-reference.md) |
 | Run and compare complete business examples | [Planning and Scheduling Examples (Chinese)](../../../docs/developer-guides/api-worked-examples.md) | [Runnable Python Script](../../../docs/developer-guides/examples/api_walkthrough.py) |
-| Understand how a decision chain runs | `standard-actions-and-execution.md` | `recipe-authoring-guide.md` |
-| Write or modify a YAML recipe | `recipe-authoring-guide.md` | `standard-actions-and-execution.md` |
-| Add an industry capability or replace an implementation | `capability-extension-guide.md` | `standard-actions-and-execution.md` |
-| Integrate business data | Minimal runnable recipe in `recipe-authoring-guide.md` | `../../DecisioCore/examples/agent_recipes/` |
-| Configure production planning or scheduling | `recipe-authoring-guide.md` | `../../DecisioCore/examples/agent_recipes/` |
-| Understand objectives and operational rules | Objective configuration in `recipe-authoring-guide.md` | `capability-extension-guide.md` |
+| Understand how a decision chain runs | [Standard Actions](standard-actions-and-execution.md) | [Recipe Authoring](recipe-authoring-guide.md) |
+| Write or modify a YAML recipe | [Recipe Authoring](recipe-authoring-guide.md) | [Standard Actions](standard-actions-and-execution.md) |
+| Add an industry capability or replace an implementation | [Capability Extensions](capability-extension-guide.md) | [Standard Actions](standard-actions-and-execution.md) |
+| Integrate business data | [Minimal Data Recipe](recipe-authoring-guide.md#4-minimal-runnable-recipe) | [Supplied Recipes](../../../DecisioCore/examples/agent_recipes/) |
+| Configure production planning or scheduling | [Recipe Authoring](recipe-authoring-guide.md) | [Supplied Recipes](../../../DecisioCore/examples/agent_recipes/) |
+| Understand objectives and operational rules | [Objective Configuration](recipe-authoring-guide.md#7-objectives-and-operational-rules) | [Capability Extensions](capability-extension-guide.md) |
 
 ## 2. Core Guides
 
@@ -30,6 +30,22 @@ Describes recipe fields including `register`, `pipeline`, `context`, `expected_o
 Describes how handlers register to standard actions, how implementations are selected by priority, how structured results are returned, and which catalogs, recipes, contracts, and tests must accompany a capability.
 
 ## 3. Development Entry Points
+
+Prepare the environment using [Quick Start](../../QUICK_START.md). Run from the product root with matching dependencies, runtime components, and a valid license. Add `DecisioCore` to the Python module search path before using these imports.
+
+Linux / WSL:
+
+```bash
+export PYTHONPATH="$PWD/DecisioCore${PYTHONPATH:+:$PYTHONPATH}"
+```
+
+Windows PowerShell:
+
+```powershell
+$env:PYTHONPATH = (Join-Path (Get-Location) 'DecisioCore')
+```
+
+`toolkit` imports production capabilities and may load protected runtime components during import. For lightweight orchestration, import `standard_action_api` before `execution.engine` to avoid the circular-import issue in this version.
 
 Common imports:
 
@@ -56,7 +72,7 @@ Machine-readable catalogs:
 - `DecisioCore/examples/agent_recipes/`: executable intent templates.
 - [Runnable API example](../../../docs/developer-guides/examples/api_walkthrough.py): execute a scenario, export results, and check that input data remains unchanged.
 
-## 4. Common Boundaries
+## 4. Usage Conventions
 
 1. Business orchestration calls standard actions and the capability registry, not underlying solver implementations directly.
 2. Write reusable intermediate data to `ctx.derived`, constraints to `ctx.constraints`, and candidates to `ctx.solutions`.
@@ -70,8 +86,7 @@ Machine-readable catalogs:
 Develop and validate in an independent copy of the commercial release. Confirm that the operating system, CPU architecture, Python version, runtime components, and license match. Do not test directly in a running production deployment.
 
 ```bash
-python3 -m compileall -q DecisioCore web_cockpit
-python3 web_cockpit/demo_console_api.py --host 127.0.0.1 --port 8765
+python docs/developer-guides/examples/api_walkthrough.py --help
 ```
 
-For recipes that perform real solving, run the target recipe in the deployment environment with a valid commercial license. Check `best_solution`, analysis results, action history, and authorization status before deploying the validated extension.
+Then run the planning or scheduling example using the [API Development Guide (Chinese)](../../../docs/developer-guides/api-development-guide.md). Adjust threads and time limits to your license and use a new output directory for each run. Check `best_solution`, analysis results, and action history against your business acceptance criteria before deploying an extension.

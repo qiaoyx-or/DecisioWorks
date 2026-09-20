@@ -1,10 +1,12 @@
 # 能力编排配方规范与编写手册
 
+适用版本：1.4.0。先按 [API 开发手册](api-development-guide.md)准备环境，在产品根目录运行，并配置 `PYTHONPATH`。第 4～7 节提供完整配方；第 3 节是结构示意，第 8 节说明接入上游报告的位置。
+
 ## 1. 配方的定位
 
 配方（recipe）是可执行的业务意图模板。它把“注册哪些能力、按什么顺序执行、输入什么场景配置、期望得到什么结果”放入一个可审计的 YAML 文件。
 
-配方不是算法脚本，也不是数据副本。它应保持以下边界：
+各部分的职责如下：
 
 - 数据事实由标准化数据接口和数据集承载。
 - 标准动作表达稳定的决策步骤。
@@ -32,7 +34,7 @@ recipe = load_recipe("DecisioCore/examples/agent_recipes/production_scheduling.y
 
 ## 3. 顶层结构
 
-推荐结构如下：
+结构示意如下；空的 `register` 和 `pipeline` 需要按具体任务填写，完整示例见后文。
 
 ```yaml
 recipe_version: "1.0"
@@ -57,7 +59,7 @@ safety:
 
 ### 3.1 recipe_version
 
-表示配方结构版本，不表示产品版本。当前使用 `1.0`。结构发生不兼容变化时才提升该版本。
+表示配方结构版本，与产品版本分开管理。本文示例使用当前加载器对应的 `1.0`；修改业务配置时保留此值。
 
 ### 3.2 name 与 purpose
 
@@ -145,28 +147,44 @@ safety:
 
 ## 5. 生产计划配方
 
-计划配方使用 `workshop` 引擎类型。业务参数应放入 `production.planning`，不要与排程参数混在同一扁平结构中。
+计划配方使用 `workshop` 引擎类型。将下面的完整示例写入产品根目录的 `planning_example.yaml`，再按第 9 节运行。业务参数放入 `production.planning`。
 
 ```yaml
+recipe_version: "1.0"
+name: "planning_example"
+purpose: "Run a production plan with explicit constraints and objective weights."
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
 context:
   inputs:
     data_acquisition:
       source: "DataSets/StampingWorkshop/data.db"
       source_type: "sqlite"
-      validate: true
+      read_only: true
+      filter_by_demand: true
+      validation_mode: "engine_ready"
     production:
       engine_type: "workshop"
       source: "DataSets/StampingWorkshop/data.db"
       planning:
         constraints:
-          demand_mode: 3
-          use_kitting: true
-          soft_capacity: true
+          enable_demand_cons: true
+          demand_cons_mode: 3
+          enable_kitting_cons: true
+          enable_capacity_cons: true
+          capacity_soft: true
           CSP: false
         objective:
           job_bias: -0.001
           waittime: 1
-        iterations: 1
+        iterations: 0
         solver:
           threads: 4
           time_limit: 60
@@ -176,22 +194,44 @@ context:
 
 ## 6. 作业排程配方
 
-排程配方使用 `circular_sequence`。它关注已释放任务包在局部生产单元内的精确顺序。
+排程配方使用 `circular_sequence`，处理已确认物料条件的任务在局部生产单元内的顺序。将完整示例写入 `scheduling_example.yaml`；其中预处理配置对应随包注塑数据，换用其他数据时应重新确认适用性。
 
 ```yaml
+recipe_version: "1.0"
+name: "scheduling_example"
+purpose: "Run circular-sequence scheduling for the supplied injection-molding data."
+register:
+  - "capabilities.data_acquisition.register_business_data_acquisition"
+  - "capabilities.production.register_production_capabilities"
+pipeline:
+  - "data_acquisition"
+  - "constraint_parsing"
+  - "solution_generation"
+  - "solution_selection"
+  - "solution_evaluation"
 context:
   inputs:
     data_acquisition:
       source: "DataSets/InjectionMoldingWorkshop/data.db"
       source_type: "sqlite"
-      validate: true
+      read_only: true
+      filter_by_demand: true
+      validation_mode: "engine_ready"
       property_mappings:
         color: property_1
         cap_type: property_2
         container_capacity: property_3
     production:
       engine_type: "circular_sequence"
+      source: "DataSets/InjectionMoldingWorkshop/data.db"
       scheduling:
+        preprocess:
+          enabled: true
+          handlers:
+            - normalize_capacity_integer_fields
+            - validate_batch_productivity_multiple
+            - validate_demand_batch_multiple
+          failure_policy: error
         workcenter: 2
         sequence_length: 40
         cycle_count: 3
@@ -219,9 +259,12 @@ context:
 
 ## 7. 目标系统与现场规则控制
 
-系统预置目标优先进入 `objective_system`；按场景定义的规则、调整范围、瓶颈与协同要求进入 `marginal_control`。
+通用目标配置进入 `objective_system`；按场景定义的规则、调整范围、瓶颈与协同要求进入 `marginal_control`。下面的配方只生成规则报告和目标权重；`workcenter_A` 为教学标识，接入实际模型时需要映射到业务对象。
 
 ```yaml
+recipe_version: "1.0"
+name: "objective_rule_example"
+purpose: "Prepare an operational-rule report and objective weights."
 register:
   - "capabilities.objective_system.register_objective_system_capability"
   - "marginal_control.capability.register_marginal_control_capabilities"
@@ -240,7 +283,8 @@ context:
           lower_bound: 0
           upper_bound: 12
     objective_system:
-      strategy: raw
+      strategy: weighted_sum
+      enable_governance: false
       terms:
         - name: waittime
           weight: 1
@@ -271,6 +315,8 @@ context:
 
 ## 9. 运行配方
 
+以下代码运行第 5 节的完整计划配方。将文件名改为 `scheduling_example.yaml` 可运行第 6 节；两者都需要有效授权，资源设置应按当前授权调整。第 4 节的数据读取与第 7 节的规则准备不生成 `best_solution`，应分别检查业务数据或目标、规则报告。
+
 ```python
 from toolkit import create_standard_engine
 from examples.recipe_loader import (
@@ -280,7 +326,7 @@ from examples.recipe_loader import (
     register_recipe_capabilities,
 )
 
-recipe = load_recipe("production_scheduling")
+recipe = load_recipe("planning_example.yaml")
 engine, cap_reg, _action_reg, _auditor = create_standard_engine(max_workers=4)
 register_recipe_capabilities(cap_reg, recipe)
 
@@ -309,7 +355,7 @@ AI Agent 可优先读取 `capabilities.yaml` 和配方目录，选择已有模�
 - 每个 pipeline 动作是否有已注册处理器？
 - 数据源路径是否为发行目录相对路径？
 - 线程数和求解时限是否符合所持授权的配置限制？
-- 未配置独立结果文件时，派发动作是否允许 `skipped`？
+- 未配置独立结果文件时，结果导出动作是否允许 `skipped`？
 - `expected_outputs` 是否有真实测试断言？
 
 ### 10.3 配方共享

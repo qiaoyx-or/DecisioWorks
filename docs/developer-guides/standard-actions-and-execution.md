@@ -1,5 +1,7 @@
 # 标准动作与执行编排开发手册
 
+适用版本：1.4.0。运行示例前，按 [API 开发手册](api-development-guide.md)准备环境，在产品根目录启动，并将 `DecisioCore` 加入 `PYTHONPATH`。示例中的 `toolkit` 导入需要匹配的运行组件和有效授权。
+
 ## 1. 目的
 
 DecisioCore 将生产决策过程拆成稳定的标准动作，再由能力注册表为每个动作选择具体实现。这样，业务流程可以持续调整，数据接入、模型能力和求解实现也可以分别演进。
@@ -35,10 +37,12 @@ DecisioCore 将生产决策过程拆成稳定的标准动作，再由能力注�
 | `solutions` | 候选方案列表 | 方案生成动作追加 |
 | `best_solution` | 当前选中方案 | 方案选择动作写入 |
 | `disturbances` | 扰动事件 | 扰动识别能力使用；当前标准识别动作尚未开放 |
-| `metadata` | 审计、边界和运行元数据 | 不承载大体量业务结果 |
+| `metadata` | 审计、规则和运行元数据 | 不承载大体量业务结果 |
 | `history` | 面向人的动作历史 | 标准动作执行后自动追加 |
 
-执行器会克隆上下文。需要隔离嵌套对象时，可在动作配置中开启 `deep_clone`；常规流程使用轻量克隆以减少复制成本。
+标准动作会克隆上下文。默认浅复制会新建顶层容器，但嵌套字典、列表和业务对象仍可能共享引用。例如，直接修改 `ctx.inputs["production"]["planning"]` 中的值，可能同时改变原上下文中的配置。独立方案比较应从各自的配置副本创建新上下文。
+
+`deep_clone` 适用于可深复制的数据；包含求解器实例时保留默认浅复制，并避免原地改写共享对象。DAG 的分支复制要求见第 6 节。
 
 ### 2.2 ActionResult
 
@@ -47,25 +51,25 @@ DecisioCore 将生产决策过程拆成稳定的标准动作，再由能力注�
 | 状态 | 含义 | 典型场景 |
 |---|---|---|
 | `ok` | 动作成功完成 | 数据加载完成、方案已生成 |
-| `skipped` | 条件不满足但不构成失败 | 未配置结果文件，因此跳过派发 |
-| `failed` | 动作失败 | 数据契约错误、求解失败、授权异常 |
+| `skipped` | 条件不满足但不构成失败 | 未配置结果文件，因此跳过导出 |
+| `failed` | 动作失败 | 数据接口校验错误、求解失败、授权异常 |
 
-对可预期的业务失败，处理器可以显式返回失败结果。以下语句放在处理器函数中：
+对可预期的业务失败，处理器可以显式返回失败结果。以下是处理器函数体中的片段，需要由实际校验分支调用：
 
-```python
+```text
 from standard_action_api import ActionResult
 
 return ActionResult.failed(ctx, "业务数据缺少交期字段")
 ```
 
-## 3. 标准动作契约
+## 3. 标准动作输入输出约定
 
-契约的机器可读版本位于 `DecisioCore/action_contracts.yaml`。
+机器可读定义位于 `DecisioCore/action_contracts.yaml`。表中的“已实现”指当前可注册的处理器；具体输入、输出和模型支持范围以相应业务配置为准。
 
 | 标准动作 | 中文含义 | 主要输入 | 主要输出 | 当前状态 |
 |---|---|---|---|---|
 | `data_acquisition` | 数据采集与标准化 | 数据源、类型、校验配置 | `derived.business_data`、接口校验元数据 | 已实现 |
-| `constraint_parsing` | 约束解析与引擎准备 | 业务数据、`engine_type`、约束配置 | 生产引擎、生产约束、边界桥接信息 | 已实现 |
+| `constraint_parsing` | 约束解析与引擎准备 | 业务数据、`engine_type`、约束配置 | 生产引擎、生产约束、规则映射信息 | 已实现 |
 | `objective_construction` | 目标系统构建 | 目标项、方向、权重或生产目标 | 结构化目标、原始权重和治理后权重 | 已实现 |
 | `solution_generation` | 候选方案生成 | 已准备的生产引擎、求解参数 | 计划结果、候选方案 | 已实现 |
 | `solution_selection` | 候选方案选择 | 候选方案列表 | `best_solution` | 已实现 |
@@ -73,10 +77,10 @@ return ActionResult.failed(ctx, "业务数据缺少交期字段")
 | `execution_dispatch` | 结果导出 | 可选的独立结果文件 | 导出元数据 | 已实现，未配置时跳过 |
 | `disturbance_detection` | 扰动识别 | 事件或业务状态变化 | 扰动列表 | 尚未开放 |
 | `impact_analysis` | 影响分析 | 规则、调整范围、共识或计划报告 | 规则分析或计划联动结果 | 已实现 |
-| `local_adjustment` | 局部调整 | 边界、共识和业务调整 | 求解器无关的局部约束 | 已实现 |
+| `local_adjustment` | 局部调整 | 调整范围、共识和业务调整 | 求解器无关的规则控制结果；需继续接入模型 | 已实现 |
 | `collaborative_reconstruction` | 协同重构 | 局部决策或重构输入 | 协同候选方案 | 尚未开放 |
 
-结构约束应优先由标准化数据接口进入 `business_data`，例如产能、日历、班制、工艺、物料、齐套和库存。切换策略、边界、局部上下限等规则约束才通过显式能力配置进入编排。
+结构约束应优先由标准化数据接口进入 `business_data`，例如产能、日历、班制、工艺、物料、齐套和库存。切换策略、允许调整的范围和局部上下限等规则通过显式能力配置进入编排。
 
 ## 4. 标准动作执行生命周期
 
@@ -95,6 +99,8 @@ return ActionResult.failed(ctx, "业务数据缺少交期字段")
 ## 5. Pipeline：线性标准链路
 
 Pipeline 适合动作顺序明确的计划、排程和数据验收流程。
+
+执行器在首个 `failed` 动作后停止，并将错误记入 `metadata.errors`；`skipped` 则继续执行后续动作。因此，必需的数据、配置或验收步骤无法完成时，应返回 `failed`。调用结束后还要核对必需输出，不能只检查错误列表是否为空。
 
 下面从完整的冲压配方开始，保留数据读取、目标配置与分析所需的参数。环境准备见 [API 开发手册](api-development-guide.md)。
 
@@ -193,6 +199,8 @@ print(result.derived["capacity_report"])
 
 当前 DAG 会对分支上下文深复制，因此数据应由可复制的字典、列表和数值等对象组成。求解器实例可能包含不可复制的原生对象；真实生产求解采用前文的 Pipeline，在同一条顺序链中完成引擎准备与求解。并行分支写入不同的上下文键，并在汇总节点声明全部依赖。
 
+DAG 将 `skipped` 节点视为已完成，依赖它的节点仍可运行。发现失败后，执行器返回带错误的上下文，但已经提交的其他分支仍可能完成；文件写入或外部调用不会自动回滚。建议分支只计算中间结果，待调用方确认全部必需结果后，再单独执行导出或外部写入。结果合并也不是数据库事务隔离。
+
 ## 7. FSM：状态驱动的响应流程
 
 FSM（有限状态机）适合事件触发、状态转换和受限循环。下面由调用方提供一个插单事件，注册现场规则控制能力后，依次执行影响分析与局部调整。`job_1` 是教学标识，接入业务时需映射到实际对象。标准扰动识别动作尚未提供现场检测实现。
@@ -217,19 +225,19 @@ ctx = DecisionContext(
 fsm_spec = {
     "monitoring": [
         (
-            lambda current: bool(current.disturbances),
+            lambda current: not current.metadata.get("errors") and bool(current.disturbances),
             "analyzing",
             [StandardActionType.IMPACT_ANALYSIS],
         )
     ],
     "analyzing": [
         (
-            lambda current: bool(current.derived.get("marginal_control")),
+            lambda current: not current.metadata.get("errors") and bool(current.derived.get("marginal_control")),
             "adjusting",
             [StandardActionType.LOCAL_ADJUSTMENT],
         )
     ],
-    "adjusting": [(lambda _current: True, "closed", None)],
+    "adjusting": [(lambda current: not current.metadata.get("errors"), "closed", None)],
 }
 
 result = engine.execute_fsm(
@@ -240,10 +248,32 @@ result = engine.execute_fsm(
 )
 if result.metadata.get("errors"):
     raise RuntimeError(result.metadata["errors"])
+if result.metadata.get("fsm_final_state") != "closed":
+    raise RuntimeError("Response workflow did not reach its completion state")
+required_actions = {"impact_analysis", "local_adjustment"}
+completed_actions = {
+    item["action"] for item in result.metadata.get("action_history", [])
+    if item["status"] == "ok"
+}
+if not required_actions.issubset(completed_actions):
+    raise RuntimeError("A required action did not complete successfully")
+if "marginal_control" not in result.derived:
+    raise RuntimeError("Required rule-control output is missing")
 print(result.derived["marginal_control"])
 ```
 
-状态谓词异常会写入 `metadata.errors`；`max_steps` 用于限制自循环，避免响应流程失控。
+本例中的错误检查有两处：每个状态条件先阻止失败后的继续转换；调用结束后再核对错误、终态和必需输出。具体业务还应确认规则结果已接入模型，本例的 `closed` 仅表示规则分析与调整流程结束，不表示已经完成重排或现场执行。
+
+FSM 的返回行为如下：
+
+| 情况 | 当前行为 | 调用方处理 |
+|---|---|---|
+| 状态条件抛出异常 | 记录错误，并继续尝试该状态的其他条件 | 条件中检查已有错误，避免进入后续业务动作 |
+| 转换中的 Pipeline 动作失败 | 停止该 Pipeline，但 FSM 仍可继续判断下一状态 | 像示例一样为后续转换设置错误检查 |
+| 没有条件匹配 | 返回当前状态 | 按业务区分等待事件与流程完成 |
+| 达到 `max_steps` | 返回当时的状态，不额外添加超限错误 | 将 `max_steps` 设为正整数，并核对预期终态 |
+
+`metadata.fsm_trace` 记录已选择的转换，`metadata.fsm_final_state` 记录最终所在状态。转换会先记入轨迹，再执行其动作，因此到达某个状态并不证明其动作成功。两者应结合 `metadata.errors`、`metadata.action_history` 和必需输出一起读取。嵌套 Pipeline 会把 `metadata.execution_mode` 写成 `pipeline`；识别 FSM 过程应使用专用的轨迹与状态字段。
 
 ## 8. 可观测性与审计
 
@@ -267,16 +297,21 @@ engine.on_action_error = lambda action, result: print("error", action, result.er
 
 `execution_dispatch` 只在显式配置独立结果文件时持久化。默认不写回标准业务数据库。
 
+以下是现有计划配方中的配置片段，放在 `context.inputs` 下；排程则将 `planning` 替换为 `scheduling`。
+
 ```yaml
 production:
-  dispatch:
-    result_file: "run_artifacts/selected_plan.json"
+  planning:
+    dispatch:
+      result_file: "run_artifacts/selected_plan.json"
 ```
+
+`result_file` 的相对路径按运行工作目录解释。脚本集成时可用 `Path(...).resolve()` 生成绝对路径；每轮使用独立文件，避免覆盖已有结果。
 
 以下做法应拒绝：
 
 - 把 `data.db` 配置为结果写回目标。
-- 在能力处理器中绕开派发动作直接修改输入数据库。
+- 在能力处理器中直接修改只读输入数据库。
 - 在共享配方中嵌入授权文件内容、原始硬件标识或客户敏感数据。
 
 ## 10. 回归检查

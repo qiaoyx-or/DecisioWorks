@@ -1,7 +1,7 @@
 """Run a documented production recipe and export explicit business rows.
 
 Run from the product root with its matching runtime and license.rkey.
-This example does not issue licenses or modify the input database.
+Input data is read-only; exports use a separate output directory.
 """
 
 from __future__ import annotations
