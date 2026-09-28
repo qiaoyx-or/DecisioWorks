@@ -6,6 +6,10 @@ DecisioWorks is a runnable toolkit for manufacturing production decisions. It co
 
 Product homepage: [https://qiaoyx-or.github.io/production-decision-sandbox/](https://qiaoyx-or.github.io/production-decision-sandbox/)
 
+## Wiki Documentation
+
+The [DecisioWorks Wiki](https://github.com/qiaoyx-or/DecisioWorks/wiki) is the product documentation center. It explains the product position, manufacturing decision scenarios, the standardized data interface, the capability chain, integration guidance, teaching materials, and practical ways to evaluate the toolkit. Use the Wiki to understand the design and application context; use the guides below for release-specific installation and API details.
+
 ## Quick Start
 
 1. Prepare a Linux x86_64 environment with Python 3.11 or 3.12, then install `requirements.txt`.

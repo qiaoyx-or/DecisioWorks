@@ -6,6 +6,10 @@ DecisioWorks 是面向制造业生产决策的可运行工具包，覆盖标准�
 
 产品主页：[https://qiaoyx-or.github.io/production-decision-sandbox/](https://qiaoyx-or.github.io/production-decision-sandbox/)
 
+## Wiki 文档中心
+
+欢迎访问 [DecisioWorks Wiki](https://github.com/qiaoyx-or/DecisioWorks/wiki)。Wiki 集中介绍产品定位、制造业生产决策场景、标准化数据接口、能力链、接入思路、教学材料和工具包的评估方法。希望了解设计理念与应用背景时，可先阅读 Wiki；需要安装、授权和 API 细节时，再结合下面的发行文档使用。
+
 ## 快速入口
 
 1. 准备 Linux x86_64、Python 3.11 或 3.12 环境，并安装 `requirements.txt`。

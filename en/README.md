@@ -4,6 +4,10 @@ DecisioWorks is a runnable toolkit for manufacturing production decisions. It co
 
 Product homepage: [https://qiaoyx-or.github.io/production-decision-sandbox/](https://qiaoyx-or.github.io/production-decision-sandbox/)
 
+## Wiki Documentation
+
+The [DecisioWorks Wiki](https://github.com/qiaoyx-or/DecisioWorks/wiki) is the product documentation center. It covers product positioning, manufacturing production-decision scenarios, the standardized data interface, the capability chain, integration guidance, teaching materials, and practical evaluation methods. Read the Wiki for the design context and application perspective; use the release documents below for installation, licensing, and API details.
+
 [English](../README.md) | [简体中文](../README.zh-CN.md)
 
 ## Quick Start
