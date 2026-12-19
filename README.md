@@ -17,6 +17,10 @@ These capabilities are provided within the current release package, runnable sce
 
 Product homepage: [DecisioWorks Production Decision Sandbox](https://qiaoyx-or.github.io/production-decision-sandbox/)
 
+> **Product nature:** DecisioWorks is not an AI-agent product. Its core decision mechanism is based on mathematical modeling, explicit business-constraint representation, and constraint solving / mathematical optimization. Production decisions are computed from structured business data, constraints, rules, and objectives. AI or Agents may optionally support interaction, orchestration, or result explanation, but they do not replace the mathematical models and solver-based computation at the core of DecisioWorks.
+
+**Immediate delivery. Out-of-the-box use. Minimize project duration and cost.**
+
 ## Functions
 
 ### 1. Standardized production data interface
@@ -80,6 +84,33 @@ For platform operators, industrial application marketplaces, and developer ecosy
 ### Universities, research institutes, and training teams
 
 For teaching, research, and scenario validation in production planning, operations research, manufacturing systems, and production decisions. Select the Research Edition or Commercial Edition according to the intended use and applicable license.
+
+## Seeking cooperation
+
+DecisioWorks is available for product adoption and ecosystem cooperation. We are interested in working with manufacturers, group digital-technology subsidiaries, manufacturing diagnostics and consulting organizations, ERP/MES/APS vendors, industrial software developers, system integrators, and industrial internet platform operators.
+
+### Why cooperate
+
+- **Obtain existing capabilities instead of rebuilding them:** Production planning, operation scheduling, material readiness, and optimization capabilities are already packaged within the documented release scope.
+- **Reduce project duration and cost to the minimum necessary level:** Start from an existing toolkit rather than initiating a new core software development project. This can reduce requirements-analysis, development, and implementation work. Customer data mapping, data-quality checks, permissions, and interface connection may still be required.
+- **Preserve existing systems:** DecisioWorks can run independently or be embedded into existing ERP, MES, APS, and industrial software environments.
+- **Reuse across scenarios and customers:** Standardized data interfaces, reusable scenarios, and composable capabilities support repeated use instead of rebuilding similar functions for every engagement.
+
+### Cooperation models
+
+1. **Toolkit adoption and licensing:** Manufacturers or group technology organizations acquire the existing toolkit for independent use within the agreed license scope.
+2. **Embedded capability cooperation:** ERP, MES, APS, industrial software vendors, and platform operators integrate DecisioWorks capabilities into existing products or workflows through agreed interfaces and runtime arrangements.
+3. **Diagnostics and consulting partnerships:** Manufacturing diagnostics, industrial engineering, and consulting providers use DecisioWorks as a ready-made technical tool for follow-up improvement work across multiple manufacturers.
+4. **Joint solution packaging:** Service providers and software partners combine DecisioWorks with complementary data, integration, deployment, or industry applications to offer a standardized, reusable service package.
+5. **Scenario and ecosystem cooperation:** Partners collaborate on scenario validation, industry application demonstrations, and reusable integration patterns within clearly agreed responsibilities and IP boundaries.
+
+### Cooperation scope and delivery boundaries
+
+The base toolkit includes only the capabilities, scenarios, interfaces, runtime components, and license scope documented in the applicable release. Customer-specific functions, new business models, dedicated connectors, system modifications, and on-site implementation are separate optional services and must be agreed independently. Immediate delivery does not mean that customer data requires no preparation; it means that the existing DecisioWorks core capabilities do not need to be redeveloped as a prerequisite.
+
+### Start a conversation
+
+To discuss toolkit adoption, embedded integration, diagnostic-service cooperation, or joint solution packaging, visit the [DecisioWorks Product Homepage](https://qiaoyx-or.github.io/production-decision-sandbox/) and use the contact route published there. Please include your organization type, the production-decision scenario of interest, and the cooperation model you would like to explore.
 
 ## Immediate delivery model
 
